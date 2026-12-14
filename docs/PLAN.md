@@ -1,0 +1,97 @@
+# Wayfarer: analyse en implementatieplan
+
+## 1. Analyse van de bestaande game (v1, één `index.html`)
+
+| Onderdeel | Aanwezig in v1 | Beslissing |
+|---|---|---|
+| Kaart | Leaflet + OpenStreetMap, perkament- en nachtfilter, centreerknop | Behouden (`js/world/map.js`) |
+| GPS | `watchPosition`, nauwkeurigheidsfilter, snelheidsfilter, jitterfilter, demo-modus | Behouden en aangescherpt: teleport-detectie, max. afstand per minuut, accuspaarzame timers |
+| Plekken | Overpass API → shrine / forest / lake / trader / ruins, cache 24 uur, procedurele aanvulling | Behouden; in Phase 2 gekoppeld aan biomes en meer POI-types |
+| Spawns | Deterministisch per gridcel en per venster van 10 minuten, terrein- en nachtgevoelig | Algoritme behouden; gewichten verhuisd naar een datatabel |
+| Combat | Aanval / special / item / vluchten | **Vervangen** door Intent & Momentum Combat |
+| Items | Materialen, drankjes, 4 craftbare items in 3 slots | **Vervangen** door 11 slots, rarities en affixes |
+| Progressie | Levels zonder cap, dagopdrachten, bestiarium | Levelcap 30, attribuutpunten, XP uit meerdere bronnen |
+| Opslag | `localStorage`, één sleutel | Versies, checksum, backup, migratie van v1, herstel midden in een gevecht |
+
+## 2. Architectuur
+
+Losse JavaScript-bestanden zonder build-stap: de game draait op elke statische host. Alles hangt aan één namespace, `WF`.
+
+```
+index.html        schil en laadvolgorde
+css/game.css      art direction
+js/core/          namespace, hulpfuncties, seeded random
+js/data/          ALLE content: config, stats, statussen, classes, abilities,
+                  wapens/items/affixes/epics, monsters, loot, spawns, art
+js/engine/        regels zonder DOM: character, items/loot, combat, save
+js/ui/            schermen: HUD, hero, pack, combat, dialogen
+js/world/         kaart, GPS, plekken, spawns, exploratie
+js/main.js        opstarten
+tests/            Node-tests en balanssimulatie
+```
+
+Afspraken:
+- **De engine raakt de DOM nooit aan.** Daardoor is hij testbaar in Node en later herbruikbaar op een server (multiplayer, anti-cheat).
+- **Content is data.** Een nieuw monster, ability, item, status of affix is één regel in `js/data`. Gedrag dat code nodig heeft (een epic passive, een nieuw effecttype) zit in een kleine registry op id.
+- **Gevechtsstatus is platte JSON** en wordt na elke ronde opgeslagen. Wie de app sluit, gaat verder waar hij was.
+- Haakjes voor later: veld `subclass` op het character, `tier`/`family` op monsters, uitbreidbare rarity-tabel.
+
+## 3. Fasering
+
+### Phase 1: Core RPG, opgeleverd
+1. Vijf classes (Guardian, Ranger, Arcanist, Rogue, Warden): attributen, groei, wapen- en armourregels, startuitrusting, 5 abilities + 1 Momentum-finisher per class, vrijgespeeld op level 1, 1, 3, 5 en 8.
+2. Dertien statistieken, afgeleid van attributen, level, uitrusting en statussen, plus 2 vrije attribuutpunten per level.
+3. Intent & Momentum Combat: zichtbare (soms deels verborgen) intents, 3 stances (één keer per beurt te wisselen), 7 acties, Momentum 0–5, cooldowns, 8 status effects plus Shield, Fortified, Stealth en Resolve, bescherming tegen stun-locks, weaknesses en resistances.
+4. Vijf monsterfamilies met eigen mechanics, 22 monsters, tiers normal / elite / boss.
+5. Uitrusting: 11 slots, 12 wapentypes met eigen eigenschappen, 3 armourgewichten, 4 rarities, base items + rarity modifier + affixes, de voorbeelditems uit je document en 6 epics met een unieke passive.
+6. Inventory (40 plekken), trader met dagaanbod, in- en verkoop, loot tables per familie, drop rates per levelband.
+7. Progressie tot level 30; XP uit gevechten, opdrachten, nieuw terrein, ontdekte plekken, verzamelen en brouwen.
+8. Opslag v2 met backup en herstel midden in een gevecht.
+9. Tests: 18 regeltests en een balanssimulatie (alle classes × alle monsters × tiers × levels).
+
+### Phase 2: World Expansion
+Biomes (Green Marches, Elderwoods, Iron Peaks, Hollow Marshes, Ashen Lands) op basis van OSM-landgebruik, met terugval zodat iedereen alle biomes kan bereiken; settlements, mines, watchtowers; fog of war en een persoonlijke wereldkaart; verzamelpunten; verborgen schatten en random encounters.
+
+### Phase 3: Advanced Gameplay
+Professions (Mining, Woodcutting, Herbalism, Smithing, Alchemy) met eigen levels; equipment craften; dungeons met meerdere kamers; world bosses; questketens.
+
+Nog niet gepland: Legendary/Mythic, subclasses, PvP, guilds, raids, kingdoms, mounts, pets, auction house, seasons.
+
+## 4. Combatregels (naslag)
+
+Volgorde per ronde:
+1. De vijand toont zijn intent.
+2. De speler kiest eventueel een andere stance (één keer per beurt) en daarna één actie.
+3. Een **Quick Attack** gaat vóór de actie van de speler, al het andere erna.
+4. Einde ronde: damage en heal over time, durations en cooldowns tellen af, stamina en mana herstellen een beetje.
+
+| Intent | Goede reactie | Momentum |
+|---|---|---|
+| Heavy Attack | Dodge (+20% kans) of Block | +2 bij succes |
+| Quick Attack | Block (dodgen is 15% moeilijker) | +1 |
+| Defensive Stance | Guard-breaker, of Recover / buffs zetten (spells worden maar 30% afgezwakt) | +1 voor breken, +1 voor Recover |
+| Spell Casting | Interrupt; blokkeren houdt maar 25% tegen | +2 voor interrupten |
+| Healing | Interrupt; Poison halveert genezing | +2 |
+| Preparing Special | Hard raken (vijand krijgt +25% schade) of interrupten | +2 voor interrupten |
+
+Defensive stance geeft +1 Momentum op elke geslaagde block of dodge. Een weakness raken geeft +1. Een finisher kost 3 Momentum.
+
+Anti stun-lock: als Stunned of Frozen afloopt, krijgt het doelwit 2 rondes **Resolve** (immuun voor beide). Bosses hebben de helft van de kans om gestund te worden.
+
+## 5. Testresultaten Phase 1
+
+Balanssimulatie (`node tests/sim.js 40`), met een simpele AI-speler en uitrusting die past bij het level:
+
+| Tier | Gemiddeld aantal rondes | Winst | Doel (± 7 s per ronde) |
+|---|---|---|---|
+| Normal | 2,5–4,8 | 100% | 20–45 s ✓ |
+| Elite (vanaf level 6) | 6,5–12,6 | 99–100% | 1–2 min ✓ |
+| Boss (vanaf level 6) | 11–20 | 90–100% | 2–5 min ✓ |
+
+- De Warden is het traagst maar houdt de meeste health over: het bedoelde “duurzame” profiel.
+- Ranger en Rogue hebben het zwaarst tegen bosses onder level 6; daarom raden de ruins level 6 aan.
+- Tactiek doet ertoe: Rangers en Rogues hebben het moeilijk tegen Skeletons (die resist pierce), en de Stone Guardian is taai, behalve voor stompe wapens en storm-magie.
+
+Regeltests (`node tests/engine-tests.js`): 18/18, onder meer Momentum voor blocks, dodges en interrupts, Quick Attacks eerst, guards breken, cooldowns, Resolve, immuniteiten, two-handed wapens, rarities, geen epics vóór level 11, opslag met backup na corruptie, migratie van v1, en een gevecht dat een herstart overleeft.
+
+Browsertest (Playwright, 390×844 en 360×640): karakter maken, kaart, monster aantikken, gevecht met stances, info-modus, herladen midden in een gevecht, overwinning, inventory, vergelijken, hero-scherm, trader, kerker met boss, verlies. Geen JavaScript-fouten.

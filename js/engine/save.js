@@ -1,0 +1,53 @@
+/* Persistent progress: versioned save, checksum, backup slot, migration from v1, battle recovery. */
+var WF = globalThis.WF = globalThis.WF || {};
+WF.Save = {
+  KEY: 'wayfarer_v2', BAK: 'wayfarer_v2_bak', V1: 'wayfarer_v1',
+  store: (() => { try { const s = globalThis.localStorage; s.setItem('__wf', '1'); s.removeItem('__wf'); return s; } catch (e) { return null; } })(),
+  ok: true,
+
+  pack(S) { const body = JSON.stringify(S); return JSON.stringify({ v: S.v, sum: WF.util.seed(body), t: Date.now(), body }); },
+  unpack(raw) {
+    if (!raw) return null;
+    try { const o = JSON.parse(raw); if (WF.util.seed(o.body) !== o.sum) return null; const S = JSON.parse(o.body); return WF.Save.valid(S) ? S : null; } catch (e) { return null; }
+  },
+  valid: S => !!(S && S.v && S.name && WF.CLASSES[S.cls] && S.eq && Array.isArray(S.bag)),
+
+  write(S) {
+    if (!WF.Save.store || !S) return false;
+    try {
+      const cur = WF.Save.store.getItem(WF.Save.KEY);
+      if (cur && WF.Save.unpack(cur)) WF.Save.store.setItem(WF.Save.BAK, cur);
+      WF.Save.store.setItem(WF.Save.KEY, WF.Save.pack(S));
+      WF.Save.ok = true; return true;
+    } catch (e) { WF.Save.ok = false; return false; }
+  },
+  read() {
+    if (!WF.Save.store) return null;
+    let S = WF.Save.unpack(WF.Save.store.getItem(WF.Save.KEY));
+    if (!S) { S = WF.Save.unpack(WF.Save.store.getItem(WF.Save.BAK)); if (S) S._restored = 'backup'; }
+    if (!S) S = WF.Save.migrateV1();
+    if (S) WF.Save.upgrade(S);
+    return S;
+  },
+  /* v1 (single-file game): keep the name, level, gold, distance and position. */
+  migrateV1() {
+    try {
+      const o = JSON.parse(WF.Save.store.getItem(WF.Save.V1) || 'null'); if (!o || !o.name) return null;
+      const cls = { knight: 'guardian', wizard: 'arcanist', ranger: 'ranger' }[o.cls] || 'guardian';
+      const S = WF.Char.create(o.name, cls);
+      const l = Math.min(WF.CONFIG.maxLevel, o.lvl || 1);
+      S.lvl = l; S.free = (l - 1) * WF.CONFIG.attrPointsPerLevel; S.gold = o.gold || 30; S.walked = o.walked || 0; S.pos = o.pos || null;
+      for (const s in S.eq) if (S.eq[s]) { const it = S.eq[s]; S.eq[s] = WF.Items[it.named ? 'named' : 'make'](it.named || it.base, it.named ? l : it.r, l); }
+      const st = WF.Char.stats(S); S.hp = st.hp; S.sta = st.sta; S.mp = st.mp;
+      S._restored = 'v1';
+      return S;
+    } catch (e) { return null; }
+  },
+  /* future save versions are upgraded here, one step at a time */
+  upgrade(S) {
+    S.seen = S.seen || {}; S.acc = S.acc || { hp: 0, mp: 0, xp: 0 }; S.alloc = S.alloc || { str: 0, dex: 0, int: 0, vit: 0 };
+    for (const s of WF.SLOTS) if (!(s.id in S.eq)) S.eq[s.id] = null;
+    S.v = WF.Char.SAVE_VERSION;
+  },
+  wipe() { if (!WF.Save.store) return; WF.Save.store.removeItem(WF.Save.KEY); WF.Save.store.removeItem(WF.Save.BAK); WF.Save.store.removeItem(WF.Save.V1); }
+};

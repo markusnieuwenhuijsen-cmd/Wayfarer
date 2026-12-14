@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Wayfarer</title>
+<meta name="theme-color" content="#120e0a">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Alegreya+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/game.css">
+</head>
+<body>
+
+<section id="intro" hidden>
+  <svg class="vista" viewBox="0 0 400 190" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b0907"/><stop offset="1" stop-color="#2a1f14"/></linearGradient></defs>
+    <rect width="400" height="190" fill="url(#sky)"/>
+    <circle cx="300" cy="54" r="24" fill="#efe3c3"/><circle cx="300" cy="54" r="46" fill="#efe3c3" opacity=".06"/>
+    <g fill="#efe3c3" opacity=".6"><circle cx="40" cy="28" r="1.1"/><circle cx="96" cy="58" r="1"/><circle cx="150" cy="20" r="1.3"/><circle cx="212" cy="42" r="1"/><circle cx="360" cy="22" r="1.2"/><circle cx="250" cy="14" r="1"/></g>
+    <path d="M0 132L50 80L80 106L130 50L170 98L210 60L250 106L290 70L340 118L370 92L400 112V190H0Z" fill="#2a2219"/>
+    <path d="M130 50L118 66L130 62L142 68ZM210 60L200 74L211 70L220 76ZM290 70L280 84L291 80L300 86ZM50 80L42 90L51 87L58 92Z" fill="#d9cdb0"/>
+    <path d="M231 146V88L238 80L245 88V146Z" fill="#15110c"/><path d="M227 90L238 68L249 90Z" fill="#15110c"/><rect x="236" y="96" width="4" height="7" fill="#ffcf6b"/>
+    <path d="M0 158Q90 126 190 150T400 142V190H0Z" fill="#1d1812"/>
+    <path d="M24 158l9-26 9 26zM44 162l7-20 7 20zM334 150l9-26 9 26zM354 156l7-20 7 20zM376 152l8-22 8 22z" fill="#0f0c09"/>
+    <path d="M196 190Q186 172 214 162Q242 154 236 142" stroke="#c9a253" stroke-width="3" fill="none" opacity=".45"/>
+  </svg>
+  <div class="iw">
+    <h1>Wayfarer</h1>
+    <p class="tag">A walking RPG of steel and sorcery. Your streets become an ancient realm: read your foe’s intent, build momentum and grow stronger with every step.</p>
+    <form id="startForm">
+      <label for="nm">Name your hero</label>
+      <input id="nm" maxlength="18" autocomplete="off" placeholder="For example Aldric">
+      <p class="lbl">Choose your class</p>
+      <div class="clsgrid" id="clsList"></div>
+      <div id="clsInfo" aria-live="polite"></div>
+      <button class="gold go" type="submit">Begin the journey</button>
+    </form>
+    <p class="foot">Best played on your phone, outdoors. No GPS? Demo mode lets you walk by tapping the map.</p>
+  </div>
+</section>
+
+<div id="map"></div>
+<div id="fog"></div>
+<header id="hud">
+  <div id="hudc" class="frame">
+    <div id="hAv"></div>
+    <div class="hm">
+      <div class="ht"><b id="hName"></b><span id="hLvl"></span><span class="g" id="hGold"></span></div>
+      <div class="bar hp"><i id="bHp"></i><span id="tHp"></span></div>
+      <div class="bar sta"><i id="bSta"></i><span id="tSta"></span></div>
+      <div class="bar mp"><i id="bMp"></i><span id="tMp"></span></div>
+      <div class="bar xp"><i id="bXp"></i></div>
+    </div>
+  </div>
+</header>
+<button id="stat" type="button">Loading the map…</button>
+<button id="center" type="button" aria-label="Centre on me"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg></button>
+<nav id="nav">
+  <button type="button" data-t="hero"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2l8 3v7c0 5-4 8-8 10-4-2-8-5-8-10V5z"/><path d="M12 7v10M8 11h8"/></svg>Hero</button>
+  <button type="button" data-t="pack"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 9h14l-1 12H6z"/><path d="M9 9V6a3 3 0 0 1 6 0v3M9 14h6"/></svg>Pack</button>
+  <button type="button" data-t="craft"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 2h6M10 2v6l-5 8a4 4 0 0 0 4 6h6a4 4 0 0 0 4-6l-5-8V2"/></svg>Craft</button>
+  <button type="button" data-t="quests"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 3h12v14a4 4 0 0 1-4 4H6a3 3 0 0 1-3-3v-1h11"/><path d="M10 8h6M10 12h6"/></svg>Quests</button>
+  <button type="button" data-t="menu"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Menu</button>
+</nav>
+
+<section id="sheet" class="parch" aria-label="Panel">
+  <div class="sh"><h2 id="sTitle"></h2><button type="button" id="sClose">Close</button></div>
+  <div id="sbody"></div>
+</section>
+<div id="dlg" hidden><div class="card parch frame" role="dialog" aria-modal="true" aria-labelledby="dTitle"><div class="dh"><div id="dIco"></div><h3 id="dTitle"></h3></div><div id="dbody"></div><div id="dbtns"></div></div></div>
+<div id="toast" role="status"></div>
+
+<section id="battle" hidden>
+  <div class="bt-top"><h3 id="eName"></h3><span class="rnd" id="eRound"></span><div class="bar big"><i id="eHp"></i><span id="eHpT"></span></div><div class="sts" id="eSts"></div></div>
+  <button type="button" class="intent" id="intent"></button>
+  <div class="bt-stage" id="stage"><div id="eArt"></div></div>
+  <div class="bt-me" id="pBox">
+    <div class="em" id="pEm"></div>
+    <div class="bar hp"><i id="pHp"></i><span id="pHpT"></span></div>
+    <div class="mom"><small>Momentum</small><div class="pips" id="pips"></div></div>
+    <div class="bar sta"><i id="pSta"></i><span id="pStaT"></span></div>
+    <div class="bar mp"><i id="pMp"></i><span id="pMpT"></span></div>
+    <div class="sts" id="pSts"></div>
+  </div>
+  <div class="bt-log" id="bLog" aria-live="polite"></div>
+  <div class="stance" id="stance"></div>
+  <div class="acts" id="acts"></div>
+  <div class="result" id="result" hidden></div>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="js/core/ns.js"></script>
+<script src="js/data/config.js"></script>
+<script src="js/data/stats.js"></script>
+<script src="js/data/items.js"></script>
+<script src="js/data/classes.js"></script>
+<script src="js/data/monsters.js"></script>
+<script src="js/data/art.js"></script>
+<script src="js/engine/character.js"></script>
+<script src="js/engine/items.js"></script>
+<script src="js/engine/combat.js"></script>
+<script src="js/engine/save.js"></script>
+<script src="js/ui/core.js"></script>
+<script src="js/ui/screens.js"></script>
+<script src="js/ui/combat.js"></script>
+<script src="js/world/map.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,276 @@
+/* World: map, GPS (with exploit and accuracy guards), real places from OpenStreetMap, spawns, exploration. */
+var WF = globalThis.WF = globalThis.WF || {};
+WF.World = (() => {
+  const { $, esc, toast, dlg, closeDlg } = WF.UI, U = WF.util, W = () => WF.CONFIG.world, G = () => WF.CONFIG.gps;
+  const S = () => WF.App.S;
+  let map, me, ring, tgt = null, pos = null, target = null, follow = true, demo = false, watchId = null, lastSp = null, statBase = '';
+  let placeLayer, monLayer, places = [], placeAt = null, loading = false, osmWarned = false;
+  const mons = new Map();
+  const DEF = [52.1561, 5.3878];
+  const PT = {
+    shrine: { n: 'Shrine of Light', d: 'A quiet, sacred place. Pray here to restore your health, stamina and mana.', a: 'Pray', cd: 10 },
+    forest: { n: 'Elder Forest', d: 'Herbs grow among the old trees, and sometimes silver moonleaf.', a: 'Gather herbs', cd: 10 },
+    lake: { n: 'Enchanted Lake', d: 'Dark, still water. Fishing here can bring up treasure, or something worse.', a: 'Go fishing', cd: 8 },
+    trader: { n: 'Dwarven Trader', d: 'A settlement trader. Rest for free, buy supplies and equipment, sell your loot.', a: 'Visit', cd: 0 },
+    ruins: { n: 'Ancient Ruins', d: 'A dungeon lies beneath: two guardians, then a boss. Better loot, no escape from the boss. Recommended from level 6.', a: 'Enter the dungeon', cd: 60 }
+  };
+
+  /* ---------- status line ---------- */
+  function status(t) { statBase = t; stat(); }
+  function stat() { $('#stat').textContent = statBase + (U.isNight() ? ' · Night: the undead walk' : ''); }
+
+  /* ---------- map ---------- */
+  function init() {
+    const p = S().pos || DEF;
+    map = L.map('map', { zoomControl: false, minZoom: 14, maxZoom: 19 }).setView(p, 17);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' }).addTo(map);
+    placeLayer = L.layerGroup().addTo(map); monLayer = L.layerGroup().addTo(map);
+    ring = L.circle(p, { radius: W().fightRange, color: '#c9a253', weight: 2, dashArray: '4 6', fillColor: '#ffe9a8', fillOpacity: .08, interactive: false }).addTo(map);
+    me = L.marker(p, { icon: heroIcon(), zIndexOffset: 1000, interactive: false }).addTo(map);
+    map.on('dragstart', () => { follow = false; $('#center').classList.add('show'); });
+    map.on('click', e => { if (!demo || !pos) return; target = [e.latlng.lat, e.latlng.lng]; if (tgt) tgt.remove(); tgt = L.circleMarker(target, { radius: 6, color: '#241c13', weight: 2, fillColor: '#e8c877', fillOpacity: 1, interactive: false }).addTo(map); });
+    $('#center').onclick = () => { follow = true; $('#center').classList.remove('show'); if (pos) map.setView(pos, Math.max(map.getZoom(), 17)); };
+    $('#stat').onclick = () => WF.UI.openSheet('menu');
+  }
+  function heroIcon() { const c = WF.CLASSES[S().cls]; return L.divIcon({ className: 'me-mk', html: `<div class="halo"></div><div class="medal" style="color:${c.color}">${WF.ART.emblem(c.emblem, 28)}</div>`, iconSize: [44, 44], iconAnchor: [22, 22] }); }
+
+  /* ---------- position and walking ---------- */
+  function setPos(p, first, noWalk) {
+    if (pos && !first && !noWalk) walk(U.hav(pos[0], pos[1], p[0], p[1]), p);
+    pos = p; S().pos = p; me.setLatLng(p); ring.setLatLng(p);
+    if (first) { map.setView(p, 17); follow = true; $('#center').classList.remove('show'); }
+    else if (follow) map.panTo(p, { animate: false });
+    loadPlaces(); discover();
+    if (!lastSp || first || U.hav(lastSp[0], lastSp[1], p[0], p[1]) > 40) { lastSp = p; spawn(); }
+    ranges();
+  }
+  function walk(d, p) {
+    const s = S(), g = G(), now = Date.now();
+    if (d > g.teleport) return;
+    s.acc.min = s.acc.min && now - s.acc.min.t < 60000 ? s.acc.min : { t: now, d: 0 };
+    if (s.acc.min.d + d > g.maxPerMinute) return;
+    s.acc.min.d += d; s.walked += d; WF.UI.qAdd('walk', d);
+    const st = WF.Char.stats(s), E = WF.CONFIG.explore;
+    s.hp = Math.min(st.hp, s.hp + st.hp * E.hpPer10m * d / 10);
+    s.sta = Math.min(st.sta, (s.sta ?? st.sta) + st.sta * E.hpPer10m * d / 10);
+    s.mp = Math.min(st.mp, s.mp + st.mp * E.mpPer20m * d / 20);
+    /* new ground: exploration XP for 100 m cells you have never walked */
+    s.cells = s.cells || {};
+    const cell = Math.floor(p[0] / .0009) + '_' + Math.floor(p[1] / .0014);
+    if (!s.cells[cell]) {
+      const keys = Object.keys(s.cells); if (keys.length > 8000) delete s.cells[keys[0]];
+      s.cells[cell] = 1; WF.UI.xp(E.xpPer100m(s.lvl), 'explore');
+    }
+    WF.UI.hud(); WF.UI.save();
+  }
+  function startGps() {
+    if (watchId != null) { navigator.geolocation.clearWatch(watchId); watchId = null; }
+    if (!navigator.geolocation) { startDemo('This device has no GPS.'); return; }
+    demo = false; target = null; if (tgt) { tgt.remove(); tgt = null; }
+    status('Searching for GPS…'); let got = false;
+    watchId = navigator.geolocation.watchPosition(g => {
+      if (demo) return; const c = g.coords, p = [c.latitude, c.longitude];
+      status(`GPS ±${Math.round(c.accuracy)} m`);
+      if (!got) { got = true; setPos(p, true, true); return; }
+      if (U.hav(pos[0], pos[1], p[0], p[1]) < G().minStep) return;
+      setPos(p, false, c.accuracy > G().maxAccuracy || (c.speed != null && c.speed > G().maxSpeed));
+    }, err => { if (!got && !demo) startDemo(err.code === 1 ? 'No permission to use your location.' : 'No GPS signal found.'); }, { enableHighAccuracy: true, maximumAge: 5000, timeout: 15000 });
+    if (WF.App.tab === 'menu') WF.Screens.render('menu');
+  }
+  function startDemo(why) {
+    demo = true;
+    if (watchId != null) { navigator.geolocation.clearWatch(watchId); watchId = null; }
+    status('Demo mode · tap the map to walk');
+    if (why) toast(why + ' Demo mode is on: tap the map to walk.');
+    if (!pos) setPos(S().pos || DEF, true, true);
+    if (WF.App.tab === 'menu') WF.Screens.render('menu');
+  }
+  function demoTick() {
+    if (!demo || !target || !pos || S().battle) return;
+    const d = U.hav(pos[0], pos[1], target[0], target[1]), step = 4;
+    if (d <= step) { const t = target; target = null; if (tgt) { tgt.remove(); tgt = null; } setPos(t); return; }
+    const f = step / d; setPos([pos[0] + (target[0] - pos[0]) * f, pos[1] + (target[1] - pos[1]) * f]);
+  }
+
+  /* ---------- places from OpenStreetMap ---------- */
+  function kind(t) {
+    if (t.amenity === 'place_of_worship') return 'shrine';
+    if (t.historic) return 'ruins';
+    if (t.leisure === 'park' || t.natural === 'wood' || t.landuse === 'forest') return 'forest';
+    if (t.natural === 'water') return 'lake';
+    if (t.shop || t.amenity === 'marketplace') return 'trader';
+    return null;
+  }
+  async function fetchOsm(la, lo) {
+    const a = `(around:${W().placeQueryRadius},${la},${lo})`;
+    const q = `[out:json][timeout:25];(nwr["amenity"="place_of_worship"]${a};nwr["historic"]["name"]${a};nwr["leisure"="park"]${a};nwr["natural"="wood"]${a};nwr["landuse"="forest"]${a};nwr["natural"="water"]${a};nwr["amenity"="marketplace"]${a};nwr["shop"]["name"]${a};);out center 300;`;
+    for (const u of ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter']) {
+      try {
+        const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 20000);
+        const res = await fetch(u, { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, signal: ctl.signal });
+        clearTimeout(to); if (!res.ok) continue;
+        const j = await res.json(); return toPlaces(j.elements || [], la, lo);
+      } catch (e) { }
+    }
+    return null;
+  }
+  function toPlaces(els, la, lo) {
+    const all = [];
+    for (const e of els) { const t = e.tags || {}, k = kind(t); if (!k) continue; const lat = e.lat ?? e.center?.lat, lon = e.lon ?? e.center?.lon; if (lat == null) continue; all.push({ id: e.type[0] + e.id, k, lat, lon, nm: String(t.name || '').slice(0, 60), d: U.hav(la, lo, lat, lon) }); }
+    all.sort((a, b) => a.d - b.d);
+    const cap = { trader: 6, shrine: 8, forest: 10, lake: 10, ruins: 6 }, cnt = {}, out = [];
+    for (const p of all) { if ((cnt[p.k] || 0) >= cap[p.k]) continue; if (out.some(q => U.hav(q.lat, q.lon, p.lat, p.lon) < 70)) continue; cnt[p.k] = (cnt[p.k] || 0) + 1; out.push({ id: p.id, k: p.k, lat: p.lat, lon: p.lon, nm: p.nm }); }
+    return out;
+  }
+  /* procedural places guarantee every kind of place, also in the countryside */
+  function genPlaces(at, kinds, n) {
+    const la = Math.round(at[0] * 200) / 200, lo = Math.round(at[1] * 200) / 200, r = U.rng('pl' + la + '_' + lo + kinds.join()), out = [];
+    for (const k of kinds) for (let i = 0; i < n; i++) { const an = r() * 6.283, d = 150 + r() * 400; out.push({ id: `g${la}_${lo}_${k}${i}`, k, lat: at[0] + Math.cos(an) * d / 111320, lon: at[1] + Math.sin(an) * d / (111320 * Math.cos(at[0] * Math.PI / 180)), nm: '' }); }
+    return out;
+  }
+  async function loadPlaces() {
+    if (loading || !pos) return;
+    if (placeAt && U.hav(pos[0], pos[1], placeAt[0], placeAt[1]) < W().placeReloadAfter) return;
+    loading = true; const at = pos.slice(); placeAt = at;
+    const ck = 'wf2_pl_' + Math.round(at[0] * 200) + '_' + Math.round(at[1] * 200);
+    let list = null;
+    try { const c = JSON.parse(localStorage.getItem(ck) || 'null'); if (c && Date.now() - c.t < 864e5) list = c.l; } catch (e) { }
+    if (!list) { list = await fetchOsm(at[0], at[1]); if (list) { try { localStorage.setItem(ck, JSON.stringify({ t: Date.now(), l: list })); } catch (e) { } } }
+    if (!list) { list = []; if (!osmWarned) { osmWarned = true; toast('Map places can’t be reached right now, so the realm conjures a few of its own.'); } }
+    const have = new Set(list.map(p => p.k)), miss = Object.keys(PT).filter(k => !have.has(k));
+    if (miss.length) list = list.concat(genPlaces(at, miss, list.length ? 1 : 2));
+    for (const p of list) if (!places.some(q => q.id === p.id)) places.push(p);
+    places = places.filter(p => { const keep = U.hav(pos[0], pos[1], p.lat, p.lon) < 2000; if (!keep && p.mk) placeLayer.removeLayer(p.mk); return keep; });
+    for (const p of places) if (!p.mk) p.mk = L.marker([p.lat, p.lon], { icon: L.divIcon({ className: 'plc', html: WF.ART.place(p.k), iconSize: [40, 40], iconAnchor: [20, 20] }) }).on('click', () => tapPlace(p)).addTo(placeLayer);
+    loading = false; ranges(); discover(); spawn(true);
+    if (U.hav(pos[0], pos[1], at[0], at[1]) >= W().placeReloadAfter) loadPlaces();
+  }
+  function discover() {
+    const s = S(); if (!pos) return;
+    for (const p of places) if (!s.seen[p.id] && U.hav(pos[0], pos[1], p.lat, p.lon) <= W().placeRange) {
+      s.seen[p.id] = 1; const x = WF.CONFIG.explore.discoverXp(s.lvl);
+      toast(`Discovered: ${PT[p.k].n}${p.nm ? ' (' + p.nm + ')' : ''}. +${x} XP`); WF.UI.xp(x, 'discover'); WF.UI.save();
+    }
+  }
+
+  /* ---------- creatures ---------- */
+  function spawnPick(lat, lon, v) {
+    const s = S(), night = U.isNight();
+    let water = false, wood = false;
+    for (const p of places) if (U.hav(lat, lon, p.lat, p.lon) < 180) { if (p.k === 'lake') water = true; if (p.k === 'forest') wood = true; }
+    const opts = WF.SPAWNS.map(sp => {
+      const M = WF.MONSTERS[sp.id], eliteOnly = (M.tiers || [])[0] === 'elite';
+      let w = sp.w + (water ? sp.water || 0 : 0) + (wood ? sp.wood || 0 : 0) + (night ? sp.night || 0 : 0);
+      if (M.night && !night) w = 0;
+      if (M.minL > s.lvl + 1) w = 0;
+      if (eliteOnly && s.lvl < W().eliteMinLevel) w = 0;
+      if ((M.tiers || [])[0] === 'boss') w = 0;
+      return { sp, w };
+    });
+    let tot = 0; for (const o of opts) tot += o.w; let x = v * tot;
+    for (const o of opts) { x -= o.w; if (x <= 0) return o.sp.id; }
+    return 'goblin_scout';
+  }
+  function spawn(force) {
+    if (!pos || !map) return;
+    const s = S(), win = Math.floor(Date.now() / (W().spawnWindowMin * 60e3)), cy0 = Math.floor(pos[0] / W().spawnCellLat), cx0 = Math.floor(pos[1] / W().spawnCellLon), keep = new Set(), R = W().spawnRadiusCells, dens = W().spawnDensity;
+    for (const id in s.dead) if (+id.split('_')[2] < win - 1) delete s.dead[id];
+    if (force) { for (const m of mons.values()) monLayer.removeLayer(m.mk); mons.clear(); }
+    for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) {
+      const cy = cy0 + dy, cx = cx0 + dx, r = U.rng(cx + ':' + cy + ':' + win), v = r(), n = v < dens[0] ? 0 : v < dens[1] ? 1 : 2;
+      for (let i = 0; i < n; i++) {
+        const id = `${cx}_${cy}_${win}_${i}`, lat = (cy + r()) * W().spawnCellLat, lon = (cx + r()) * W().spawnCellLon, pk = r(), lv = r(), el = r();
+        if (s.dead[id]) continue;
+        keep.add(id); if (mons.has(id)) continue;
+        const key = spawnPick(lat, lon, pk), M = WF.MONSTERS[key];
+        const tier = (M.tiers || [])[0] === 'elite' ? 'elite' : s.lvl >= W().eliteMinLevel && el < W().eliteChance ? 'elite' : 'normal';
+        const lvl = Math.min(WF.CONFIG.maxLevel, Math.max(1, s.lvl + (tier === 'elite' ? 0 : lv < .2 ? -1 : lv > .85 ? 1 : 0)));
+        const m = { id, key, tier, lvl, lat, lon };
+        m.mk = L.marker([lat, lon], { icon: L.divIcon({ className: 'mon-mk', html: `<div class="medal ${tier}">${WF.ART.monster(M.art, { tint: M.tint || '#1a140e', eye: M.fam === 'undead' ? '#7fc7e8' : '#b8321f', bg: '#d9c9a3' })}<b>${lvl}</b></div>`, iconSize: [44, 44], iconAnchor: [22, 22] }) }).on('click', () => tapMon(m)).addTo(monLayer);
+        mons.set(id, m);
+      }
+    }
+    for (const [id, m] of mons) if (!keep.has(id)) { monLayer.removeLayer(m.mk); mons.delete(id); }
+    ranges();
+  }
+  function ranges() {
+    if (!pos) return;
+    for (const m of mons.values()) { const el = m.mk.getElement(); if (el) el.classList.toggle('far', U.hav(pos[0], pos[1], m.lat, m.lon) > W().fightRange); }
+    for (const p of places) { const el = p.mk && p.mk.getElement(); if (el) el.classList.toggle('far', U.hav(pos[0], pos[1], p.lat, p.lon) > W().placeRange); }
+  }
+  function tapMon(m) {
+    if (S().battle) return;
+    const d = U.hav(pos[0], pos[1], m.lat, m.lon), M = WF.MONSTERS[m.key], F = WF.FAMILIES[M.fam];
+    const tier = m.tier === 'normal' ? '' : ` <span class="tierb ${m.tier}">${WF.CONFIG.tiers[m.tier].label}</span>`;
+    const weak = [...F.weak, ...(M.weak || [])].filter(e => !(M.resist || []).includes(e));
+    const h = `<p><b>Level ${m.lvl} ${F.n}</b>${tier}</p><p>${M.d}</p>${S().kills[m.key] ? `<p class="note"><small>Weak to: ${weak.join(', ') || 'nothing known'}${[...F.immune, ...(M.immune || [])].length ? ' · Immune to ' + [...F.immune, ...(M.immune || [])].join(', ') : ''}</small></p>` : '<p class="note"><small>Defeat one to learn its weaknesses.</small></p>'}`;
+    const art = `<div class="medal ${m.tier}" style="width:56px;height:56px">${WF.ART.monster(M.art, { tint: M.tint || '#1a140e', eye: '#b8321f' })}</div>`;
+    if (d > W().fightRange) dlg(M.n, h + `<p class="note">Walk another ${Math.round(d - W().fightRange)} m to engage.</p>`, [{ t: 'Close' }], art);
+    else dlg(M.n, h, [{ t: 'Fight', c: 'red', f: () => { closeDlg(); fight([{ key: m.key, lvl: m.lvl, tier: m.tier, id: m.id }]); } }, { t: 'Leave it' }], art);
+  }
+  function fight(specs, opts) {
+    const s = S(); WF.UI.closeSheet();
+    s.battle = WF.Combat.start(s, specs, opts); WF.UI.save(true); WF.BattleUI.open();
+  }
+  function onBattleEnd(b) {
+    const s = S();
+    if (b.over === 'win' || b.over === 'next') for (const q of b.q) if (q.id) { s.dead[q.id] = 1; const m = mons.get(q.id); if (m) { monLayer.removeLayer(m.mk); mons.delete(q.id); } }
+    if (b.over === 'win' && b.opts.dungeon) toast('The dungeon is cleared!');
+    ranges();
+  }
+
+  /* ---------- places ---------- */
+  function visit(p) { const s = S(); WF.UI.ensureQ(); if (!s.q.v.includes(p.id)) { s.q.v.push(p.id); WF.UI.qAdd('visit', 1); } }
+  function tapPlace(p) {
+    if (S().battle) return;
+    const s = S(), d = U.hav(pos[0], pos[1], p.lat, p.lon), T = PT[p.k], left = (s.cd[p.id] || 0) - Date.now();
+    let h = `<p class="note"><b>${p.nm ? esc(p.nm) : 'A nameless place'}</b></p><p>${T.d}</p>`; const btns = [];
+    if (d > W().placeRange) h += `<p class="note">Walk another ${Math.round(d - W().placeRange)} m to use this place.</p>`;
+    else if (left > 0) h += `<p class="note">Available again in ${Math.ceil(left / 60000)} min.</p>`;
+    else btns.push({ t: T.a, c: 'gold', f: () => usePlace(p) });
+    if (p.k === 'ruins' && s.lvl < 6) h += `<p class="note" style="color:#a8321f">You are level ${s.lvl}. This dungeon is dangerous below level 6.</p>`;
+    btns.push({ t: 'Close' });
+    dlg(T.n, h, btns, WF.ART.place(p.k));
+  }
+  function usePlace(p) {
+    const s = S(), T = PT[p.k], st = WF.Char.stats(s);
+    closeDlg(); visit(p); if (T.cd) s.cd[p.id] = Date.now() + T.cd * 60000;
+    if (p.k === 'shrine') { s.hp = st.hp; s.sta = st.sta; s.mp = st.mp; toast('A warm light washes over you. Fully restored.'); }
+    else if (p.k === 'forest') { const n = U.ri(1, 3); WF.Items.addInv(s, 'herb', n); let t = `Gathered ${n} wild herb${n > 1 ? 's' : ''}.`; if (U.chance(.3)) { WF.Items.addInv(s, 'moonleaf', 1); t += ' And moonleaf!'; } toast(t); WF.UI.xp(4 + s.lvl, 'gather'); }
+    else if (p.k === 'lake') {
+      const v = U.rand();
+      if (v < .2) { toast('Something rises from the water!'); setTimeout(() => fight([{ key: 'frost_elemental', lvl: s.lvl, tier: 'normal' }]), 600); }
+      else if (v < .5) { WF.Items.addInv(s, 'moonleaf', 1); WF.Items.addInv(s, 'herb', 1); toast('You find moonleaf and herbs on the shore.'); WF.UI.xp(4 + s.lvl, 'gather'); }
+      else { const g = U.ri(5, 12) + 2 * s.lvl; s.gold += g; toast(`You fish up an old pouch with ${g} gold.`); WF.UI.xp(3 + s.lvl, 'gather'); }
+    }
+    else if (p.k === 'trader') { s.hp = st.hp; s.sta = st.sta; WF.Screens.trader(p); }
+    else if (p.k === 'ruins') {
+      const D = WF.DUNGEON, pool = (U.isNight() ? D.pool.night : D.pool.day).filter(k => WF.MONSTERS[k].minL <= Math.max(s.lvl, 2));
+      const nearWater = places.some(q => q.k === 'lake' && U.hav(q.lat, q.lon, p.lat, p.lon) < 400);
+      const boss = nearWater ? D.waterBoss : U.pick(D.bosses.filter(b => b !== D.waterBoss));
+      const specs = []; for (let i = 0; i < D.rooms; i++) specs.push({ key: U.pick(pool), lvl: s.lvl, tier: 'normal' });
+      specs.push({ key: boss, lvl: Math.max(WF.MONSTERS[boss].minL, s.lvl), tier: 'boss' });
+      fight(specs, { dungeon: 1, place: p.id });
+    }
+    WF.UI.hud(); WF.UI.save();
+  }
+
+  /* ---------- timers (paused while hidden, to save battery) ---------- */
+  function tick() {
+    if (document.hidden) return;
+    document.body.classList.toggle('night', U.isNight()); stat();
+    const s = S();
+    if (!s.battle) { const st = WF.Char.stats(s); s.hp = Math.min(st.hp, s.hp + st.hp * .02); s.sta = Math.min(st.sta, s.sta + st.sta * .04); s.mp = Math.min(st.mp, s.mp + st.mp * .03); WF.UI.hud(); }
+    spawn(); WF.UI.save();
+  }
+  function boot() {
+    init(); startGps();
+    setInterval(demoTick, 100);
+    setInterval(tick, 30000);
+    document.body.classList.toggle('night', U.isNight());
+    document.addEventListener('visibilitychange', () => { if (document.hidden) WF.UI.save(true); else tick(); });
+    window.addEventListener('pagehide', () => WF.UI.save(true));
+  }
+
+  return { boot, startGps, startDemo, isDemo: () => demo, onBattleEnd, fight, PT };
+})();

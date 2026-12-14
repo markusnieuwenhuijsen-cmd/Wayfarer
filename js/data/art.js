@@ -1,0 +1,100 @@
+/* Art: monster silhouettes (woodcut style), class emblems, item / status / intent / place icons.
+   Monster art: viewBox 0 0 100 100, drawn in one ink colour with glowing eyes. */
+var WF = globalThis.WF = globalThis.WF || {};
+WF.ART = (() => {
+  const st = (d, w = 4) => `<path d="${d}" fill="none" stroke="var(--ink-c)" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const f = d => `<path d="${d}" fill="var(--ink-c)"/>`;
+  const eye = (x, y, r = 1.8) => `<circle cx="${x}" cy="${y}" r="${r}" fill="var(--eye-c)"/>`;
+  const M = {
+    wolf: f('M8 50L19 44L22 31L28 41L31 32L35 42L44 40L66 38Q78 38 84 44L95 39L91 48Q87 52 82 54L82 75L77 75L75 59L67 59L66 75L61 75L60 59L46 59L45 75L40 75L38 59L33 61L31 75L26 75L27 59Q20 57 16 55L8 53Z') + eye(23, 46),
+    spider: st('M42 56L26 40L14 48M42 60L22 58L12 70M44 64L30 74L26 88M58 56L74 40L86 48M58 60L78 58L88 70M56 64L70 74L74 88', 3.5) + `<ellipse cx="50" cy="62" rx="15" ry="14" fill="var(--ink-c)"/><circle cx="50" cy="42" r="9" fill="var(--ink-c)"/>` + eye(46, 41, 1.6) + eye(54, 41, 1.6) + eye(48, 45, 1.1) + eye(52, 45, 1.1),
+    bear: f('M10 58Q10 46 20 43L24 35L30 40Q40 33 56 33Q78 31 86 44Q92 53 89 63L87 78L80 78L79 66L69 66L67 78L60 78L59 66L45 66L43 78L36 78L35 64Q26 64 22 62Q12 62 10 58Z') + eye(21, 48),
+    boar: f('M8 60L15 51Q22 42 34 40L39 33L44 39Q60 35 74 39Q87 43 89 56L87 74L81 74L79 63L69 63L67 74L61 74L59 63L45 63L43 74L37 74L35 63Q24 63 17 63L8 62Z') + st('M44 39L48 32L52 38L56 31L60 38L64 31L68 39', 2.5) + `<path d="M13 60Q8 52 15 48" fill="none" stroke="var(--eye-c)" stroke-width="2.5" stroke-linecap="round"/>` + eye(24, 50),
+    goblin: f('M50 22Q60 22 62 32L80 25L66 38Q64 44 58 46L66 52L70 70L62 70L60 84L54 84L52 70L48 70L46 84L40 84L38 70L30 70L34 52L42 46Q36 44 34 38L20 25L38 32Q40 22 50 22Z') + f('M69 52L85 36L87 38L72 55Z') + eye(45, 34) + eye(55, 34),
+    orc: f('M50 13Q61 13 62 26Q62 32 58 35L73 38Q81 40 81 51L79 67L71 67L69 55L67 71L65 92L55 92L52 73L48 73L45 92L35 92L33 71L31 55L29 67L21 67L19 51Q19 40 27 38L42 35Q38 32 38 26Q39 13 50 13Z') + st('M84 26L81 72', 3.5) + f('M80 22Q96 28 90 44L82 38Z') + eye(45, 24) + eye(55, 24) + `<path d="M45 31l-2-5M55 31l2-5" stroke="var(--eye-c)" stroke-width="1.8" stroke-linecap="round"/>`,
+    bandit: f('M50 11Q65 11 65 30L67 40L77 46L79 70L71 70L69 56L67 93L57 93L53 71L47 71L43 93L33 93L31 56L29 70L21 70L23 46L33 40L35 30Q35 11 50 11Z') + st('M79 68L92 22', 3) + st('M76 62L86 66', 3) + eye(45, 28, 1.5) + eye(55, 28, 1.5),
+    cultist: f('M50 8L61 27Q63 35 61 40L70 45L79 29L84 31L75 54L71 52L76 93L24 93L31 52L25 66L18 64L29 43L39 40Q37 35 39 27Z') + `<circle cx="82" cy="24" r="6" fill="var(--eye-c)" opacity=".85"/>` + eye(46, 30, 1.5) + eye(54, 30, 1.5),
+    skeleton: `<circle cx="50" cy="20" r="11" fill="var(--ink-c)"/><rect x="44" y="28" width="12" height="6" rx="2" fill="var(--ink-c)"/>` + st('M50 34V66M38 42H62M39 49H61M41 56H59M38 68H62M42 68L36 94M58 68L64 94M38 40L26 60L30 70M62 40L74 58L80 52', 4) + st('M80 52L90 14', 3) + eye(45, 19, 2.6) + eye(55, 19, 2.6),
+    spirit: `<path d="M50 12Q71 12 73 37Q75 56 86 75Q75 71 71 82Q65 73 58 86Q52 75 46 88Q40 75 33 84Q29 73 20 78Q29 58 27 39Q27 12 50 12Z" fill="var(--ink-c)" opacity=".88"/>` + `<ellipse cx="43" cy="34" rx="4" ry="6" fill="var(--eye-c)"/><ellipse cx="57" cy="34" rx="4" ry="6" fill="var(--eye-c)"/><ellipse cx="50" cy="50" rx="4" ry="7" fill="var(--bg-c)"/>`,
+    knight: f('M50 8Q61 8 62 21L62 30L57 32L73 36Q79 38 79 46L77 63L71 63L69 51L67 67L69 93L59 93L55 71L45 71L41 93L31 93L33 67L31 51L29 63L23 63L21 46Q21 38 27 36L43 32L38 30L38 21Q39 8 50 8Z') + f('M50 8Q56 0 64 4Q56 4 54 10Z') + st('M81 58V95', 3.5) + st('M75 62H87', 3) + `<rect x="42" y="19" width="16" height="2.6" fill="var(--eye-c)"/>`,
+    golem: f('M37 12H63V33H77L86 40V67H75V57H71V70L75 93H58L56 73H44L42 93H25L29 70V57H25V67H14V40L23 33H37Z') + `<path d="M44 40L50 50L46 60M60 38L56 48" fill="none" stroke="var(--eye-c)" stroke-width="1.6" opacity=".8"/><rect x="42" y="20" width="5" height="3" fill="var(--eye-c)"/><rect x="53" y="20" width="5" height="3" fill="var(--eye-c)"/>`,
+    wraith: f('M50 7Q67 9 69 30L86 44L81 49L69 41Q71 61 81 89L71 83L64 93L56 83L50 95L44 83L36 93L29 83L19 89Q29 61 31 41L19 49L14 44L31 30Q33 9 50 7Z') + `<ellipse cx="50" cy="27" rx="9" ry="11" fill="var(--bg-c)"/>` + eye(46, 27, 1.9) + eye(54, 27, 1.9),
+    ember: `<path d="M50 5Q58 22 66 26Q62 16 71 11Q82 36 77 57Q75 77 58 87Q64 72 56 64Q56 77 46 85Q29 81 25 62Q21 46 34 29Q34 42 40 44Q38 26 50 5Z" fill="#c8531f"/><path d="M50 40Q58 52 56 64Q54 76 46 78Q38 72 40 60Q42 50 50 40Z" fill="#f3b04a"/>` + eye(46, 60, 1.6) + eye(53, 60, 1.6),
+    frost: `<path d="M50 5L61 30L57 48L73 25L77 52L67 70L71 93H29L33 70L23 52L27 25L43 48L39 30Z" fill="#8fc6df"/><path d="M50 5L57 30L50 46L43 30ZM50 52L58 66L50 90L42 66Z" fill="#d7f0fb" opacity=".8"/>` + `<circle cx="45" cy="60" r="1.8" fill="#123"/><circle cx="55" cy="60" r="1.8" fill="#123"/>`,
+    troll: f('M44 15Q58 13 60 25L64 29Q82 31 86 49L89 73L81 75L79 57L75 61L77 93L62 93L58 73L48 73L46 93L31 93L31 63L26 75L13 73L17 46Q21 33 36 31L38 27Q36 17 44 15Z') + st('M15 70L5 94', 7) + eye(45, 22, 1.5) + eye(53, 22, 1.5),
+    hydra: f('M18 92Q20 66 50 64Q80 66 82 92Z') + st('M36 70Q22 52 28 32M50 66Q49 42 53 20M64 70Q81 53 74 33', 8) + `<ellipse cx="26" cy="28" rx="8" ry="5" transform="rotate(-25 26 28)" fill="var(--ink-c)"/><ellipse cx="54" cy="16" rx="8" ry="5" transform="rotate(-10 54 16)" fill="var(--ink-c)"/><ellipse cx="76" cy="29" rx="8" ry="5" transform="rotate(25 76 29)" fill="var(--ink-c)"/>` + eye(23, 27, 1.5) + eye(51, 15, 1.5) + eye(79, 28, 1.5),
+    drake: f('M40 58L29 14L45 29L54 9L60 33L73 18L71 58Z') + f('M16 66Q30 55 52 57Q70 57 80 65Q92 69 97 60Q95 77 80 77L76 88L70 88L68 77L46 77L44 88L38 88L36 75Q25 75 21 71Z') + f('M31 61Q17 45 21 32L8 30L12 25L23 23Q31 21 33 30Q33 44 42 56Z') + eye(17, 27, 1.6),
+    giant: f('M50 7Q63 7 63 20Q63 26 59 28L77 32Q89 36 89 53L87 77L77 77L75 57L71 61L73 95H56L52 71H48L44 95H27L29 61L25 57L23 77L13 77L11 53Q11 36 23 32L41 28Q37 26 37 20Q37 7 50 7Z') + eye(45, 18, 1.6) + eye(55, 18, 1.6)
+  };
+  const monster = (k, opts = {}) => {
+    const fam = opts.tint || '#17130f';
+    return `<svg viewBox="0 0 100 100" class="mart" style="--ink-c:${fam};--eye-c:${opts.eye || '#f0c35a'};--bg-c:${opts.bg || '#d9c9a3'}" aria-hidden="true">${M[k] || M.goblin}</svg>`;
+  };
+
+  const EMB = {
+    guardian: '<path d="M24 5L40 10V24Q40 36 24 43Q8 36 8 24V10Z" fill="currentColor"/><path d="M24 12V36M16 20H32" stroke="var(--bg-c,#1b1712)" stroke-width="3.5"/>',
+    ranger: '<path d="M14 6Q38 24 14 42" fill="none" stroke="currentColor" stroke-width="3.5"/><path d="M14 6L14 42" stroke="currentColor" stroke-width="1.5"/><path d="M8 24H42M36 18L42 24L36 30" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>',
+    arcanist: '<path d="M24 3L28 18L42 12L32 24L42 36L28 30L24 45L20 30L6 36L16 24L6 12L20 18Z" fill="currentColor"/><circle cx="24" cy="24" r="5" fill="var(--bg-c,#1b1712)"/>',
+    rogue: '<path d="M10 8L30 34M38 8L18 34" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M26 34L34 42M22 34L14 42" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><path d="M7 5L13 11M41 5L35 11" stroke="currentColor" stroke-width="3"/>',
+    warden: '<path d="M24 4Q40 14 36 30Q32 40 24 44Q16 40 12 30Q8 14 24 4Z" fill="currentColor"/><path d="M24 12V44M24 22L17 17M24 30L31 24M24 36L18 32" stroke="var(--bg-c,#1b1712)" stroke-width="2.4" stroke-linecap="round"/>'
+  };
+  const emblem = (k, size = 40) => `<svg viewBox="0 0 48 48" width="${size}" height="${size}" aria-hidden="true">${EMB[k]}</svg>`;
+
+  /* 24px line icons */
+  const I = {
+    sword: 'M18 3l3 3L9 18l-3-3zM5 14l5 5M3 21l3-3',
+    greatsword: 'M19 2l3 3L10 17l-3-3zM5 13l6 6M2 22l4-4',
+    axe: 'M14 3l7 7-4 2-5-5zM12 7L3 21',
+    greataxe: 'M12 2c6 0 10 4 10 10l-6-2-2-6zM4 2c-2 6 0 10 6 10l-2-6 2-2zM13 11L4 22',
+    mace: 'M14 3a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM12 10L3 21M14 1v2M20 7h2M14 11v2',
+    hammer: 'M10 2h10v7H10zM15 9v13',
+    dagger: 'M16 3l4 4-9 9-3-1-1-3zM6 14l4 4M3 21l3-3',
+    bow: 'M6 2c10 4 10 16 0 20M6 2v20M3 12h18M18 9l3 3-3 3',
+    crossbow: 'M3 7c6-4 12-4 18 0M12 5v17M3 7l9 6 9-6M9 19h6',
+    staff: 'M6 22L17 5M17 5a3 3 0 1 1 3-3',
+    wand: 'M4 20L16 8M16 8l2-4 2 2-4 2zM20 12l1 1M12 4l1 1',
+    shield: 'M12 2l8 3v7c0 5-4 8-8 10-4-2-8-5-8-10V5z',
+    helm: 'M4 14a8 8 0 0 1 16 0v5H4zM8 14h8M12 6V3',
+    chest: 'M7 3l5 3 5-3 4 4-3 4v10H6V11L3 7z',
+    legs: 'M7 3h10l1 18h-5l-1-10-1 10H6z',
+    glove: 'M7 21V11l-2-4 2-1 2 3V4h2v6V3h2v7V4h2v8l2-3 2 1-3 7v4z',
+    boot: 'M8 3h6v10l6 3v5H5v-5l3-3z',
+    cloak: 'M8 3h8l2 4-2 2 4 12H4L8 9 6 7z',
+    amulet: 'M6 3l6 9 6-9M12 13a4 4 0 1 1 0 8 4 4 0 0 1 0-8z',
+    ring: 'M12 8a7 7 0 1 1 0 14 7 7 0 0 1 0-14zM9 3h6l-3 5z',
+    crown: 'M3 8l4 4 5-7 5 7 4-4-2 11H5z',
+    potion: 'M9 2h6M10 2v6l-5 8a4 4 0 0 0 4 6h6a4 4 0 0 0 4-6l-5-8V2',
+    flask: 'M9 2h6M10 2v6L5 19a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3L14 8V2',
+    pouch: 'M7 6h10l3 13a2 2 0 0 1-2 3H6a2 2 0 0 1-2-3zM9 6l3-4 3 4'
+  };
+  const icon = (k, size = 24, cls = '') => `<svg viewBox="0 0 24 24" width="${size}" height="${size}" class="${cls}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${I[k] || I.pouch}"/></svg>`;
+
+  const SI = {
+    drop: 'M8 2C8 2 3 8 3 11a5 5 0 0 0 10 0c0-3-5-9-5-9z', flask: 'M6 1h4M6 1v4L2 13a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2L10 5V1',
+    flame: 'M8 1c1 3 5 5 5 9a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-8z', flake: 'M8 1v14M2 4l12 8M14 4L2 12',
+    star: 'M8 1l2 5h5l-4 3 2 6-5-4-5 4 2-6-4-3h5z', down: 'M8 2v11M3 8l5 6 5-6', target: 'M8 2a6 6 0 1 1 0 12A6 6 0 0 1 8 2zM8 6a2 2 0 1 1 0 4 2 2 0 0 1 0-4z',
+    leaf: 'M3 13C3 5 8 2 14 2c0 6-3 11-11 11zM3 13l6-6', shield: 'M8 1l6 2v5c0 3-3 6-6 7-3-1-6-4-6-7V3z', tower: 'M3 15V5h2V2h2v3h2V2h2v3h2v10z',
+    eye: 'M1 8s3-5 7-5 7 5 7 5-3 5-7 5-7-5-7-5zM8 6a2 2 0 1 1 0 4 2 2 0 0 1 0-4z', crown: 'M2 5l3 3 3-5 3 5 3-3-1 8H3z', skull: 'M8 1a6 6 0 0 0-4 10v3h8v-3A6 6 0 0 0 8 1zM6 7h.01M10 7h.01'
+  };
+  const sicon = (k, color) => `<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="${SI[k]}" fill="${['flake', 'down', 'target', 'eye'].includes(k) ? 'none' : color}" stroke="${color}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+  const II = {
+    heavy: 'M12 2v14M6 11l6 7 6-7M4 21h16', quick: 'M4 6l6 6-6 6M12 6l6 6-6 6', guard: 'M12 2l8 3v7c0 5-4 8-8 10-4-2-8-5-8-10V5z',
+    cast: 'M12 2l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 17l1 3 3 1-3 1-1 3', heal: 'M9 3h6v6h6v6h-6v6H9v-6H3V9h6z', prepare: 'M6 2h12M6 22h12M7 2c0 6 10 6 10 10S7 16 7 22M17 2c0 6-10 6-10 10',
+    hidden: 'M9 9a3 3 0 1 1 4 3c-1 .5-1 1-1 2M12 18v.01', stun: 'M12 3l1.5 4H18l-3.5 2.5L16 14l-4-3-4 3 1.5-4.5L6 7h4.5z',
+    attack: 'M12 3v12M7 10l5 6 5-6', magic: 'M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z', brace: 'M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z'
+  };
+  const iicon = (k, size = 26) => `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${II[k] || II.hidden}"/></svg>`;
+
+  const P = {
+    shrine: '<path d="M20 6l2.2 4.6 5 .6-3.7 3.4 1 5L20 17l-4.5 2.6 1-5-3.7-3.4 5-.6z" fill="#e6c34d"/><path d="M12 31v-8h16v8M10 23h20" stroke="#f2e7cd" stroke-width="2.4" fill="none"/>',
+    forest: '<path d="M20 6l8 12h-4l6 9H10l6-9h-4z" fill="#cfe3b0"/><rect x="18.5" y="27" width="3" height="6" fill="#cfe3b0"/>',
+    lake: '<path d="M9 15q2.75-3 5.5 0t5.5 0 5.5 0 5.5 0M9 21q2.75-3 5.5 0t5.5 0 5.5 0 5.5 0M9 27q2.75-3 5.5 0t5.5 0 5.5 0 5.5 0" stroke="#d6ecfa" stroke-width="2.4" fill="none"/>',
+    trader: '<path d="M9 19l11-9 11 9v12H9z" fill="#f2e7cd"/><rect x="17" y="23" width="6" height="8" fill="#5a3b22"/>',
+    ruins: '<path d="M9 31V16h5v15M18 31V12h5v19M27 31V19h5v12" fill="#e2d2ab"/><path d="M7 31h26" stroke="#e2d2ab" stroke-width="2.4"/>'
+  };
+  const PC = { shrine: '#6b5320', forest: '#2f5a33', lake: '#24506e', trader: '#6e3b1f', ruins: '#3e3628' };
+  const place = k => `<svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="${PC[k]}" stroke="#c9a253" stroke-width="2.5"/>${P[k]}</svg>`;
+
+  return { monster, emblem, icon, sicon, iicon, place, M };
+})();
