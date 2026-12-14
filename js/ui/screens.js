@@ -13,7 +13,7 @@ WF.Screens = (() => {
   function creation(onDone) {
     let pick = 'guardian';
     const list = $('#clsList'), info = $('#clsInfo');
-    list.innerHTML = Object.entries(WF.CLASSES).map(([k, c]) => `<button type="button" data-c="${k}" aria-pressed="${k === pick}"><span style="color:${c.color}">${WF.ART.emblem(c.emblem, 38)}</span>${c.n}</button>`).join('');
+    list.innerHTML = Object.entries(WF.CLASSES).map(([k, c]) => `<button type="button" data-c="${k}" aria-pressed="${k === pick}">${WF.SPRITES.hero(k, 64)}${c.n}</button>`).join('');
     const show = () => {
       const c = WF.CLASSES[pick];
       info.innerHTML = `<b>${c.n}</b><p>${c.tag}</p><p class="pros">Strong: ${c.strong}.</p><p class="cons">Weak: ${c.weak}.</p><small style="color:var(--parch2)">Abilities: ${c.abilities.map(id => WF.ABILITIES[id].n).join(', ')}. Momentum finisher: ${WF.ABILITIES[c.finisher].n}.</small>`;
@@ -36,9 +36,9 @@ WF.Screens = (() => {
       const tags = [A.interrupt && 'Interrupts', A.breaker && 'Breaks guard', A.defend && (A.defend.type === 'block' ? 'Counts as Block' : 'Counts as Dodge')].filter(Boolean).join(' · ');
       return `<div class="ab ${lock ? 'lock' : ''}"><span class="k">${A.finisher ? '★' : i + 1}</span><b>${A.n}${lock ? ` <small style="display:inline">· level ${A.unlock}</small>` : ''}</b><small>${A.d} ${cost}.${tags ? ' ' + tags + '.' : ''}</small></div>`;
     }).join('');
-    const book = Object.entries(WF.MONSTERS).map(([k, M]) => { const n = s.kills[k] || 0; return `<div class="${n ? '' : 'unk'}" title="${n ? esc(M.d) : ''}">${WF.ART.monster(M.art, { tint: M.tint || '#2a2119', eye: '#c9a253' })}<b>${n ? M.n : '???'}</b><small>${n ? n + ' defeated' : (M.tiers || ['normal'])[0] === 'normal' ? 'Unknown' : 'Rare foe'}</small></div>`; }).join('');
+    const book = Object.entries(WF.MONSTERS).map(([k, M]) => { const n = s.kills[k] || 0; return `<div class="${n ? '' : 'unk'}" title="${n ? esc(M.d) : ''}">${WF.SPRITES.monster(k, 64)}<b>${n ? M.n : '???'}</b><small>${n ? n + ' defeated' : (M.tiers || ['normal'])[0] === 'normal' ? 'Unknown' : 'Rare foe'}</small></div>`; }).join('');
     return [esc(s.name), `
-      <div class="heroc"><div class="em" style="color:${c.color}">${WF.ART.emblem(c.emblem, 44)}</div><div><b style="font-family:var(--serif);color:var(--gold2)">${c.n} · level ${s.lvl}</b><small>${need}</small><small>${c.tag}</small></div></div>
+      <div class="heroc"><div class="em">${WF.SPRITES.bust(s.cls, 64)}</div><div><b style="font-family:var(--serif);color:var(--gold2)">${c.n} · level ${s.lvl}</b><small>${need}</small><small>${c.tag}</small></div></div>
       <h4>Attributes${s.free ? ` · <span style="color:#a8321f">${s.free} point${s.free > 1 ? 's' : ''} to spend</span>` : ''}</h4><div class="attrs">${attrs}</div>
       <h4>Statistics</h4><div class="stats">${stats}</div>
       <p class="note"><small>Walked ${U.fmtM(s.walked)} · ${Object.keys(s.seen).length} places discovered · Strong: ${c.strong}. Weak: ${c.weak}.</small></p>
@@ -151,7 +151,7 @@ WF.Screens = (() => {
     const gear = stock.map(it => `<div class="row"><span style="color:${rcol(it.r)}">${WF.ART.icon(itemIcon(it), 22)}</span><div class="grow"><b class="r-${it.r}">${esc(it.n)}</b><small>${typeName(it)} · Lv ${it.ilvl}${WF.Items.canEquip(s, it).ok ? '' : ' · not for your class'}</small></div><button type="button" data-look="${it.uid}">View</button><button type="button" class="gold" data-buyg="${it.uid}" ${s.gold < price(it) || s.bag.length >= WF.CONFIG.loot.bagSize ? 'disabled' : ''}>${price(it)} g</button></div>`).join('') || '<p class="note">Sold out for today.</p>';
     const sellG = s.bag.map(it => `<div class="row"><div class="grow"><b class="r-${it.r}">${esc(it.n)}</b><small>Lv ${it.ilvl}</small></div><button type="button" data-sellg="${it.uid}">+${WF.Items.value(it)} g</button></div>`).join('') || '<p class="note">No spare equipment.</p>';
     const sellM = Object.keys(WF.MATS).filter(k => s.inv[k]).map(k => `<div class="row"><div class="grow"><b>${WF.MATS[k].n} ×${s.inv[k]}</b></div><button type="button" data-sellm="${k}">+${WF.MATS[k].value} g</button></div>`).join('') || '<p class="note">No materials.</p>';
-    dlg('Dwarven Trader', `<p><b>${s.gold} gold.</b> Rest here costs nothing: your health is restored.</p><h4>Supplies</h4>${supplies}<h4>Wares of the day</h4>${gear}<h4>Sell equipment</h4>${sellG}<h4>Sell materials</h4>${sellM}`, [{ t: 'Leave' }], WF.ART.place('trader'));
+    dlg('Dwarven Trader', `<p><b>${s.gold} gold.</b> Rest here costs nothing: your health is restored.</p><h4>Supplies</h4>${supplies}<h4>Wares of the day</h4>${gear}<h4>Sell equipment</h4>${sellG}<h4>Sell materials</h4>${sellM}`, [{ t: 'Leave' }], WF.SPRITES.place('trader', 64));
     $('#dbody').onclick = e => {
       const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
       if (d.buyc) { const p = WF.CONSUMABLES[d.buyc].value + s.lvl; if (s.gold >= p) { s.gold -= p; WF.Items.addInv(s, d.buyc, 1); } }

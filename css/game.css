@@ -164,7 +164,6 @@ input{font:inherit;font-size:16px;width:100%;min-height:50px;border-radius:6px;b
 .bt-stage{flex:1;min-height:70px;position:relative;display:grid;place-items:center}
 #eArt{position:absolute;inset:0 0 4px;display:grid;place-items:center}
 #eArt .mart{height:100%;max-height:230px;width:auto;aspect-ratio:1;filter:drop-shadow(0 0 16px #e8c87740)}
-.bt-stage::after{content:"";position:absolute;bottom:2%;width:46%;height:14px;border-radius:50%;background:#0009}
 .intent{display:flex;gap:10px;align-items:center;min-height:48px;padding:5px 12px 5px 10px;border-radius:8px;background:#120e0ae6;border:1px solid;cursor:pointer;text-align:left;box-shadow:none}
 .intent b{display:block;font-family:var(--serif);font-size:14px}
 .intent span{display:block;font-size:12px;color:var(--parch2)}
@@ -206,3 +205,33 @@ input{font:inherit;font-size:16px;width:100%;min-height:50px;border-radius:6px;b
 .result h2{font-size:30px}
 .loot{text-align:left;margin:10px 0}
 .loot button{width:100%;text-align:left;min-height:40px;margin:3px 0;display:flex;gap:8px;align-items:center;justify-content:flex-start}
+
+/* ---------- painted miniatures ---------- */
+.spr{display:block;overflow:visible}
+.mini{position:relative;width:100%;height:100%;filter:drop-shadow(0 2px 1px #0006)}
+.mini .spr{width:100%;height:100%}
+.mon-mk .mini{animation:bob 2.8s ease-in-out infinite}
+.mon-mk .mini::before{content:"";position:absolute;left:12%;right:12%;bottom:2%;height:22%;border-radius:50%;background:radial-gradient(#e8c87700 40%,#e8c87700 100%)}
+.mon-mk .mini.elite::before{background:radial-gradient(closest-side,#e8c877 0,#e8c87780 50%,#e8c87700 100%);bottom:-2%;height:30%}
+.mon-mk .mini.boss::before{background:radial-gradient(closest-side,#ff4a2a 0,#ff4a2a80 50%,#ff4a2a00 100%);bottom:-2%;height:30%}
+.mini b{position:absolute;right:2px;top:2px;min-width:20px;height:18px;padding:0 4px;border-radius:9px;background:#1b140c;color:var(--gold2);font-size:11px;line-height:17px;text-align:center;border:1px solid var(--gold)}
+.mini.elite b{background:var(--gold);color:#1b130a}.mini.boss b{background:var(--blood);color:#fff;border-color:#fff6}
+.far .mini{filter:drop-shadow(0 2px 1px #0006) saturate(.7);opacity:.88;animation:none}
+.me-mk .halo{top:86%;width:54px;height:22px;margin:-11px -27px;border-radius:50%;background:radial-gradient(closest-side,#ffe9a8 0,#ffd06a99 45%,transparent 100%);animation:pl 2.4s infinite}
+.plc .mini{filter:drop-shadow(0 2px 1px #0005)}
+.plc.far .mini,.plc .far{opacity:1}
+#hAv{overflow:hidden;background:radial-gradient(#5a4631,#1b150f)}
+#hAv .spr,.bt-me .em .spr,.heroc .em .spr{width:100%;height:100%}
+.bt-me .em{overflow:hidden;background:radial-gradient(#5a4631,#1b150f)}
+.heroc .em{overflow:hidden;background:radial-gradient(#5a4631,#1b150f)}
+.clsgrid button .spr{width:64px;height:64px}
+.book .spr{width:64px;height:64px}
+.book .unk .spr{filter:brightness(0);opacity:.28}
+#eArt .spr{height:100%;max-height:250px;width:auto;aspect-ratio:1;filter:drop-shadow(0 6px 10px #000a)}
+.bt-stage::before{content:"";position:absolute;inset:4% 12% 0;border-radius:50%;background:radial-gradient(closest-side,#e9dcbc55,#e9dcbc22 55%,transparent 100%)}
+.bt-stage[data-fam=beast]::before{background:radial-gradient(closest-side,#9fb07a66,#6f8a4a22 55%,transparent 100%)}
+.bt-stage[data-fam=undead]::before{background:radial-gradient(closest-side,#9fd6e866,#4f7a9a22 55%,transparent 100%)}
+.bt-stage[data-fam=magical]::before{background:radial-gradient(closest-side,#c8a8f066,#6a4aa022 55%,transparent 100%)}
+.bt-stage[data-fam=large]::before{background:radial-gradient(closest-side,#f0b07a66,#a04a2a22 55%,transparent 100%)}
+.bt-stage[data-fam=humanoid]::before{background:radial-gradient(closest-side,#f0dca066,#a0803a22 55%,transparent 100%)}
+#dIco .spr{width:64px;height:64px}

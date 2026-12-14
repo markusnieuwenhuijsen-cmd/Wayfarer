@@ -34,11 +34,11 @@ WF.BattleUI = (() => {
     $('#eRound').textContent = `Lv ${E.lvl} · ${WF.FAMILIES[E.fam].n}${b.opts.dungeon ? ` · ${b.qi + 1}/${b.q.length}` : ''} · Round ${b.round}`;
     $('#eHp').style.width = 100 * E.hp / E.max + '%'; $('#eHpT').textContent = `${E.hp}/${E.max}`;
     $('#eSts').innerHTML = WF.UI.chips(E.status, 'E');
-    if (!$('#eArt').dataset.k || $('#eArt').dataset.k !== E.key) { $('#eArt').dataset.k = E.key; $('#eArt').innerHTML = WF.ART.monster(M.art, { tint: E.tint || '#0f0b08', eye: E.fam === 'undead' ? '#9fe0ff' : '#f0c35a', bg: '#3b3022' }); }
+    if ($('#eArt').dataset.k !== E.key) { $('#eArt').dataset.k = E.key; $('#eArt').innerHTML = WF.SPRITES.monster(E.key); $('#stage').dataset.fam = E.fam; }
     const it = intentInfo(E);
     $('#intent').style.borderColor = it.color; $('#intent').style.color = it.color;
     $('#intent').innerHTML = `${WF.ART.iicon(E.intent.shown === 'stunned' ? 'stun' : E.intent.shown)}<span><b>${it.label}${it.mv ? ': ' + esc(it.mv.n) : ''}</b><span>${it.hint}</span></span>`;
-    $('#pEm').innerHTML = `<span style="color:${WF.CLASSES[s.cls].color}">${WF.ART.emblem(WF.CLASSES[s.cls].emblem, 30)}</span>`;
+    if ($('#pEm').dataset.c !== s.cls) { $('#pEm').dataset.c = s.cls; $('#pEm').innerHTML = WF.SPRITES.bust(s.cls, 42); }
     const bar = (id, v, m, lab) => { $('#p' + id).style.width = 100 * v / m + '%'; $('#p' + id + 'T').textContent = `${Math.round(v)}/${m} ${lab}`; };
     bar('Hp', P.hp, P.max.hp, 'HP'); bar('Sta', P.sta, P.max.sta, 'ST'); bar('Mp', P.mp, P.max.mp, 'MP');
     $('#pips').innerHTML = Array.from({ length: C().momentumMax }, (_, i) => `<i class="pip ${i < P.mom ? 'on' : ''}"></i>`).join('');
@@ -160,7 +160,7 @@ WF.BattleUI = (() => {
   $('#result').addEventListener('click', e => {
     const btn = e.target.closest('button'); if (!btn) return;
     if (btn.dataset.item) return WF.Screens.itemDlg(btn.dataset.item);
-    if (btn.dataset.r === 'next') { WF.Combat.nextFoe(B(), S()); $('#result').hidden = true; $('#eArt').dataset.k = ''; WF.UI.save(true); render(); return; }
+    if (btn.dataset.r === 'next') { WF.Combat.nextFoe(B(), S()); $('#result').hidden = true; WF.UI.save(true); render(); return; }
     if (btn.dataset.r === 'close') finish();
   });
 

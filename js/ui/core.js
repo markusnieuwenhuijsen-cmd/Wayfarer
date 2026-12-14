@@ -29,7 +29,7 @@ WF.UI = (() => {
     const bar = (id, v, m, lab) => { $('#b' + id).style.width = 100 * v / m + '%'; $('#t' + id).textContent = `${Math.round(v)}/${m} ${lab}`; };
     bar('Hp', S.hp, st.hp, 'HP'); bar('Sta', S.sta, st.sta, 'ST'); bar('Mp', S.mp, st.mp, 'MP');
     $('#bXp').style.width = (S.lvl >= WF.CONFIG.maxLevel ? 100 : Math.min(100, 100 * S.xp / WF.Char.need(S.lvl))) + '%';
-    $('#hAv').innerHTML = `<span style="color:${WF.CLASSES[S.cls].color}">${WF.ART.emblem(WF.CLASSES[S.cls].emblem, 34)}</span>`;
+    if ($('#hAv').dataset.c !== S.cls) { $('#hAv').dataset.c = S.cls; $('#hAv').innerHTML = WF.SPRITES.bust(S.cls, 54); }
     const dot = $('#nav [data-t=hero]'); let d = dot.querySelector('.dot');
     if (S.free > 0 && !d) { d = document.createElement('span'); d.className = 'dot'; dot.append(d); } else if (!S.free && d) d.remove();
   }

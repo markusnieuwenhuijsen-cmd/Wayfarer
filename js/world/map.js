@@ -32,7 +32,7 @@ WF.World = (() => {
     $('#center').onclick = () => { follow = true; $('#center').classList.remove('show'); if (pos) map.setView(pos, Math.max(map.getZoom(), 17)); };
     $('#stat').onclick = () => WF.UI.openSheet('menu');
   }
-  function heroIcon() { const c = WF.CLASSES[S().cls]; return L.divIcon({ className: 'me-mk', html: `<div class="halo"></div><div class="medal" style="color:${c.color}">${WF.ART.emblem(c.emblem, 28)}</div>`, iconSize: [44, 44], iconAnchor: [22, 22] }); }
+  function heroIcon() { return L.divIcon({ className: 'me-mk', html: `<div class="halo"></div><div class="mini hero">${WF.SPRITES.hero(S().cls)}</div>`, iconSize: [70, 70], iconAnchor: [35, 62] }); }
 
   /* ---------- position and walking ---------- */
   function setPos(p, first, noWalk) {
@@ -142,7 +142,7 @@ WF.World = (() => {
     if (miss.length) list = list.concat(genPlaces(at, miss, list.length ? 1 : 2));
     for (const p of list) if (!places.some(q => q.id === p.id)) places.push(p);
     places = places.filter(p => { const keep = U.hav(pos[0], pos[1], p.lat, p.lon) < 2000; if (!keep && p.mk) placeLayer.removeLayer(p.mk); return keep; });
-    for (const p of places) if (!p.mk) p.mk = L.marker([p.lat, p.lon], { icon: L.divIcon({ className: 'plc', html: WF.ART.place(p.k), iconSize: [40, 40], iconAnchor: [20, 20] }) }).on('click', () => tapPlace(p)).addTo(placeLayer);
+    for (const p of places) if (!p.mk) p.mk = L.marker([p.lat, p.lon], { icon: L.divIcon({ className: 'plc', html: `<div class="mini place">${WF.SPRITES.place(p.k)}</div>`, iconSize: [58, 58], iconAnchor: [29, 52] }) }).on('click', () => tapPlace(p)).addTo(placeLayer);
     loading = false; ranges(); discover(); spawn(true);
     if (U.hav(pos[0], pos[1], at[0], at[1]) >= W().placeReloadAfter) loadPlaces();
   }
@@ -195,7 +195,7 @@ WF.World = (() => {
   }
   function addMon(m) {
     const M = WF.MONSTERS[m.key];
-    m.mk = L.marker([m.lat, m.lon], { icon: L.divIcon({ className: 'mon-mk', html: `<div class="medal ${m.tier}">${WF.ART.monster(M.art, { tint: M.tint || '#1a140e', eye: M.fam === 'undead' ? '#7fc7e8' : '#b8321f', bg: '#d9c9a3' })}<b>${m.lvl}</b></div>`, iconSize: [44, 44], iconAnchor: [22, 22] }) }).on('click', () => tapMon(m)).addTo(monLayer);
+    m.mk = L.marker([m.lat, m.lon], { icon: L.divIcon({ className: 'mon-mk', html: `<div class="mini ${m.tier}">${WF.SPRITES.monster(m.key)}<b>${m.lvl}</b></div>`, iconSize: [64, 64], iconAnchor: [32, 58] }) }).on('click', () => tapMon(m)).addTo(monLayer);
     mons.set(m.id, m); return m;
   }
   /* Practice foe: keeps one creature within fighting range at all times (Menu → Practice foe). */
@@ -222,7 +222,7 @@ WF.World = (() => {
     const tier = m.tier === 'normal' ? '' : ` <span class="tierb ${m.tier}">${WF.CONFIG.tiers[m.tier].label}</span>`;
     const weak = [...F.weak, ...(M.weak || [])].filter(e => !(M.resist || []).includes(e));
     const h = `<p><b>Level ${m.lvl} ${F.n}</b>${tier}</p><p>${M.d}</p>${S().kills[m.key] ? `<p class="note"><small>Weak to: ${weak.join(', ') || 'nothing known'}${[...F.immune, ...(M.immune || [])].length ? ' · Immune to ' + [...F.immune, ...(M.immune || [])].join(', ') : ''}</small></p>` : '<p class="note"><small>Defeat one to learn its weaknesses.</small></p>'}`;
-    const art = `<div class="medal ${m.tier}" style="width:56px;height:56px">${WF.ART.monster(M.art, { tint: M.tint || '#1a140e', eye: '#b8321f' })}</div>`;
+    const art = WF.SPRITES.monster(m.key, 72);
     if (d > W().fightRange) dlg(M.n, h + `<p class="note">Walk another ${Math.round(d - W().fightRange)} m to engage.</p>`, [{ t: 'Close' }], art);
     else dlg(M.n, h, [{ t: 'Fight', c: 'red', f: () => { closeDlg(); fight([{ key: m.key, lvl: m.lvl, tier: m.tier, id: m.id }]); } }, { t: 'Leave it' }], art);
   }
@@ -248,7 +248,7 @@ WF.World = (() => {
     else btns.push({ t: T.a, c: 'gold', f: () => usePlace(p) });
     if (p.k === 'ruins' && s.lvl < 6) h += `<p class="note" style="color:#a8321f">You are level ${s.lvl}. This dungeon is dangerous below level 6.</p>`;
     btns.push({ t: 'Close' });
-    dlg(T.n, h, btns, WF.ART.place(p.k));
+    dlg(T.n, h, btns, WF.SPRITES.place(p.k, 64));
   }
   function usePlace(p) {
     const s = S(), T = PT[p.k], st = WF.Char.stats(s);
