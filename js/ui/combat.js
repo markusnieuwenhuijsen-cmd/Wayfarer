@@ -1,12 +1,12 @@
-/* Battle screen: one screen, no sub-menus except the item list. */
+/* Battle screen: one screen, at most six big buttons at a time. */
 var WF = globalThis.WF = globalThis.WF || {};
 WF.BattleUI = (() => {
   const { $, esc, toast } = WF.UI, C = () => WF.CONFIG.combat, U = WF.util;
-  let mode = 'main', inspect = false, busy = false, pendingStance = null, stanceRound = -1, infoText = '';
+  let mode = 'main', busy = false, pendingStance = null, infoText = '';
   const S = () => WF.App.S, B = () => WF.App.S.battle;
 
   function open() {
-    mode = 'main'; inspect = false; busy = false; pendingStance = null; stanceRound = -1; infoText = '';
+    mode = 'main'; busy = false; pendingStance = null; infoText = '';
     WF.UI.closeSheet(); WF.UI.closeDlg();
     $('#battle').hidden = false; $('#result').hidden = true;
     render();
@@ -30,7 +30,6 @@ WF.BattleUI = (() => {
   function render() {
     const b = B(), s = S(), E = b.E, P = b.P, M = WF.MONSTERS[E.key];
     $('#battle').className = E.tier === 'normal' ? '' : E.tier;
-    $('#battle').classList.toggle('inspect', inspect);
     $('#eName').innerHTML = `${esc(E.n)}${E.tier !== 'normal' ? `<span class="tierb ${E.tier}">${WF.CONFIG.tiers[E.tier].label}</span>` : ''}`;
     $('#eRound').textContent = `Lv ${E.lvl} · ${WF.FAMILIES[E.fam].n}${b.opts.dungeon ? ` · ${b.qi + 1}/${b.q.length}` : ''} · Round ${b.round}`;
     $('#eHp').style.width = 100 * E.hp / E.max + '%'; $('#eHpT').textContent = `${E.hp}/${E.max}`;
@@ -50,42 +49,50 @@ WF.BattleUI = (() => {
     renderStance(); renderActs();
   }
 
+  const STANCES = { aggressive: 'Aggressive', balanced: 'Balanced', defensive: 'Defensive' };
   function renderStance() {
-    const b = B(), cur = pendingStance || b.P.stance, locked = stanceRound === b.round;
-    const st = { aggressive: ['Aggressive', '+25% dmg · −def'], balanced: ['Balanced', 'no change'], defensive: ['Defensive', '−25% dmg · +def · +Momentum'] };
-    $('#stance').innerHTML = Object.entries(st).map(([k, [n, d]]) => `<button type="button" data-stance="${k}" aria-pressed="${k === cur}" ${locked && k !== cur && !inspect ? 'disabled' : ''} title="${d}">${n}</button>`).join('');
+    const b = B(), cur = pendingStance || b.P.stance;
+    const btn = $('#stanceBtn'); btn.textContent = STANCES[cur]; btn.dataset.s = cur;
   }
 
+  /* Max 6 big buttons. Main: Attack, Block, Dodge, Skills, Items, More. */
   function renderActs() {
     const b = B(), s = S(), P = b.P, E = b.E, el = $('#acts');
     if (b.over) { el.innerHTML = ''; return; }
-    if (WF.Combat.isCC(P)) { el.innerHTML = `<button type="button" class="red" data-a="wait" style="grid-column:1/-1;min-height:56px">You are ${WF.Combat.has(P, 'frozen') ? 'frozen' : 'stunned'}: continue</button>`; return; }
-    if (mode === 'items') {
-      const ks = Object.keys(WF.CONSUMABLES).filter(k => s.inv[k] > 0);
-      el.innerHTML = `<div class="ab3">${ks.map(k => `<button type="button" data-a="item" data-id="${k}" style="color:${WF.CONSUMABLES[k].color}">${WF.CONSUMABLES[k].n}<small>×${s.inv[k]}</small></button>`).join('')}<button type="button" data-a="back">Back</button></div>`;
-      if (!ks.length) el.innerHTML = '<div class="ab3"><button type="button" disabled>No potions</button><button type="button" data-a="back">Back</button></div>';
-      return;
-    }
+    if (WF.Combat.isCC(P)) { el.innerHTML = `<button type="button" class="red wide" data-a="wait">You are ${WF.Combat.has(P, 'frozen') ? 'frozen' : 'stunned'}<small>tap to continue</small></button>`; return; }
     const mv = E.intent.move && !E.intent.hidden ? WF.MONSTERS[E.key].moves.find(m => m.id === E.intent.move) : null;
     const interruptible = mv && ['cast', 'heal', 'prepare'].includes(mv.intent) || ['magic', 'brace'].includes(E.intent.shown);
+    const cls = WF.CLASSES[s.cls], back = t => `<div class="subh">${t}<button type="button" data-a="back" aria-label="Back">✕ Back</button></div>`;
+    if (mode === 'skills') {
+      const ids = [cls.finisher, ...cls.abilities.filter(id => WF.ABILITIES[id].unlock <= s.lvl)];
+      el.innerHTML = back('Skills') + ids.map(id => {
+        const A = WF.ABILITIES[id], chk = WF.Combat.canUse(b, s, id);
+        const cost = A.finisher ? `${Math.min(P.mom, C().finisherCost)}/${C().finisherCost} Momentum` : P.cds[id] ? `ready in ${P.cds[id]}` : A.cost.sta ? `${A.cost.sta} ST` : `${A.cost.mp} MP`;
+        const tag = A.interrupt ? 'Interrupt' : A.breaker ? 'Breaks guard' : A.defend ? (A.defend.type === 'block' ? 'Blocks' : 'Dodges') : A.fx.some(f => f.t === 'heal') ? 'Heals' : A.fx.some(f => f.t === 'shield') ? 'Shield' : '';
+        const klass = A.finisher ? 'fin' : A.interrupt && interruptible ? 'int' : '';
+        return `<button type="button" class="${klass}" data-a="ability" data-id="${id}" ${chk.ok ? '' : 'disabled'}>${A.n}<small>${tag ? tag + ' · ' : ''}${cost}</small></button>`;
+      }).join('');
+      return;
+    }
+    if (mode === 'items') {
+      const ks = Object.keys(WF.CONSUMABLES).filter(k => s.inv[k] > 0);
+      el.innerHTML = back('Items') + (ks.map(k => `<button type="button" data-a="item" data-id="${k}" style="color:${WF.CONSUMABLES[k].color}">${WF.CONSUMABLES[k].n}<small>×${s.inv[k]}</small></button>`).join('') || '<p class="note">No potions left.</p>');
+      return;
+    }
+    if (mode === 'more') {
+      el.innerHTML = back('More') + `<button type="button" data-a="recover">Recover<small>+stamina, +mana${E.guarding ? ', +1 Momentum' : ''}</small></button><button type="button" data-a="flee">Flee<small>${E.tier === 'boss' ? 'impossible' : E.tier === 'elite' ? 'unlikely' : 'likely'}</small></button>`;
+      return;
+    }
     const dc = dodgeChance(E, mv), blk = mv ? (mv.src === 'spell' ? Math.round(C().block.spell * 100) : Math.round(Math.min(.92, C().block.phys + P.st.blockBonus) * 100)) : null;
-    const cls = WF.CLASSES[s.cls];
-    const ab = [...cls.abilities, cls.finisher].map(id => {
-      const A = WF.ABILITIES[id], chk = WF.Combat.canUse(b, s, id);
-      if (!A.finisher && A.unlock > s.lvl) return `<button type="button" ${inspect ? '' : 'disabled'} data-a="ability" data-id="${id}">${A.n}<small>Level ${A.unlock}</small></button>`;
-      const cost = A.finisher ? `${C().finisherCost} Momentum` : A.cost.sta ? `${A.cost.sta} ST` : `${A.cost.mp} MP`;
-      const cd = P.cds[id] ? `<span class="cd">${P.cds[id]}</span>` : '';
-      const klass = A.finisher ? 'fin' : A.interrupt && interruptible ? 'int' : '';
-      return `<button type="button" class="${klass}" data-a="ability" data-id="${id}" ${chk.ok || inspect ? '' : 'disabled'}>${A.n}<small>${A.interrupt && interruptible ? 'Interrupt · ' : ''}${cost}</small>${cd}</button>`;
-    }).join('');
+    const ready = [cls.finisher, ...cls.abilities].filter(id => (WF.ABILITIES[id].finisher || WF.ABILITIES[id].unlock <= s.lvl) && WF.Combat.canUse(b, s, id).ok);
+    const finReady = ready.includes(cls.finisher), canInt = interruptible && ready.some(id => WF.ABILITIES[id].interrupt);
+    const nItems = Object.keys(WF.CONSUMABLES).reduce((n, k) => n + (s.inv[k] || 0), 0);
     el.innerHTML = `<button type="button" data-a="attack">Attack<small>${P.st.el}</small></button>
-      <button type="button" data-a="block">Block<small>${blk != null ? '−' + blk + '%' : 'reduce'}</small></button>
-      <button type="button" data-a="dodge">Dodge<small>${dc != null && mv.m ? dc + '%' : 'evade'}</small></button>
-      <button type="button" data-a="recover">Recover<small>ST + MP</small></button>
-      <div class="ab3">${ab}</div>
-      <button type="button" data-a="items">Items<small>${Object.keys(WF.CONSUMABLES).reduce((n, k) => n + (s.inv[k] || 0), 0)}</small></button>
-      <button type="button" data-a="inspect" aria-pressed="${inspect}" style="${inspect ? 'box-shadow:inset 0 0 0 2px #7fb5ff' : ''}">Info<small>${inspect ? 'on' : 'off'}</small></button>
-      <button type="button" data-a="flee" style="grid-column:span 2">Flee<small>${E.tier === 'boss' ? 'impossible' : E.tier === 'elite' ? 'unlikely' : 'likely'}</small></button>`;
+      <button type="button" data-a="block">Block<small>${blk != null && mv?.m ? '−' + blk + '% damage' : 'reduce damage'}</small></button>
+      <button type="button" data-a="dodge">Dodge<small>${dc != null && mv?.m ? dc + '% chance' : 'avoid it all'}</small></button>
+      <button type="button" class="${finReady ? 'fin' : canInt ? 'int' : ''}" data-a="skills">Skills<small>${finReady ? 'Finisher ready!' : canInt ? 'Interrupt ready' : ready.length + ' ready'}</small></button>
+      <button type="button" data-a="items" ${nItems ? '' : 'disabled'}>Items<small>${nItems} left</small></button>
+      <button type="button" data-a="more">More<small>recover · flee</small></button>`;
   }
 
   const DESC = {
@@ -167,21 +174,19 @@ WF.BattleUI = (() => {
 
   /* input */
   $('#acts').addEventListener('click', e => {
-    const btn = e.target.closest('button'); if (!btn || btn.disabled && !inspect) return;
+    const btn = e.target.closest('button'); if (!btn || btn.disabled) return;
     const a = btn.dataset.a, id = btn.dataset.id;
-    if (a === 'inspect') { inspect = !inspect; infoText = inspect ? 'Info mode: tap any action, stance, status or the intent to read about it.' : ''; return render(); }
-    if (a === 'items' && !inspect) { mode = 'items'; return renderActs(); }
-    if (a === 'back') { mode = 'main'; return renderActs(); }
-    if (inspect) { infoText = a === 'ability' ? abilityDesc(id) : a === 'item' ? `${WF.CONSUMABLES[id].n}: ${WF.CONSUMABLES[id].d}` : DESC[a] ? DESC[a]() : ''; return render(); }
+    if (a === 'skills' || a === 'items' || a === 'more') { mode = a; infoText = ''; return render(); }
+    if (a === 'back') { mode = 'main'; return render(); }
     if (a === 'wait') return act({ type: 'attack' });
+    if (a === 'ability') { const ab = WF.ABILITIES[id]; infoText = ''; }
     act({ type: a, id });
   });
-  $('#stance').addEventListener('click', e => {
-    const btn = e.target.closest('button'); if (!btn) return; const k = btn.dataset.stance;
-    if (inspect) { infoText = DESC[k](); return render(); }
-    const b = B(); if (stanceRound === b.round && k !== (pendingStance || b.P.stance)) return;
-    if (k !== b.P.stance || pendingStance) { pendingStance = k === b.P.stance ? null : k; stanceRound = b.round; }
-    infoText = DESC[k](); render();
+  $('#stanceBtn').addEventListener('click', () => {
+    const b = B(), order = ['balanced', 'defensive', 'aggressive'], cur = pendingStance || b.P.stance;
+    const next = order[(order.indexOf(cur) + 1) % 3];
+    pendingStance = next === b.P.stance ? null : next;
+    infoText = DESC[next](); render();
   });
   $('#intent').addEventListener('click', () => { const it = intentInfo(B().E); infoText = `<b>${it.label}</b>: ${it.hint}${B().E.intent.hidden ? ' Strong foes sometimes hide their intent.' : ''}`; render(); });
   document.addEventListener('click', e => {
