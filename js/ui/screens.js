@@ -41,7 +41,7 @@ WF.Screens = (() => {
       <div class="heroc"><div class="em">${WF.SPRITES.bust(s.cls, 64)}</div><div><b style="font-family:var(--serif);color:var(--gold2)">${c.n} · level ${s.lvl}</b><small>${need}</small><small>${c.tag}</small></div></div>
       <h4>Attributes${s.free ? ` · <span style="color:#a8321f">${s.free} point${s.free > 1 ? 's' : ''} to spend</span>` : ''}</h4><div class="attrs">${attrs}</div>
       <h4>Statistics</h4><div class="stats">${stats}</div>
-      <p class="note"><small>Walked ${U.fmtM(s.walked)} · ${Object.keys(s.seen).length} places discovered · Strong: ${c.strong}. Weak: ${c.weak}.</small></p>
+      <p class="note"><small>Walked ${U.fmtM(s.walked)} · ${s.fogN || 0} areas charted · ${Object.keys(s.seen).length} places discovered · Strong: ${c.strong}. Weak: ${c.weak}.</small></p>
       <h4>Abilities</h4>${abil}
       <h4>Bestiary · ${Object.keys(s.kills).length}/${Object.keys(WF.MONSTERS).length}</h4><div class="book">${book}</div>`];
   }
@@ -121,6 +121,7 @@ WF.Screens = (() => {
   function menu() {
     const demo = WF.World.isDemo(), R = WF.CONFIG.world;
     return ['Menu', `<h4>Location</h4><p class="note">${demo ? 'Demo mode: tap the map to walk.' : 'Using your real GPS location.'}</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button type="button" class="${demo ? '' : 'gold'}" data-mode="gps">GPS</button><button type="button" class="${demo ? 'gold' : ''}" data-mode="demo">Demo</button></div>
+      <h4>Fog of war</h4><p class="note">${S().fogOff ? 'Off: the whole map is visible.' : `On: the realm stays hidden until you walk it. ${WF.Fog.count()} areas charted.`}</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button type="button" class="${S().fogOff ? '' : 'gold'}" data-fog="on">On</button><button type="button" class="${S().fogOff ? 'gold' : ''}" data-fog="off">Off</button></div>
       <h4>Practice foe</h4><p class="note">${S().practice === false ? 'Off: only the normal creatures of the realm.' : 'On: there is always one creature within fighting range, handy for testing.'}</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button type="button" class="${S().practice === false ? '' : 'gold'}" data-practice="on">On</button><button type="button" class="${S().practice === false ? 'gold' : ''}" data-practice="off">Off</button></div>
       <h4>Map style</h4><p class="note">${WF.Carto.style() === 'tiles' ? 'Plain map without names, for areas the cartographer cannot draw well.' : 'Hand-drawn map of the realm, inked from real paths, rivers and woods.'}</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button type="button" class="${WF.Carto.style() === 'tiles' ? '' : 'gold'}" data-mapstyle="drawn">Drawn</button><button type="button" class="${WF.Carto.style() === 'tiles' ? 'gold' : ''}" data-mapstyle="tiles">Plain</button></div>
       <h4>How combat works</h4>
@@ -179,6 +180,7 @@ WF.Screens = (() => {
     else if (d.mode) { d.mode === 'demo' ? WF.World.startDemo() : WF.World.startGps(); }
     else if (d.mapstyle) WF.World.setMapStyle(d.mapstyle);
     else if (d.practice) WF.World.setPractice(d.practice === 'on');
+    else if (d.fog) WF.World.setFog(d.fog === 'on');
     else if (d.reset) return dlg('Start a new game?', '<p>Your hero, items and all progress will be lost.</p>', [{ t: 'Yes, start over', c: 'red', f: () => { WF.Save.wipe(); location.reload(); } }, { t: 'Cancel' }]);
     WF.UI.refresh();
   });

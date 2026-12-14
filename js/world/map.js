@@ -23,7 +23,7 @@ WF.World = (() => {
   function init() {
     const p = S().pos || DEF;
     map = L.map('map', { zoomControl: false, minZoom: 16, maxZoom: 19, zoomSnap: .5 }).setView(p, 17);
-    WF.Carto.init(map, S().mapStyle);
+    WF.Carto.init(map, S().mapStyle); WF.Fog.init(map);
     placeLayer = L.layerGroup().addTo(map); monLayer = L.layerGroup().addTo(map);
     ring = L.circle(p, { radius: W().fightRange, color: '#c9a253', weight: 2, dashArray: '4 6', fillColor: '#ffe9a8', fillOpacity: .08, interactive: false }).addTo(map);
     me = L.marker(p, { icon: heroIcon(), zIndexOffset: 1000, interactive: false }).addTo(map);
@@ -40,7 +40,9 @@ WF.World = (() => {
     pos = p; S().pos = p; me.setLatLng(p); ring.setLatLng(p);
     if (first) { map.setView(p, 17); follow = true; $('#center').classList.remove('show'); }
     else if (follow) map.panTo(p, { animate: false });
-    WF.Carto.load(p); loadPlaces(); discover();
+    WF.Carto.load(p);
+    WF.Fog.reveal(p, !first && noWalk); placeIcons(p);
+    loadPlaces(); discover();
     if (!lastSp || first || U.hav(lastSp[0], lastSp[1], p[0], p[1]) > 40) { lastSp = p; spawn(); }
     else practiceFoe(Math.floor(Date.now() / (W().spawnWindowMin * 60e3)));
     ranges();
@@ -142,10 +144,17 @@ WF.World = (() => {
     if (miss.length) list = list.concat(genPlaces(at, miss, list.length ? 1 : 2));
     for (const p of list) if (!places.some(q => q.id === p.id)) places.push(p);
     places = places.filter(p => { const keep = U.hav(pos[0], pos[1], p.lat, p.lon) < 2000; if (!keep && p.mk) placeLayer.removeLayer(p.mk); return keep; });
-    for (const p of places) if (!p.mk) p.mk = L.marker([p.lat, p.lon], { icon: L.divIcon({ className: 'plc', html: `<div class="mini place">${WF.SPRITES.place(p.k)}</div>`, iconSize: [58, 58], iconAnchor: [29, 52] }) }).on('click', () => tapPlace(p)).addTo(placeLayer);
+    for (const p of places) if (!p.mk) p.mk = L.marker([p.lat, p.lon], { icon: placeIcon(p) }).on('click', () => tapPlace(p)).addTo(placeLayer);
     loading = false; ranges(); discover(); spawn(true);
     if (U.hav(pos[0], pos[1], at[0], at[1]) >= W().placeReloadAfter) loadPlaces();
   }
+  function placeIcon(p) {
+    p.shown = !!(S().seen[p.id] || WF.Fog.revealed(p.lat, p.lon));
+    return p.shown ? L.divIcon({ className: 'plc', html: `<div class="mini place">${WF.SPRITES.place(p.k)}</div>`, iconSize: [58, 58], iconAnchor: [29, 52] })
+      : L.divIcon({ className: 'plc', html: '<div class="mystery">?</div>', iconSize: [34, 34], iconAnchor: [17, 17] });
+  }
+  /* places that just came out of the fog get their real picture */
+  function placeIcons(at) { for (const p of places) if (p.mk && !p.shown && U.hav(at[0], at[1], p.lat, p.lon) < 400) { const ic = placeIcon(p); if (p.shown) p.mk.setIcon(ic); } ranges(); }
   function discover() {
     const s = S(); if (!pos) return;
     for (const p of places) if (!s.seen[p.id] && U.hav(pos[0], pos[1], p.lat, p.lon) <= W().placeRange) {
@@ -241,6 +250,7 @@ WF.World = (() => {
   function visit(p) { const s = S(); WF.UI.ensureQ(); if (!s.q.v.includes(p.id)) { s.q.v.push(p.id); WF.UI.qAdd('visit', 1); } }
   function tapPlace(p) {
     if (S().battle) return;
+    if (!p.shown) return dlg('Uncharted', '<p>Something lies hidden in the fog here. Walk closer to find out what it is.</p>', [{ t: 'Close' }]);
     const s = S(), d = U.hav(pos[0], pos[1], p.lat, p.lon), T = PT[p.k], left = (s.cd[p.id] || 0) - Date.now();
     let h = `<p class="note"><b>${p.nm ? esc(p.nm) : 'A nameless place'}</b></p><p>${T.d}</p>`; const btns = [];
     if (d > W().placeRange) h += `<p class="note">Walk another ${Math.round(d - W().placeRange)} m to use this place.</p>`;
@@ -290,7 +300,8 @@ WF.World = (() => {
     window.addEventListener('pagehide', () => WF.UI.save(true));
   }
 
+  function setFog(v) { WF.Fog.setOn(v); for (const p of places) if (p.mk) p.mk.setIcon(placeIcon(p)); ranges(); WF.UI.save(); }
   function setPractice(on) { S().practice = on; if (!on) for (const [id, m] of mons) if (id.startsWith('nr_')) { monLayer.removeLayer(m.mk); mons.delete(id); } spawn(); WF.UI.save(); }
   function setMapStyle(st) { S().mapStyle = st; WF.Carto.setStyle(st, pos); WF.UI.save(); }
-  return { boot, startGps, startDemo, isDemo: () => demo, onBattleEnd, fight, PT, setMapStyle, setPractice };
+  return { boot, startGps, startDemo, isDemo: () => demo, onBattleEnd, fight, PT, setMapStyle, setPractice, setFog };
 })();

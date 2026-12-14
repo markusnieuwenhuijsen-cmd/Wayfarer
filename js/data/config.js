@@ -70,5 +70,14 @@ WF.CONFIG = {
     epicFloorBoss: .12,                            // extra epic chance on bosses from level 11
     bagSize: 40
   },
+  fog: {
+    radius: 90, ruralRadius: 140, ruralRoads: 80,   // metres revealed around each walked spot; wider in the countryside
+    maxCells: 60000,
+    milestones: [
+      { n: 50, gold: 25, potions: 1, xp: l => 20 + 6 * l }, { n: 150, gold: 50, potions: 1, xp: l => 40 + 10 * l },
+      { n: 400, gold: 100, potions: 2, xp: l => 80 + 15 * l }, { n: 1000, gold: 200, potions: 2, xp: l => 150 + 25 * l },
+      { n: 2500, gold: 400, potions: 3, xp: l => 300 + 40 * l }, { n: 6000, gold: 800, potions: 4, xp: l => 600 + 60 * l }
+    ]
+  },
   rest: { shrineBuffTurns: 0 }
 };

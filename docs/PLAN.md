@@ -50,6 +50,10 @@ Afspraken:
 9. Tests: 18 regeltests en een balanssimulatie (alle classes × alle monsters × tiers × levels).
 
 ### Phase 2: World Expansion
+Opgeleverd:
+- **Fog of war** (`js/world/fog.js`): de kaart is bedekt met gearceerde mist die verdwijnt waar je loopt (cellen van ~30 m, straal 90 m, 140 m op het platteland). Plekken in de mist tonen een “?” tot je dichtbij bent. Mijlpalen bij 50, 150, 400, 1000, 2500 en 6000 verkende gebieden geven goud, drankjes en XP. Aan/uit in het menu.
+
+Nog te doen:
 Biomes (Green Marches, Elderwoods, Iron Peaks, Hollow Marshes, Ashen Lands) op basis van OSM-landgebruik, met terugval zodat iedereen alle biomes kan bereiken; settlements, mines, watchtowers; fog of war en een persoonlijke wereldkaart; verzamelpunten; verborgen schatten en random encounters.
 
 ### Phase 3: Advanced Gameplay

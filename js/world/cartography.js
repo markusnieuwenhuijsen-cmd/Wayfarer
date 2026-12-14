@@ -125,7 +125,7 @@ WF.Carto = (() => {
       return;
     }
     failed = 0; useTiles(false);
-    const layer = draw(shapes).addTo(map); areas.push({ at, layer });
+    const layer = draw(shapes).addTo(map); areas.push({ at, layer, roads: shapes.filter(x => /^road|^path/.test(x.k)).length });
     for (let i = areas.length - 1; i >= 0; i--) if (U.hav(areas[i].at[0], areas[i].at[1], at[0], at[1]) > KEEP) { map.removeLayer(areas[i].layer); areas.splice(i, 1); }
   }
 
@@ -143,5 +143,7 @@ WF.Carto = (() => {
     if (st === 'tiles') { for (const a of areas) map.removeLayer(a.layer); areas.length = 0; useTiles(true); }
     else { useTiles(false); if (at) load(at, true); }
   }
-  return { init, load, setStyle, style: () => style };
+  /* roads in the nearest charted area: low numbers mean countryside */
+  function density(at) { let best = null, d = 1e9; for (const a of areas) { const x = U.hav(a.at[0], a.at[1], at[0], at[1]); if (x < d) { d = x; best = a; } } return best ? best.roads : null; }
+  return { init, load, setStyle, style: () => style, density };
 })();

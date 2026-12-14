@@ -248,3 +248,7 @@ input{font:inherit;font-size:16px;width:100%;min-height:50px;border-radius:6px;b
 #battle:not(.over) .intent[data-k=heavy],#battle .intent[data-k=prepare]{animation:warn 1.4s ease-in-out infinite}
 @keyframes warn{50%{box-shadow:0 0 14px currentColor}}
 .mini.flip .spr{transform:scaleX(-1)}
+
+/* fog of war */
+.fog-canvas{position:absolute;left:0;top:0;pointer-events:none}
+.mystery{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:900 18px var(--serif);color:#e9dcbc;background:radial-gradient(#5a4631,#2a2016);box-shadow:0 0 0 2px #8a6a3a,0 0 10px 2px #0008;opacity:.9}
