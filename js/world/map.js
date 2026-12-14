@@ -42,6 +42,7 @@ WF.World = (() => {
     else if (follow) map.panTo(p, { animate: false });
     WF.Carto.load(p); loadPlaces(); discover();
     if (!lastSp || first || U.hav(lastSp[0], lastSp[1], p[0], p[1]) > 40) { lastSp = p; spawn(); }
+    else practiceFoe(Math.floor(Date.now() / (W().spawnWindowMin * 60e3)));
     ranges();
   }
   function walk(d, p) {
@@ -185,13 +186,30 @@ WF.World = (() => {
         const key = spawnPick(lat, lon, pk), M = WF.MONSTERS[key];
         const tier = (M.tiers || [])[0] === 'elite' ? 'elite' : s.lvl >= W().eliteMinLevel && el < W().eliteChance ? 'elite' : 'normal';
         const lvl = Math.min(WF.CONFIG.maxLevel, Math.max(1, s.lvl + (tier === 'elite' ? 0 : lv < .2 ? -1 : lv > .85 ? 1 : 0)));
-        const m = { id, key, tier, lvl, lat, lon };
-        m.mk = L.marker([lat, lon], { icon: L.divIcon({ className: 'mon-mk', html: `<div class="medal ${tier}">${WF.ART.monster(M.art, { tint: M.tint || '#1a140e', eye: M.fam === 'undead' ? '#7fc7e8' : '#b8321f', bg: '#d9c9a3' })}<b>${lvl}</b></div>`, iconSize: [44, 44], iconAnchor: [22, 22] }) }).on('click', () => tapMon(m)).addTo(monLayer);
-        mons.set(id, m);
+        addMon({ id, key, tier, lvl, lat, lon });
       }
     }
-    for (const [id, m] of mons) if (!keep.has(id)) { monLayer.removeLayer(m.mk); mons.delete(id); }
+    for (const [id, m] of mons) if (!keep.has(id) && !id.startsWith('nr_')) { monLayer.removeLayer(m.mk); mons.delete(id); }
+    practiceFoe(win);
     ranges();
+  }
+  function addMon(m) {
+    const M = WF.MONSTERS[m.key];
+    m.mk = L.marker([m.lat, m.lon], { icon: L.divIcon({ className: 'mon-mk', html: `<div class="medal ${m.tier}">${WF.ART.monster(M.art, { tint: M.tint || '#1a140e', eye: M.fam === 'undead' ? '#7fc7e8' : '#b8321f', bg: '#d9c9a3' })}<b>${m.lvl}</b></div>`, iconSize: [44, 44], iconAnchor: [22, 22] }) }).on('click', () => tapMon(m)).addTo(monLayer);
+    mons.set(m.id, m); return m;
+  }
+  /* Practice foe: keeps one creature within fighting range at all times (Menu → Practice foe). */
+  function practiceFoe(win) {
+    const s = S(); if (s.practice === false || !pos || s.battle) return;
+    const r = WF.CONFIG.world.fightRange;
+    for (const m of mons.values()) if (U.hav(pos[0], pos[1], m.lat, m.lon) <= r - 5) return;
+    for (const [id, m] of mons) if (id.startsWith('nr_')) { monLayer.removeLayer(m.mk); mons.delete(id); }
+    s.nearN = (s.nearN || 0) + 1;
+    const an = U.rand() * 6.283, d = 12 + U.rand() * 18;
+    const lat = pos[0] + Math.cos(an) * d / 111320, lon = pos[1] + Math.sin(an) * d / (111320 * Math.cos(pos[0] * Math.PI / 180));
+    const key = spawnPick(lat, lon, U.rand()), M = WF.MONSTERS[key];
+    const tier = (M.tiers || [])[0] === 'elite' ? 'elite' : 'normal';
+    addMon({ id: `nr_x_${win}_${s.nearN}`, key, tier, lvl: Math.max(1, s.lvl), lat, lon });
   }
   function ranges() {
     if (!pos) return;
@@ -216,7 +234,7 @@ WF.World = (() => {
     const s = S();
     if (b.over === 'win' || b.over === 'next') for (const q of b.q) if (q.id) { s.dead[q.id] = 1; const m = mons.get(q.id); if (m) { monLayer.removeLayer(m.mk); mons.delete(q.id); } }
     if (b.over === 'win' && b.opts.dungeon) toast('The dungeon is cleared!');
-    ranges();
+    spawn();
   }
 
   /* ---------- places ---------- */
@@ -272,6 +290,7 @@ WF.World = (() => {
     window.addEventListener('pagehide', () => WF.UI.save(true));
   }
 
+  function setPractice(on) { S().practice = on; if (!on) for (const [id, m] of mons) if (id.startsWith('nr_')) { monLayer.removeLayer(m.mk); mons.delete(id); } spawn(); WF.UI.save(); }
   function setMapStyle(st) { S().mapStyle = st; WF.Carto.setStyle(st, pos); WF.UI.save(); }
-  return { boot, startGps, startDemo, isDemo: () => demo, onBattleEnd, fight, PT, setMapStyle };
+  return { boot, startGps, startDemo, isDemo: () => demo, onBattleEnd, fight, PT, setMapStyle, setPractice };
 })();
