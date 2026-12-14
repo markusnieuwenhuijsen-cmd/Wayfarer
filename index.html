@@ -40,8 +40,19 @@
   </div>
 </section>
 
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <pattern id="pWater" width="26" height="14" patternUnits="userSpaceOnUse"><rect width="26" height="14" fill="#9dbdb8"/><path d="M1 8q3-3 6 0t6 0M14 3q3-2.5 6 0t5 0" fill="none" stroke="#6e9894" stroke-width="1.1" stroke-linecap="round"/></pattern>
+  <pattern id="pForest" width="24" height="22" patternUnits="userSpaceOnUse"><rect width="24" height="22" fill="#bcc78c"/><path d="M6 2l4.5 8H1.5zM6 10v3M18 12l4.5 8h-9zM18 20v2" fill="#62803f" stroke="#3f5a2c" stroke-width=".9" stroke-linejoin="round"/></pattern>
+  <pattern id="pPark" width="18" height="16" patternUnits="userSpaceOnUse"><rect width="18" height="16" fill="#cfd49a"/><path d="M3 6l1-3 1 3M12 13l1-3 1 3" fill="none" stroke="#7d9659" stroke-width=".9" stroke-linecap="round"/></pattern>
+  <pattern id="pField" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#dfcf92"/><path d="M0 12L12 0" stroke="#c7b277" stroke-width=".8"/></pattern>
+  <pattern id="pHeath" width="16" height="14" patternUnits="userSpaceOnUse"><rect width="16" height="14" fill="#d8cf9c"/><circle cx="4" cy="4" r="1.6" fill="#8f9a5c"/><circle cx="12" cy="10" r="1.3" fill="#8f9a5c"/></pattern>
+  <pattern id="pMarsh" width="20" height="14" patternUnits="userSpaceOnUse"><rect width="20" height="14" fill="#bfcaa6"/><path d="M2 11h6M5 11V7M4 11L3 8M6 11l1-3M12 5h6" fill="none" stroke="#5f7d6e" stroke-width=".9" stroke-linecap="round"/></pattern>
+  <pattern id="pSand" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#e9d6a2"/><circle cx="3" cy="3" r=".8" fill="#b59a5e"/><circle cx="8" cy="7" r=".7" fill="#b59a5e"/></pattern>
+  <pattern id="pGrave" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#d3ceb0"/><path d="M5 4v6M3 6h4" stroke="#6f6a55" stroke-width="1"/></pattern>
+</defs></svg>
 <div id="map"></div>
 <div id="fog"></div>
+<svg id="compass" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="#5a4228" stroke-width="1.2"><circle cx="50" cy="50" r="30"/><circle cx="50" cy="50" r="26" stroke-dasharray="2 3"/></g><path d="M50 8L56 44L50 50L44 44Z" fill="#7a2a1a"/><path d="M50 92L56 56L50 50L44 56Z" fill="#5a4228"/><path d="M8 50L44 44L50 50L44 56Z" fill="#5a4228"/><path d="M92 50L56 44L50 50L56 56Z" fill="#5a4228"/><path d="M50 8L50 50L44 44ZM50 92L50 50L56 56ZM8 50L50 50L44 56ZM92 50L50 50L56 44Z" fill="#e9dcbc" opacity=".45"/><circle cx="50" cy="50" r="3" fill="#c9a253" stroke="#5a4228"/><text x="50" y="6" text-anchor="middle" font-family="Cinzel,serif" font-size="9" font-weight="900" fill="#5a4228">N</text></svg>
 <header id="hud">
   <div id="hudc" class="frame">
     <div id="hAv"></div>
@@ -104,6 +115,7 @@
 <script src="js/ui/core.js"></script>
 <script src="js/ui/screens.js"></script>
 <script src="js/ui/combat.js"></script>
+<script src="js/world/cartography.js"></script>
 <script src="js/world/map.js"></script>
 <script src="js/main.js"></script>
 </body>

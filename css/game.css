@@ -49,13 +49,17 @@ input{font:inherit;font-size:16px;width:100%;min-height:50px;border-radius:6px;b
 @media(max-width:430px){.clsgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
 /* ---------- map ---------- */
-#map{position:fixed;inset:0;background:#cbb98c}
-.leaflet-container{font:inherit;background:#cbb98c}
-.leaflet-tile-pane{filter:sepia(.75) saturate(.55) contrast(.92) brightness(.98) hue-rotate(-8deg)}
-.night .leaflet-tile-pane{filter:invert(.93) hue-rotate(180deg) saturate(.3) brightness(.78) sepia(.25)}
+#map{position:fixed;inset:0;background:#e3d3a7}
+.leaflet-container{font:inherit;background:radial-gradient(120% 90% at 50% 45%,#ecdfb8 0,#e0cf9f 60%,#cdb57f 100%)}
+.carto-tiles{filter:sepia(.85) saturate(.6) contrast(1.05) brightness(.97) hue-rotate(-6deg)}
+.night #map{filter:brightness(.72) saturate(.65) contrast(1.05)}
+.night #fog{background:radial-gradient(ellipse 75% 65% at 50% 50%,rgba(10,22,48,.35) 40%,rgba(2,5,10,.85) 100%)}
+#fog::before{content:"";position:absolute;inset:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .25 0 0 0 0 .12 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");opacity:.5}
+#compass{position:fixed;z-index:450;right:8px;top:calc(env(safe-area-inset-top) + 128px);width:62px;height:62px;pointer-events:none;opacity:.8}
+.leaflet-control-attribution{background:#e9dcbccc!important;color:#5a4228}
 .leaflet-control-attribution{font-size:11px}
 .leaflet-bottom{bottom:calc(env(safe-area-inset-bottom) + 74px)}
-#fog{position:fixed;inset:0;z-index:400;pointer-events:none;box-shadow:inset 0 0 120px 40px #1a120acc}
+#fog{position:fixed;inset:0;z-index:400;pointer-events:none;background:radial-gradient(ellipse 75% 65% at 50% 50%,transparent 55%,rgba(58,39,16,.55) 100%)}
 .me-mk .halo{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px;border-radius:50%;background:radial-gradient(#ffe9a8aa 0,#ffd06a33 40%,transparent 70%);animation:pl 2.4s infinite}
 @keyframes pl{50%{transform:scale(1.3);opacity:.5}}
 .medal{position:relative;width:44px;height:44px;border-radius:50%;background:radial-gradient(#efe3c3,#cdb98a);box-shadow:0 0 0 2px #3b2c18,0 0 0 4px var(--bronze),0 4px 8px #0008;display:grid;place-items:center;color:#1b140c}

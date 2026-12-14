@@ -121,6 +121,7 @@ WF.Screens = (() => {
   function menu() {
     const demo = WF.World.isDemo(), R = WF.CONFIG.world;
     return ['Menu', `<h4>Location</h4><p class="note">${demo ? 'Demo mode: tap the map to walk.' : 'Using your real GPS location.'}</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button type="button" class="${demo ? '' : 'gold'}" data-mode="gps">GPS</button><button type="button" class="${demo ? 'gold' : ''}" data-mode="demo">Demo</button></div>
+      <h4>Map style</h4><p class="note">${WF.Carto.style() === 'tiles' ? 'Plain map without names, for areas the cartographer cannot draw well.' : 'Hand-drawn map of the realm, inked from real paths, rivers and woods.'}</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button type="button" class="${WF.Carto.style() === 'tiles' ? '' : 'gold'}" data-mapstyle="drawn">Drawn</button><button type="button" class="${WF.Carto.style() === 'tiles' ? 'gold' : ''}" data-mapstyle="tiles">Plain</button></div>
       <h4>How combat works</h4>
       <p class="note">Every round your foe shows its <b>intent</b>. Pick a stance, then one action. Quick Attacks strike before you; everything else after you.</p>
       <div class="stats" style="grid-template-columns:1fr">${['heavy', 'quick', 'guard', 'cast', 'heal', 'prepare'].map(k => `<div><span>${WF.INTENTS[k].n}</span><small style="text-align:right">${WF.INTENTS[k].hint}</small></div>`).join('')}</div>
@@ -129,7 +130,7 @@ WF.Screens = (() => {
       <p class="note">Don’t play while crossing the street or cycling. You can always stop walking during a fight.</p>
       <h4>Game</h4><p class="note"><small>${WF.Save.ok ? 'Progress saves automatically, with a backup copy.' : 'This browser blocks saving; progress will be lost when you close the page.'}</small></p>
       <button type="button" class="red" data-reset="1">Start a new game</button>
-      <p class="note"><small>Map: © OpenStreetMap contributors · Places: Overpass API.</small></p>`];
+      <p class="note"><small>Map data: © OpenStreetMap contributors · Overpass API · Plain map: CARTO.</small></p>`];
   }
 
   /* ---------- trader ---------- */
@@ -175,6 +176,7 @@ WF.Screens = (() => {
     else if (d.craft) doCraft(+d.craft);
     else if (d.claim) WF.UI.claim(d.claim);
     else if (d.mode) { d.mode === 'demo' ? WF.World.startDemo() : WF.World.startGps(); }
+    else if (d.mapstyle) WF.World.setMapStyle(d.mapstyle);
     else if (d.reset) return dlg('Start a new game?', '<p>Your hero, items and all progress will be lost.</p>', [{ t: 'Yes, start over', c: 'red', f: () => { WF.Save.wipe(); location.reload(); } }, { t: 'Cancel' }]);
     WF.UI.refresh();
   });

@@ -22,8 +22,8 @@ WF.World = (() => {
   /* ---------- map ---------- */
   function init() {
     const p = S().pos || DEF;
-    map = L.map('map', { zoomControl: false, minZoom: 14, maxZoom: 19 }).setView(p, 17);
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' }).addTo(map);
+    map = L.map('map', { zoomControl: false, minZoom: 16, maxZoom: 19, zoomSnap: .5 }).setView(p, 17);
+    WF.Carto.init(map, S().mapStyle);
     placeLayer = L.layerGroup().addTo(map); monLayer = L.layerGroup().addTo(map);
     ring = L.circle(p, { radius: W().fightRange, color: '#c9a253', weight: 2, dashArray: '4 6', fillColor: '#ffe9a8', fillOpacity: .08, interactive: false }).addTo(map);
     me = L.marker(p, { icon: heroIcon(), zIndexOffset: 1000, interactive: false }).addTo(map);
@@ -40,7 +40,7 @@ WF.World = (() => {
     pos = p; S().pos = p; me.setLatLng(p); ring.setLatLng(p);
     if (first) { map.setView(p, 17); follow = true; $('#center').classList.remove('show'); }
     else if (follow) map.panTo(p, { animate: false });
-    loadPlaces(); discover();
+    WF.Carto.load(p); loadPlaces(); discover();
     if (!lastSp || first || U.hav(lastSp[0], lastSp[1], p[0], p[1]) > 40) { lastSp = p; spawn(); }
     ranges();
   }
@@ -272,5 +272,6 @@ WF.World = (() => {
     window.addEventListener('pagehide', () => WF.UI.save(true));
   }
 
-  return { boot, startGps, startDemo, isDemo: () => demo, onBattleEnd, fight, PT };
+  function setMapStyle(st) { S().mapStyle = st; WF.Carto.setStyle(st, pos); WF.UI.save(); }
+  return { boot, startGps, startDemo, isDemo: () => demo, onBattleEnd, fight, PT, setMapStyle };
 })();
