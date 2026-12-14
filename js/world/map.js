@@ -195,7 +195,7 @@ WF.World = (() => {
   }
   function addMon(m) {
     const M = WF.MONSTERS[m.key];
-    m.mk = L.marker([m.lat, m.lon], { icon: L.divIcon({ className: 'mon-mk', html: `<div class="mini ${m.tier}">${WF.SPRITES.monster(m.key)}<b>${m.lvl}</b></div>`, iconSize: [64, 64], iconAnchor: [32, 58] }) }).on('click', () => tapMon(m)).addTo(monLayer);
+    m.mk = L.marker([m.lat, m.lon], { icon: L.divIcon({ className: 'mon-mk', html: `<div class="mini ${m.tier}${U.seed(m.id) % 2 ? ' flip' : ''}" style="animation-delay:-${U.seed(m.id) % 2800}ms">${WF.SPRITES.monster(m.key)}<b>${m.lvl}</b></div>`, iconSize: [64, 64], iconAnchor: [32, 58] }) }).on('click', () => tapMon(m)).addTo(monLayer);
     mons.set(m.id, m); return m;
   }
   /* Practice foe: keeps one creature within fighting range at all times (Menu → Practice foe). */

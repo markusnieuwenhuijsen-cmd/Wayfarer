@@ -34,9 +34,9 @@ WF.BattleUI = (() => {
     $('#eRound').textContent = `Lv ${E.lvl} · ${WF.FAMILIES[E.fam].n}${b.opts.dungeon ? ` · ${b.qi + 1}/${b.q.length}` : ''} · Round ${b.round}`;
     $('#eHp').style.width = 100 * E.hp / E.max + '%'; $('#eHpT').textContent = `${E.hp}/${E.max}`;
     $('#eSts').innerHTML = WF.UI.chips(E.status, 'E');
-    if ($('#eArt').dataset.k !== E.key) { $('#eArt').dataset.k = E.key; $('#eArt').innerHTML = WF.SPRITES.monster(E.key); $('#stage').dataset.fam = E.fam; }
+    if ($('#eArt').dataset.k !== E.key || $('#eArt').classList.contains('dying')) { $('#eArt').dataset.k = E.key; $('#eArt').classList.remove('dying'); $('#eArt').innerHTML = WF.SPRITES.monster(E.key); $('#stage').dataset.fam = E.fam; }
     const it = intentInfo(E);
-    $('#intent').style.borderColor = it.color; $('#intent').style.color = it.color;
+    $('#intent').style.borderColor = it.color; $('#intent').style.color = it.color; $('#intent').dataset.k = E.intent.shown;
     $('#intent').innerHTML = `${WF.ART.iicon(E.intent.shown === 'stunned' ? 'stun' : E.intent.shown)}<span><b>${it.label}${it.mv ? ': ' + esc(it.mv.n) : ''}</b><span>${it.hint}</span></span>`;
     if ($('#pEm').dataset.c !== s.cls) { $('#pEm').dataset.c = s.cls; $('#pEm').innerHTML = WF.SPRITES.bust(s.cls, 42); }
     const bar = (id, v, m, lab) => { $('#p' + id).style.width = 100 * v / m + '%'; $('#p' + id + 'T').textContent = `${Math.round(v)}/${m} ${lab}`; };
@@ -122,7 +122,11 @@ WF.BattleUI = (() => {
         p.textContent = e.mom ? `+${e.mom} Momentum` : e.miss ? 'Miss' : e.dodge ? 'Dodged!' : e.heal ? '+' + e.heal : (e.block ? '⛨ ' : '') + '-' + e.v;
         if (e.heal === 0) return;
         host.append(p); setTimeout(() => p.remove(), 1000);
-        if (e.v && !e.dot) { const tgt = e.to === 'E' ? $('#eArt') : $('#pBox'); tgt.classList.remove('hit'); void tgt.offsetWidth; tgt.classList.add('hit'); }
+        const anim = (el, c) => { el.classList.remove(c); void el.offsetWidth; el.classList.add(c); };
+        if ((e.v || e.dodge || e.miss) && e.to === 'P' && !e.dot) anim($('#eArt'), 'lunge');
+        if (e.v && !e.dot) anim(e.to === 'E' ? $('#eArt') : $('#pBox'), 'hit');
+        if (e.v && e.to === 'P' && !e.dot) anim($('#battle'), 'hurt');
+        if (e.crit) anim($('#battle'), 'shake');
       }, t);
       t += 170;
     }
@@ -139,7 +143,8 @@ WF.BattleUI = (() => {
     WF.UI.save(true);
     busy = true; render(); WF.UI.hud();
     const t = play(b.ev);
-    setTimeout(() => { busy = false; if (b.over) result(); else render(); }, Math.min(900, t + 200));
+    if (b.over === 'win' || b.over === 'next') setTimeout(() => $('#eArt').classList.add('dying'), Math.min(700, t));
+    setTimeout(() => { busy = false; if (b.over) result(); else render(); }, b.over === 'win' || b.over === 'next' ? Math.min(1500, t + 900) : Math.min(900, t + 200));
   }
 
   function result() {

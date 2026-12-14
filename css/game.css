@@ -235,3 +235,16 @@ input{font:inherit;font-size:16px;width:100%;min-height:50px;border-radius:6px;b
 .bt-stage[data-fam=large]::before{background:radial-gradient(closest-side,#f0b07a66,#a04a2a22 55%,transparent 100%)}
 .bt-stage[data-fam=humanoid]::before{background:radial-gradient(closest-side,#f0dca066,#a0803a22 55%,transparent 100%)}
 #dIco .spr{width:64px;height:64px}
+/* combat motion */
+#eArt.lunge .spr{animation:lunge .45s ease-out}
+@keyframes lunge{35%{transform:translateY(22px) scale(1.12)}}
+#eArt.dying .spr{animation:die .9s ease-in forwards}
+@keyframes die{to{transform:translateY(30px) scale(.9);opacity:0;filter:grayscale(1) brightness(.4)}}
+#battle.hurt::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 60px 10px #c0392b99;animation:hurt .5s forwards;z-index:4}
+@keyframes hurt{to{opacity:0}}
+#battle.shake>*{animation:shake .3s}
+@keyframes shake{25%{transform:translate(-5px,2px)}50%{transform:translate(4px,-3px)}75%{transform:translate(-3px,1px)}}
+.intent{animation:none}
+#battle:not(.over) .intent[data-k=heavy],#battle .intent[data-k=prepare]{animation:warn 1.4s ease-in-out infinite}
+@keyframes warn{50%{box-shadow:0 0 14px currentColor}}
+.mini.flip .spr{transform:scaleX(-1)}
