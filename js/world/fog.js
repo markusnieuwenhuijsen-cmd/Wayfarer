@@ -4,7 +4,8 @@ var WF = globalThis.WF = globalThis.WF || {};
 WF.Fog = (() => {
   const U = WF.util, CL = .00027, CO = .00045;
   const cfg = () => WF.CONFIG.fog;
-  let map, pane, canvas, ctx, stamp, pattern, bounds = null, pos = null, raf = 0;
+  let map, pane, canvas, ctx, stamp, pattern, bounds = null, pos = null, raf = 0, drawnZoom = null, drawnCenter = null;
+  const PAD = .5;
   const S = () => WF.App.S;
   const key = (la, lo) => Math.floor(la / CL) + '_' + Math.floor(lo / CO);
   const center = k => { const i = k.indexOf('_'); return [(+k.slice(0, i) + .5) * CL, (+k.slice(i + 1) + .5) * CO]; };
@@ -40,9 +41,18 @@ WF.Fog = (() => {
     pane = map.createPane('fog'); pane.style.zIndex = 330; pane.style.pointerEvents = 'none';
     canvas = L.DomUtil.create('canvas', 'fog-canvas leaflet-zoom-animated', pane); ctx = canvas.getContext('2d');
     stamp = makeStamp(); pattern = makePattern();
-    map.on('moveend zoomend resize viewreset', draw);
-    map.on('zoomanim', e => { if (!bounds) return; const sc = map.getZoomScale(e.zoom), off = map._latLngBoundsToNewLayerBounds(bounds, e.zoom, e.center).min; L.DomUtil.setTransform(canvas, off, sc); });
+    map.on('moveend resize viewreset', draw);
+    /* keep the drawn fog glued to the map while it zooms: during the zoom animation (buttons, double tap)
+       and during a pinch, which zooms step by step without an animation event. Same sum as Leaflet's own renderers. */
+    map.on('zoomanim', e => follow(e.center, e.zoom));
+    map.on('zoom', () => follow(map.getCenter(), map.getZoom()));
     migrate(); draw();
+  }
+  function follow(center, zoom) {
+    if (!bounds || drawnZoom == null || canvas.style.display === 'none') return;
+    const scale = map.getZoomScale(zoom, drawnZoom), half = map.getSize().multiplyBy(.5 + PAD);
+    const off = half.multiplyBy(-scale).add(map.project(drawnCenter, zoom)).subtract(map._getNewPixelOrigin(center, zoom));
+    L.DomUtil.setTransform(canvas, off, scale);
   }
   /* players from before the fog keep what they already explored */
   function migrate() {
@@ -54,7 +64,8 @@ WF.Fog = (() => {
     if (!map) return;
     if (!on()) { canvas.style.display = 'none'; return; }
     canvas.style.display = '';
-    const size = map.getSize(), pad = .5, w = Math.round(size.x * (1 + 2 * pad)), h = Math.round(size.y * (1 + 2 * pad));
+    const size = map.getSize(), pad = PAD, w = Math.round(size.x * (1 + 2 * pad)), h = Math.round(size.y * (1 + 2 * pad));
+    drawnZoom = map.getZoom(); drawnCenter = map.getCenter();
     const dpr = Math.min(1.5, globalThis.devicePixelRatio || 1);
     const tl = map.containerPointToLayerPoint([-size.x * pad, -size.y * pad]).round();
     L.DomUtil.setPosition(canvas, tl);
@@ -62,7 +73,12 @@ WF.Fog = (() => {
     if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); canvas.style.width = w + 'px'; canvas.style.height = h + 'px'; }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.globalCompositeOperation = 'source-over'; ctx.clearRect(0, 0, w, h);
-    if (pattern.setTransform && globalThis.DOMMatrix) pattern.setTransform(new DOMMatrix().translate(-(((tl.x % 192) + 192) % 192), -(((tl.y % 192) + 192) % 192)));
+    if (pattern.setTransform && globalThis.DOMMatrix) {
+      /* the ink texture belongs to the ground: it scales with the zoom, so nothing jumps when a zoom ends */
+      const k = Math.min(4, Math.max(.25, Math.pow(2, map.getZoom() - 17))), T = 192 * k, o = map.latLngToLayerPoint([52, 5]);
+      const ox = (((o.x - tl.x) % T) + T) % T, oy = (((o.y - tl.y) % T) + T) % T;
+      pattern.setTransform(new DOMMatrix().translate(ox, oy).scale(k));
+    }
     ctx.fillStyle = pattern; ctx.fillRect(0, 0, w, h);
     ctx.globalCompositeOperation = 'destination-out';
     const c = map.getCenter(), mpp = 156543.03392 * Math.cos(c.lat * Math.PI / 180) / Math.pow(2, map.getZoom());

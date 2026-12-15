@@ -795,3 +795,5 @@ body[data-tod=dawn] #scene::after{background:linear-gradient(#ffb6a088,#fff0d044
 /* defeat: the hero sinks to one knee and greys */
 #pArt.fall .spr{animation:fall .9s ease-in forwards!important}
 @keyframes fall{0%{transform:none}30%{transform:translateY(4px) rotate(-4deg)}100%{transform:translateY(18px) rotate(-14deg) scale(.96,.86);filter:grayscale(.8) brightness(.6)}}
+/* the fog canvas carries a wide band of the same ink around it, so zooming out or a fast pan never shows uncovered map at its edges */
+.fog-canvas{box-shadow:0 0 0 3000px rgba(46,33,20,.86)}
