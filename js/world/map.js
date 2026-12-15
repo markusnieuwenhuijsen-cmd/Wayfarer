@@ -227,7 +227,7 @@ WF.World = (() => {
         keep.add(id); if (mons.has(id)) continue;
         const key = spawnPick(lat, lon, pk), M = WF.MONSTERS[key];
         const tier = (M.tiers || [])[0] === 'elite' ? 'elite' : s.lvl >= W().eliteMinLevel && el < W().eliteChance * WF.BIOMES[WF.Biome.at(lat, lon)].eliteMult ? 'elite' : 'normal';
-        const lvl = Math.min(WF.CONFIG.maxLevel, Math.max(1, s.lvl + (tier === 'elite' ? 0 : lv < .2 ? -1 : lv > .85 ? 1 : 0)));
+        const lvl = Math.min(WF.CONFIG.maxLevel, Math.max(1, s.lvl + (tier === 'elite' ? (lv < .3 ? -1 : lv > .8 ? 1 : 0) : spread(lv))));
         addMon({ id, key, tier, lvl, lat, lon });
       }
     }
@@ -235,9 +235,13 @@ WF.World = (() => {
     practiceFoe(win);
     ranges();
   }
+  /* level offset from the spread table (4 below to 2 above your level) */
+  function spread(v) { const t = W().levelSpread; let tot = 0; for (const [, w] of t) tot += w; let x = v * tot; for (const [d, w] of t) { x -= w; if (x <= 0) return d; } return 0; }
+  /* badge colour by level difference: grey far below, green below, plain, orange and red above */
+  const con = l => { const d = l - S().lvl; return d <= -3 ? 'c-grey' : d < 0 ? 'c-green' : d === 0 ? '' : d === 1 ? 'c-orange' : 'c-red'; };
   function addMon(m) {
     const M = WF.MONSTERS[m.key];
-    m.mk = L.marker([m.lat, m.lon], { icon: L.divIcon({ className: 'mon-mk', html: `<div class="mini ${m.tier}${U.seed(m.id) % 2 ? ' flip' : ''}" style="animation-delay:-${U.seed(m.id) % 2800}ms">${WF.SPRITES.monster(m.key)}<b>${m.lvl}</b></div>`, iconSize: [64, 64], iconAnchor: [32, 58] }) }).on('click', () => tapMon(m)).addTo(monLayer);
+    m.mk = L.marker([m.lat, m.lon], { icon: L.divIcon({ className: 'mon-mk', html: `<div class="mini ${m.tier}${U.seed(m.id) % 2 ? ' flip' : ''}" style="animation-delay:-${U.seed(m.id) % 2800}ms">${WF.SPRITES.monster(m.key)}<b class="${con(m.lvl)}">${m.lvl}</b></div>`, iconSize: [64, 64], iconAnchor: [32, 58] }) }).on('click', () => tapMon(m)).addTo(monLayer);
     mons.set(m.id, m); return m;
   }
   /* Practice foe: keeps one creature within fighting range at all times (Menu → Practice foe). */
@@ -251,7 +255,7 @@ WF.World = (() => {
     const lat = pos[0] + Math.cos(an) * d / 111320, lon = pos[1] + Math.sin(an) * d / (111320 * Math.cos(pos[0] * Math.PI / 180));
     const key = spawnPick(lat, lon, U.rand()), M = WF.MONSTERS[key];
     const tier = (M.tiers || [])[0] === 'elite' ? 'elite' : 'normal';
-    addMon({ id: `nr_x_${win}_${s.nearN}`, key, tier, lvl: Math.max(1, s.lvl), lat, lon });
+    addMon({ id: `nr_x_${win}_${s.nearN}`, key, tier, lvl: Math.max(1, s.lvl - (tier === 'elite' ? 0 : Math.floor(U.rand() * 4))), lat, lon });
   }
   function ranges() {
     if (!pos) return;
@@ -318,7 +322,7 @@ WF.World = (() => {
     if (document.hidden) return;
     document.body.classList.toggle('night', U.isNight()); stat();
     const s = S();
-    if (!s.battle) { const st = WF.Char.stats(s); s.hp = Math.min(st.hp, s.hp + st.hp * .02); s.sta = Math.min(st.sta, s.sta + st.sta * .04); s.mp = Math.min(st.mp, s.mp + st.mp * .03); WF.UI.hud(); }
+    if (!s.battle) { const st = WF.Char.stats(s); s.hp = Math.min(st.hp, s.hp + st.hp * .06); s.sta = Math.min(st.sta, s.sta + st.sta * .1); s.mp = Math.min(st.mp, s.mp + st.mp * .08); WF.UI.hud(); }
     spawn(); WF.UI.save();
   }
   function boot() {
@@ -335,6 +339,6 @@ WF.World = (() => {
   function setPractice(on) { S().practice = on; if (!on) for (const [id, m] of mons) if (id.startsWith('nr_')) { monLayer.removeLayer(m.mk); mons.delete(id); } spawn(); WF.UI.save(); }
   function setMapStyle(st) { S().mapStyle = st; WF.Carto.setStyle(st, pos); WF.UI.save(); }
   /* for the other world modules (life, treasure, places, delve) */
-  const api = { mons, setPos: p => setPos(p), map: () => map, pos: () => pos, places: () => places, monLayer: () => monLayer, ranges, addMon, spawnPick, placeIcons };
+  const api = { mons, spawn, setPos: p => setPos(p), map: () => map, pos: () => pos, places: () => places, monLayer: () => monLayer, ranges, addMon, spawnPick, placeIcons };
   return { boot, startGps, startDemo, isDemo: () => demo, onBattleEnd, fight, PT, setMapStyle, setPractice, setFog, refreshHero, api };
 })();

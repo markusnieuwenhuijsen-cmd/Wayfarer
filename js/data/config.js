@@ -14,6 +14,8 @@ WF.CONFIG = {
     spawnWindowMin: 10,      // creatures reshuffle every N minutes
     spawnDensity: [.45, .85],// <a: 0 creatures, <b: 1, else 2 per cell
     eliteMinLevel: 6, eliteChance: .08,
+    /* creature levels around yours: from 4 below to 2 above */
+    levelSpread: [[-4, 8], [-3, 13], [-2, 18], [-1, 20], [0, 20], [1, 13], [2, 8]],
     placeQueryRadius: 700, placeReloadAfter: 350
   },
   gps: {
@@ -50,11 +52,11 @@ WF.CONFIG = {
     variance: .1
   },
   tiers: {
-    normal: { hp: 1.15, dmg: 1, xp: 1, gold: 1, hide: 0, label: '' },
-    elite: { hp: 3.4, dmg: 1.25, xp: 3, gold: 3, hide: .2, label: 'Elite' },
-    boss: { hp: 5, dmg: 1.1, xp: 10, gold: 8, hide: .25, label: 'Boss' }
+    normal: { hp: 1, dmg: .88, xp: 1, gold: 1, hide: 0, label: '' },
+    elite: { hp: 3, dmg: 1.15, xp: 3, gold: 3, hide: .2, label: 'Elite' },
+    boss: { hp: 4.4, dmg: 1, xp: 10, gold: 8, hide: .25, label: 'Boss' }
   },
-  monsterGrowth: { hp: .36, atk: .28, def: .22, mres: .22, acc: .6, eva: .4 },
+  monsterGrowth: { hp: .32, atk: .25, def: .22, mres: .22, acc: .6, eva: .4 },
   monsterXp: l => Math.round(12 * Math.pow(l, 1.25)),
   monsterGold: l => 3 + 2 * l,
 

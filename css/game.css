@@ -332,3 +332,6 @@ input{font:inherit;font-size:16px;width:100%;min-height:50px;border-radius:6px;b
 .ab.mastered .k{background:linear-gradient(#e8c877,#b08d57);color:#2a1d0e}
 .ab.mastered .ok{color:#b07a10}
 .acts .rk,#acts .rk{font-family:var(--serif);color:var(--gold2);font-size:12px}
+/* creature level colours: far below, below, same, above, far above */
+.mini b.c-grey{color:#b8b0a4;border-color:#8a847a}.mini b.c-green{color:#8fd88a;border-color:#4f9a4a}
+.mini b.c-orange{color:#ffb35a;border-color:#d07a2a}.mini b.c-red{color:#fff;background:#a8321f;border-color:#ff8a7a}

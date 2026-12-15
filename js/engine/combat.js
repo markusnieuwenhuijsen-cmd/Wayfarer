@@ -260,6 +260,8 @@ WF.Combat = (() => {
   function sync(B, S) { S.hp = B.P.hp; S.sta = B.P.sta; S.mp = B.P.mp; }
   function winFoe(B, S) {
     const E = B.E, r = WF.Loot.roll(S, E, B.opts.biome);
+    /* catch your breath after every win */
+    const heal = Math.round(B.P.max.hp * .12); if (B.P.hp < B.P.max.hp) { B.P.hp = Math.min(B.P.max.hp, B.P.hp + heal); log(B, `You catch your breath: +${heal} health.`, 'g'); }
     S.gold += r.gold; for (const k in r.mats) WF.Items.addInv(S, k, r.mats[k]);
     const kept = [], lost = [];
     for (const it of r.items) (WF.Items.addToBag(S, it) ? kept : lost).push(it);

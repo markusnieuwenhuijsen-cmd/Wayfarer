@@ -133,3 +133,9 @@ Browsertest (Playwright, 390×844 en 360×640): karakter maken, kaart, monster a
 - Rank 2: +15% power. Rank 3: +30% power and cooldown −1 (or −25% cost). Rank 4: +45% power and −15% cost. Rank 5: +60% power, and effects last 1 round longer and land more often.
 - Ranks open soon after the skill: unlock level +1, +2, +4 and +6. A level-1 skill can be mastered by level 7.
 - Balance (sim): "focus" (master your main attack first) wins normal fights 15–50% faster around level 5. "Flat" (many skills at rank 1) is safer against early bosses. From level 10 both builds win 95–100% of boss fights.
+
+## Update: makkelijkere vijanden, sneller herstel
+- Creature-levels liggen tussen 4 lager en 2 hoger dan jij (`CONFIG.world.levelSpread`), het vaakst 1–2 lager. Elites: −1 tot +1. Oefenvijand: 0 tot 3 lager.
+- Het level-label kleurt mee: grijs (veel lager), groen (lager), wit (gelijk), oranje (+1), rood (+2).
+- Vijanden zijn zwakker: normaal HP ×1,0 (was ×1,15) en schade ×0,88; elite HP ×3,0 en schade ×1,15; boss HP ×4,4 en schade ×1,0; groei per level iets lager.
+- Herstel: na elke overwinning +12% HP; buiten gevechten om de 30 seconden 6% HP, 10% stamina en 8% mana (was 2/4/3%).
