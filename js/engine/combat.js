@@ -94,7 +94,7 @@ WF.Combat = (() => {
     const el = fx.el || (spell ? 'arcane' : st.el), hits = fx.hits || 1, stealth = has(P, 'stealth');
     let total = 0, crits = 0, misses = 0, landed = 0;
     for (let h = 0; h < hits && E.hp > 0; h++) {
-      if (!spell && !stealth) { const hc = U.clamp(C().hitBase + st.acc - E.eva, C().hitMin, C().hitMax); if (!U.chance(hc / 100)) { misses++; ev(B, { to: 'E', miss: 1 }); continue; } }
+      if (!spell && !stealth) { const hc = U.clamp(C().hitBase + st.acc - E.eva, C().hitMin, C().hitMax); if (!U.chance(hc / 100)) { misses++; ev(B, { to: 'E', miss: 1, spell, el, h }); continue; } }
       landed++;
       const power = fx.power || (spell ? st.sPow : st.pPow);
       let raw = power * (fx.m || 1) * (1 + (U.rand() * 2 - 1) * C().variance);
@@ -113,7 +113,7 @@ WF.Combat = (() => {
       }
       if (E.preparing) raw *= C().prepareExposed;
       const dmg = Math.max(1, Math.round(raw));
-      hurt(E, dmg); total += dmg; ev(B, { to: 'E', v: dmg, crit });
+      hurt(E, dmg); total += dmg; ev(B, { to: 'E', v: dmg, crit, spell, el, h });
       if (el === 'fire' && has(E, 'frozen')) { delete E.status.frozen; log(B, `${E.n} thaws.`); }
       if (el === 'frost' && has(E, 'burning')) delete E.status.burning;
       if (st.passives.includes('lifesteal')) heal(B, P, dmg * .06, true);

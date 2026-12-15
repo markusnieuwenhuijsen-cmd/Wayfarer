@@ -229,7 +229,9 @@ WF.World = (() => {
         const key = spawnPick(lat, lon, pk), M = WF.MONSTERS[key];
         const tier = (M.tiers || [])[0] === 'elite' ? 'elite' : s.lvl >= W().eliteMinLevel && el < W().eliteChance * WF.BIOMES[WF.Biome.at(lat, lon)].eliteMult ? 'elite' : 'normal';
         const lvl = Math.min(WF.CONFIG.maxLevel, Math.max(1, s.lvl + (tier === 'elite' ? (lv < .3 ? -1 : lv > .8 ? 1 : 0) : spread(lv))));
-        addMon({ id, key, tier, lvl, lat, lon });
+        /* some creatures roam in packs of two or three, a level lower each */
+        const pr = r(), pack = PACKS[key] && tier === 'normal' && s.lvl >= 3 && pr < .35 ? (pr < .12 ? 3 : 2) : 1;
+        addMon({ id, key, tier, lvl: pack > 1 ? Math.max(1, lvl - 1) : lvl, lat, lon, pack });
       }
     }
     for (const [id, m] of mons) if (!keep.has(id) && !id.startsWith('nr_') && !id.startsWith('ch_')) { monLayer.removeLayer(m.mk); mons.delete(id); }
@@ -244,13 +246,14 @@ WF.World = (() => {
   function spread(v) { const t = W().levelSpread; let tot = 0; for (const [, w] of t) tot += w; let x = v * tot; for (const [d, w] of t) { x -= w; if (x <= 0) return d; } return 0; }
   /* badge colour by level difference: grey far below, green below, plain, orange and red above */
   const con = l => { const d = l - S().lvl; return d <= -3 ? 'c-grey' : d < 0 ? 'c-green' : d === 0 ? '' : d === 1 ? 'c-orange' : 'c-red'; };
+  const PACKS = { wolf: 1, goblin_scout: 1, goblin_raider: 1, bandit: 1, skeleton: 1, crag_bat: 1, ash_hound: 1, spider: 1, bog_toad: 1 };
   /* creatures of the day sleep at night: you can catch them unawares */
   const SLEEPERS = { bear: 1, boar: 1, crag_harpy: 1, thornling: 1, rust_golem: 1, bog_toad: 0 };
   function addMon(m) {
     const M = WF.MONSTERS[m.key];
     if (!m.biome) m.biome = WF.Biome.at(m.lat, m.lon);
     m.asleep = !!SLEEPERS[m.key] && U.isNight() && m.tier === 'normal' && !m.champ;
-    m.mk = L.marker([m.lat, m.lon], { zIndexOffset: m.champ ? 200 : 0, icon: L.divIcon({ className: 'mon-mk' + (m.champ ? ' champ' : '') + (m.asleep ? ' asleep' : ''), html: `${m.champ ? '<span class="crown">♛</span>' : ''}<div class="mini ${m.tier}${U.seed(m.id) % 2 ? ' flip' : ''}" data-mo="${WF.SPRITES.motion(m.key)}" style="--d:-${U.seed(m.id) % 2800}ms"><i class="fl">${WF.SPRITES.monster(m.key, 0, '', m.biome)}</i><b class="${con(m.lvl)}">${m.lvl}</b></div>`, iconSize: [64, 64], iconAnchor: [32, 58] }) }).on('click', () => tapMon(m)).addTo(monLayer);
+    m.mk = L.marker([m.lat, m.lon], { zIndexOffset: m.champ ? 200 : 0, icon: L.divIcon({ className: 'mon-mk' + (m.champ ? ' champ' : '') + (m.asleep ? ' asleep' : ''), html: `${m.champ ? '<span class="crown">♛</span>' : ''}<div class="mini ${m.tier}${U.seed(m.id) % 2 ? ' flip' : ''}" data-mo="${WF.SPRITES.motion(m.key)}" style="--d:-${U.seed(m.id) % 2800}ms">${m.pack > 1 ? Array.from({ length: m.pack - 1 }, (_, i) => `<i class="fl pk pk${i + 1}">${WF.SPRITES.monster(m.key, 0, '', m.biome)}</i>`).join('') : ''}<i class="fl">${WF.SPRITES.monster(m.key, 0, '', m.biome)}</i><b class="${con(m.lvl)}">${m.lvl}${m.pack > 1 ? `<span class="px">×${m.pack}</span>` : ''}</b></div>`, iconSize: [64, 64], iconAnchor: [32, 58] }) }).on('click', () => tapMon(m)).addTo(monLayer);
     const el = m.mk.getElement(); if (el) { el.classList.add('appear'); setTimeout(() => el.classList.remove('appear'), 900); }
     mons.set(m.id, m); return m;
   }
@@ -277,10 +280,10 @@ WF.World = (() => {
     const d = U.hav(pos[0], pos[1], m.lat, m.lon), M = WF.MONSTERS[m.key], F = WF.FAMILIES[M.fam];
     const tier = m.tier === 'normal' ? '' : ` <span class="tierb ${m.tier}">${WF.CONFIG.tiers[m.tier].label}</span>`;
     const weak = [...F.weak, ...(M.weak || [])].filter(e => !(M.resist || []).includes(e));
-    const h = `${m.asleep ? '<p class="champ-note"><b>Asleep.</b> Creep up on it: it cannot act in the first round.</p>' : ''}${m.champ ? `<p class="champ-note"><b>Champion: ${M.n} ${m.champ}.</b> A roaming champion with a guaranteed rare prize. It will move on within the half hour.</p>` : ''}<p><b>Level ${m.lvl} ${F.n}</b>${tier} <small style="display:inline">· ${WF.BIOMES[WF.Biome.at(m.lat, m.lon)].short}</small></p><p>${M.d}</p>${S().kills[m.key] ? `<p class="note"><small>Weak to: ${weak.join(', ') || 'nothing known'}${[...F.immune, ...(M.immune || [])].length ? ' · Immune to ' + [...F.immune, ...(M.immune || [])].join(', ') : ''}</small></p>` : '<p class="note"><small>Defeat one to learn its weaknesses.</small></p>'}`;
+    const h = `${m.pack > 1 ? `<p class="champ-note"><b>A pack of ${m.pack}.</b> You fight them one after another, without rest in between. Every one drops its own loot.</p>` : ''}${m.asleep ? '<p class="champ-note"><b>Asleep.</b> Creep up on it: it cannot act in the first round.</p>' : ''}${m.champ ? `<p class="champ-note"><b>Champion: ${M.n} ${m.champ}.</b> A roaming champion with a guaranteed rare prize. It will move on within the half hour.</p>` : ''}<p><b>Level ${m.lvl} ${F.n}</b>${tier} <small style="display:inline">· ${WF.BIOMES[WF.Biome.at(m.lat, m.lon)].short}</small></p><p>${M.d}</p>${S().kills[m.key] ? `<p class="note"><small>Weak to: ${weak.join(', ') || 'nothing known'}${[...F.immune, ...(M.immune || [])].length ? ' · Immune to ' + [...F.immune, ...(M.immune || [])].join(', ') : ''}</small></p>` : '<p class="note"><small>Defeat one to learn its weaknesses.</small></p>'}`;
     const art = WF.SPRITES.monster(m.key, 72, '', m.biome);
     if (d > W().fightRange) dlg(M.n, h + `<p class="note">Walk another ${Math.round(d - W().fightRange)} m to engage.</p>`, [{ t: 'Close' }], art);
-    else dlg(M.n, h, [{ t: 'Fight', c: 'red', f: () => { closeDlg(); fight([{ key: m.key, lvl: m.lvl, tier: m.tier, id: m.id, champ: m.champ, asleep: m.asleep, biome: m.biome }], { biome: WF.Biome.at(m.lat, m.lon) }); } }, { t: 'Leave it' }], art);
+    else dlg(m.pack > 1 ? `${M.n} ×${m.pack}` : M.n, h, [{ t: 'Fight', c: 'red', f: () => { closeDlg(); fight(Array.from({ length: m.pack || 1 }, (_, i) => ({ key: m.key, lvl: m.lvl, tier: m.tier, id: m.id, champ: m.champ, asleep: m.asleep && i === 0, biome: m.biome })), { biome: WF.Biome.at(m.lat, m.lon), pack: m.pack > 1 ? m.pack : 0 }); } }, { t: 'Leave it' }], art);
   }
   function fight(specs, opts) {
     const s = S(); WF.UI.closeSheet();

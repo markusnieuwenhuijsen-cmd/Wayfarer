@@ -68,6 +68,15 @@ WF.BattleUI = (() => {
     const p = $('#pArt'), d = document.createElement('div'); d.className = 'impact'; d.style.setProperty('--c', ELC[el] || '#fff');
     d.innerHTML = Array.from({ length: 7 }, (_, i) => `<i style="--a:${i * 51 + U.ri(-10, 10)}deg"></i>`).join(''); p.append(d); setTimeout(() => d.remove(), 650);
   }
+  /* your own blows: arrows from bows, bolts from staves and totems, arcs from blades, rings from hammers */
+  function heroFx(e) {
+    const w = (S().eq.main || {}).base || 'fist', st = $('#stage'), d = document.createElement('div');
+    const kind = /bow|crossbow/.test(w) ? 'arrow' : e.spell || /staff|wand/.test(w) ? 'hbolt' : w === 'totem' ? 'hbolt' : /mace|warhammer|fist/.test(w) ? 'smash' : 'slash';
+    d.className = 'hfx ' + kind + (e.crit ? ' crit' : '');
+    d.style.setProperty('--c', e.spell || kind === 'hbolt' ? (ELC[e.el] || (w === 'totem' ? ELC.nature : ELC.arcane)) : '#fff');
+    if (kind === 'slash') d.style.setProperty('--r', U.ri(-30, 30) + 'deg');
+    st.append(d); setTimeout(() => d.remove(), 600);
+  }
   /* bosses, elites and champions are announced */
   function herald(E) {
     if (E.tier === 'normal' && !E.champ) return;
@@ -95,7 +104,7 @@ WF.BattleUI = (() => {
     const b = B(), s = S(), E = b.E, P = b.P, M = WF.MONSTERS[E.key];
     $('#battle').className = (E.tier === 'normal' ? '' : E.tier) + (E.enraged ? ' enraged' : '');
     $('#eName').innerHTML = `${esc(E.n)}${E.tier !== 'normal' ? `<span class="tierb ${E.tier}">${WF.CONFIG.tiers[E.tier].label}</span>` : ''}`;
-    $('#eRound').textContent = `Lv ${E.lvl} · ${WF.FAMILIES[E.fam].n}${b.opts.dungeon ? ` · ${b.qi + 1}/${b.q.length}` : ''} · Round ${b.round}`;
+    $('#eRound').textContent = `Lv ${E.lvl} · ${WF.FAMILIES[E.fam].n}${b.opts.dungeon || b.opts.pack ? ` · ${b.qi + 1}/${b.q.length}` : ''} · Round ${b.round}`;
     $('#eHp').style.width = 100 * E.hp / E.max + '%'; $('#eHpT').textContent = `${E.hp}/${E.max}`;
     $('#eSts').innerHTML = WF.UI.chips(E.status, 'E');
     if ($('#eArt').dataset.k !== E.key || $('#eArt').classList.contains('dying')) { $('#eArt').dataset.k = E.key; $('#eArt').classList.remove('dying'); $('#eArt').innerHTML = `<div class="ew">${WF.SPRITES.monster(E.key, 0, '', E.biome || b.opts.biome)}</div><div class="sfx" id="eFx"></div>`; $('#eArt').dataset.sk = ''; $('#eArt').dataset.mo = WF.SPRITES.motion(E.key); $('#stage').dataset.fam = E.fam; }
@@ -200,7 +209,7 @@ WF.BattleUI = (() => {
         if (e.v && !e.dot) anim(e.to === 'E' ? $('#eArt') : $('#pBox'), 'hit');
         if (e.v && e.to === 'E' && !e.dot) sparks(e.crit);
         if (e.v && e.to === 'P' && !e.dot) { anim($('#battle'), 'hurt'); anim($('#pArt'), 'phit'); }
-        if ((e.v || e.miss) && e.to === 'E' && !e.dot) anim($('#pArt'), 'strike');
+        if ((e.v || e.miss) && e.to === 'E' && !e.dot) { anim($('#pArt'), 'strike'); if (!e.h) heroFx(e); }
         if (e.dodge) anim($('#pArt'), 'pdodge');
         if (e.crit) anim($('#battle'), 'shake');
       }, t);

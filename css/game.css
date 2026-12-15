@@ -510,3 +510,24 @@ input{font:inherit;font-size:16px;width:100%;min-height:50px;border-radius:6px;b
 .beast-hero{display:grid;place-items:center;margin:-6px 0 4px;background:radial-gradient(closest-side,#e8c87733,transparent)}
 .moves{margin:0;padding-left:18px}.moves li{margin:3px 0}
 .vars{display:flex;gap:8px;flex-wrap:wrap}.vars div{text-align:center;display:grid;justify-items:center;font-size:12px}
+/* your blows, by weapon */
+.hfx{position:absolute;z-index:5;pointer-events:none}
+.hfx.arrow{left:22%;top:70%;width:46px;height:3px;background:linear-gradient(90deg,transparent,#d8c8a0 30%,#efe3c6);transform:rotate(-34deg);animation:h-arrow .28s linear forwards}
+.hfx.arrow::after{content:"";position:absolute;right:-6px;top:-4px;border:5.5px solid transparent;border-left:9px solid #c4ccd4}
+@keyframes h-arrow{to{left:54%;top:40%}}
+.hfx.hbolt{left:24%;top:66%;width:24px;height:24px;border-radius:50%;background:radial-gradient(circle,#fff,var(--c) 45%,transparent 72%);box-shadow:0 0 16px var(--c),0 0 30px var(--c);animation:h-bolt .34s cubic-bezier(.3,.2,.7,1) forwards}
+@keyframes h-bolt{to{left:55%;top:42%;transform:scale(1.5)}}
+.hfx.slash{left:44%;top:26%;width:120px;height:120px;border-radius:50%;border-top:6px solid #fff;border-right:3px solid transparent;filter:drop-shadow(0 0 6px #fff);transform:rotate(var(--r)) scale(.6);opacity:0;animation:h-slash .32s ease-out .05s forwards}
+.hfx.slash.crit{border-top-color:#ffd36a;filter:drop-shadow(0 0 10px #ffb35a)}
+@keyframes h-slash{0%{opacity:1;transform:rotate(var(--r)) scale(.6)}100%{opacity:0;transform:rotate(calc(var(--r) + 70deg)) scale(1.1)}}
+.hfx.smash{left:56%;top:60%;width:20px;height:20px;margin:-10px;border-radius:50%;border:5px solid #fff;box-shadow:0 0 12px #fff;animation:h-smash .4s ease-out forwards}
+.hfx.smash.crit{border-color:#ffd36a}
+@keyframes h-smash{to{width:150px;height:56px;margin:-28px -75px;opacity:0;border-width:2px}}
+/* a lantern glow around you at night */
+.night .me-mk::before{content:"";position:absolute;left:50%;top:60%;width:240px;height:240px;margin:-120px;border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,rgba(255,214,140,.34),rgba(255,190,110,.12) 55%,transparent);animation:lantern 2.4s ease-in-out infinite;mix-blend-mode:screen}
+@keyframes lantern{0%,100%{opacity:.95;transform:scale(1)}40%{opacity:.8;transform:scale(.97)}70%{opacity:1;transform:scale(1.02)}}
+/* packs on the map */
+.mon-mk .fl.pk{position:absolute;inset:0;transform:scale(.78);filter:brightness(.88)}
+.mon-mk .fl.pk1{left:-30%;top:-10%}.mon-mk .fl.pk2{left:30%;top:-14%}
+.mon-mk .mini.flip .fl.pk{transform:scale(-.78,.78)}
+.mini b .px{margin-left:3px;font-size:10px;opacity:.85}
