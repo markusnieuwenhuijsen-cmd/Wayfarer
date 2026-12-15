@@ -68,7 +68,7 @@ WF.Screens = (() => {
     const D = WF.Deeds, done = s.deeds || {}, seen = new Set(), open = [];
     for (const d of D.list) { const line = d.id.replace(/\d+$/, ''); if (done[d.id] || seen.has(line)) continue; seen.add(line); open.push(d); }
     open.sort((a, b) => (D.progress(s, b) >= b.goal) - (D.progress(s, a) >= a.goal) || D.progress(s, b) / b.goal - D.progress(s, a) / a.goal);
-    const row = d => { const p = D.progress(s, d), ok = p >= d.goal; return `<div class="row deed"><div class="grow"><b>${d.n}</b> <small style="display:inline">· ${d.cat}</small><small>${d.d}</small><div class="bar xp" style="margin:5px 0 2px"><i style="width:${100 * p / d.goal}%"></i></div><small>${d.goal >= 1000 && /walk/.test(d.id) ? U.fmtM(p) + ' of ' + U.fmtM(d.goal) : p + ' of ' + d.goal} · ${D.rwText(d.rw)}</small></div>${ok ? `<button type="button" class="gold" data-deed="${d.id}">Claim</button>` : ''}</div>`; };
+    const row = d => { const p = D.progress(s, d), ok = p >= d.goal; const DI = { Battle: 'swords', Travel: 'boot', Growth: 'crown', Fortune: 'coin' }; return `<div class="row deed ${ok ? 'ready' : ''}"><span class="medal cat-${d.cat}">${hi(DI[d.cat] || 'flag')}</span><div class="grow"><b>${d.n}</b> <small style="display:inline">· ${d.cat}</small><small>${d.d}</small><div class="bar xp" style="margin:5px 0 2px"><i style="width:${100 * p / d.goal}%"></i></div><small>${d.goal >= 1000 && /walk/.test(d.id) ? U.fmtM(p) + ' of ' + U.fmtM(d.goal) : p + ' of ' + d.goal} · ${D.rwText(d.rw)}</small></div>${ok ? `<button type="button" class="gold" data-deed="${d.id}">Claim</button>` : ''}</div>`; };
     const n = Object.keys(done).length;
     return open.map(row).join('') + (n ? `<p class="note"><small>Earned: ${D.list.filter(d => done[d.id]).map(d => d.n).join(', ')}.</small></p>` : '');
   }
@@ -88,7 +88,7 @@ WF.Screens = (() => {
         const now = r > 1 ? `Now +${15 * (r - 1)}% power. ` : '';
         const nx = r < MX ? `<small class="nx">${now}${r ? `Rank ${r + 1}` : 'Learn'}${chk.lvl ? ` at level ${chk.lvl}` : ''}${r ? ': ' + WF.Skills.next(id, r) : ''}</small>` : `<small class="nx mast">Mastered: +60% power${A0.fx.some(f => f.t === 'status') ? ', effects last longer and land more often' : ''}.</small>`;
         const act = r >= MX ? '<b class="ok">★</b>' : chk.ok ? `<button type="button" class="gold" data-learn="${id}">${r ? 'Rank up' : 'Learn'}</button>` : `<small class="why">${chk.lvl ? 'Level ' + chk.lvl : s.sp ? '' : 'No points'}</small>`;
-        return `<div class="ab ${r ? 'have' : lvlLock ? 'lock' : ''}${r >= MX ? ' mastered' : ''}"><span class="k">${A0.finisher ? '★' : A0.unlock || 1}</span><div><b>${A0.n} ${pips}</b><small>${A0.d} ${cost}.${tags ? ' ' + tags + '.' : ''}</small>${nx}</div>${act}</div>`;
+        return `<div class="ab ${r ? 'have' : lvlLock ? 'lock' : ''}${r >= MX ? ' mastered' : ''}"><span class="k el-${A0.el || 'none'}">${WF.BattleUI.skillIcon(id)}<em>${A0.finisher ? '★' : A0.unlock || 1}</em></span><div><b>${A0.n} ${pips}</b><small>${A0.d} ${cost}.${tags ? ' ' + tags + '.' : ''}</small>${nx}</div>${act}</div>`;
       }).join('') : `<p class="note">🔒 Finish the calling quest <b>${q ? q.n : ''}</b> to earn your first ${k === 'arcanist' ? 'staff' : k === 'ranger' ? 'bow' : k === 'rogue' ? 'dagger' : 'totem'} and learn these skills.</p>`;
       return `<details class="school" ${k === s.cls ? 'open' : ''}><summary><b style="color:${C.color}">${C.n}</b><small>${k === 'wanderer' ? 'Bare hands' : C.from[0].toUpperCase() + C.from.slice(1)}${k === s.cls ? ' · in your hand' : ''}</small><span class="cnt">${open ? n + '/' + ids.length * MX : '🔒'}</span></summary>${rows}</details>`;
     }).join('');
@@ -179,6 +179,7 @@ WF.Screens = (() => {
     pin: 'M12 21s-7-7-7-12a7 7 0 0 1 14 0c0 5-7 12-7 12zM12 9m-2.5 0a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0', cloud: 'M7 18h10a4 4 0 0 0 0-8 6 6 0 0 0-11.5 1.5A3.5 3.5 0 0 0 7 18z',
     swords: 'M4 4l10 10M14 14l2 4 2-2-4-2M20 4L10 14M10 14l-2 4-2-2 4-2', map: 'M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14',
     book: 'M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 21V5M8 7h7', boot: 'M7 3h6v9l6 3v4H5V3z', bell: 'M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4',
+    coin: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M15 9h-4a2 2 0 0 0 0 4h2a2 2 0 0 1 0 4H9M12 7v2M12 17v2',
     eye: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 12m-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0', save: 'M5 3h11l3 3v15H5zM8 3v6h8V3M8 21v-7h8v7'
   };
   const hi = k => `<svg class="hi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${HI[k]}"/></svg>`;

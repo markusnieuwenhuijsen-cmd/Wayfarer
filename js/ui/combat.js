@@ -331,5 +331,11 @@ WF.BattleUI = (() => {
     const u = c.dataset.owner === 'E' ? B().E : B().P; infoText = WF.UI.statusText(c.dataset.st, u.status[c.dataset.st]); render();
   });
 
-  return { _result: () => result(), open, render };
+  /* the same skill icon on the Hero screen as in battle */
+  function skillIcon(id) {
+    const A = WF.ABILITIES[id]; if (!A) return AI.skills;
+    const ik = A.finisher ? 'fin' : A.interrupt ? 'interrupt' : A.breaker ? 'breaker' : A.defend ? A.defend.type : (A.fx || []).some(f => f.t === 'heal') ? 'heal' : (A.fx || []).some(f => f.t === 'shield') ? 'shield' : AI[A.el] ? A.el : 'skills';
+    return AI[ik];
+  }
+  return { skillIcon, _result: () => result(), open, render };
 })();
