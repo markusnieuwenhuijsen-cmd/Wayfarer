@@ -756,3 +756,7 @@ body[data-biome=peaks] .clouds{--cl:#f4f6f8;--cs:#c8ccd4}
 body[data-biome=marshes] .clouds{--cl:#dfe6dc;--cs:#a8b4a4}
 body[data-biome=elderwoods] .clouds{--cl:#e4e8d0;--cs:#9aa880}
 body.night .clouds,body[data-tod=night] .clouds{--cl:#1c2434;--cs:#0e1420}
+/* battles at dawn and dusk take the colour of the hour */
+body[data-tod=dusk] #scene::after,body[data-tod=dawn] #scene::after{content:"";position:absolute;inset:0;pointer-events:none;mix-blend-mode:soft-light}
+body[data-tod=dusk] #scene::after{background:linear-gradient(#ff7a2a88,#8a3a5a66 60%,#3a1a3a55)}
+body[data-tod=dawn] #scene::after{background:linear-gradient(#ffb6a088,#fff0d044 60%,transparent)}
