@@ -252,18 +252,20 @@ WF.SPRITES = (() => {
       `<circle cx="93" cy="56" r="8" fill="url(#wfGlowY)" opacity=".8"/><circle cx="107" cy="56" r="8" fill="url(#wfGlowY)" opacity=".8"/>` + e(93, 56, 2.6, p.eye) + e(107, 56, 2.6, p.eye);
   };
 
-  const ember = () => `<ellipse cx="100" cy="183" rx="50" ry="8" fill="url(#wfGlowY)" opacity=".7"/>` +
+  const ember = () => `<ellipse cx="100" cy="183" rx="50" ry="8" fill="url(#wfGlowY)" opacity=".7"/>` + '<g class="flk">' +
     `<path d="M100 10Q112 40 128 46Q120 24 136 14Q160 60 150 104Q146 148 112 172Q122 144 108 130Q108 156 90 168Q56 160 50 122Q44 90 70 58Q70 84 82 88Q76 50 100 10Z" fill="url(#wfFire)" stroke="#7a1c08" stroke-width="2.4" stroke-linejoin="round"/>` +
     f('M100 70Q118 94 114 120Q110 144 94 148Q78 140 80 116Q84 94 100 70Z', '#ffe08a', .9) +
     f('M100 100Q108 112 106 124Q104 136 96 136Q90 130 92 118Q94 108 100 100Z', '#fff6d0') +
-    e(90, 106, 2.6, 'Y') + e(108, 106, 2.6, 'Y') + l('M92 120Q100 126 108 120', '#7a1c08', 2);
+    e(90, 106, 2.6, 'Y') + e(108, 106, 2.6, 'Y') + l('M92 120Q100 126 108 120', '#7a1c08', 2) + '</g>' +
+    [[70, 60], [132, 40], [146, 120], [56, 140]].map(([x, y], i) => `<circle class="mote" cx="${x}" cy="${y}" r="2.2" fill="#ffd36a" style="animation-delay:${-i * .8}s"/>`).join('');
 
   const frost = () => ground(54) +
     s('M100 8L116 56L108 92L140 46L150 100L132 136L140 182H60L68 136L50 100L60 46L92 92L84 56Z', '#8fc8e2') +
     f('M100 8L110 56L100 88L90 56Z', '#e8f8ff', .9) + f('M140 46L146 96L132 124L124 98Z', '#cdeefa', .6) + f('M60 46L76 98L68 124L54 96Z', '#5e9fc0', .5) +
     f('M100 100L116 120L108 160L100 176L92 160L84 120Z', '#d7f2ff', .8) +
     `<circle cx="100" cy="112" r="16" fill="url(#wfGlowB)"/>` + e(92, 110, 2.4, 'B') + e(108, 110, 2.4, 'B') +
-    l('M32 120L44 112M30 104L44 106M168 120L156 112M170 104L156 106', '#cdeefa', 2);
+    l('M32 120L44 112M30 104L44 106M168 120L156 112M170 104L156 106', '#cdeefa', 2) +
+    `<g class="orb">${s('M30 80l5-10 5 10-5 8Z', '#cdeefa', 1.4)}${s('M164 70l4-8 4 8-4 6Z', '#cdeefa', 1.4)}${s('M150 150l4-8 4 8-4 6Z', '#e8f8ff', 1.4)}</g>`;
 
   /* ---------- large ---------- */
   const troll = (p) => ground(74) +
@@ -289,19 +291,18 @@ WF.SPRITES = (() => {
     e(86, 44, 2.4, 'Y') + e(116, 44, 2.4, 'Y') +
     l('M86 70Q102 76 118 70', O, 2.2) + s('M90 72L86 60L95 69Z', '#efe6cf', 1.2) + s('M114 72L118 60L109 69Z', '#efe6cf', 1.2);
 
-  const hydra = (p) => ground(78) +
-    s('M30 182Q34 130 100 124Q166 130 170 182Z', p.body) + f('M60 160Q100 140 140 160Q100 172 60 160Z', p.belly, .5) +
-    `<path d="M72 132Q48 100 54 62" fill="none" stroke="${O}" stroke-width="20" stroke-linecap="round"/><path d="M72 132Q48 100 54 62" fill="none" stroke="${p.neck}" stroke-width="15" stroke-linecap="round"/>` +
-    `<path d="M128 132Q152 100 146 62" fill="none" stroke="${O}" stroke-width="20" stroke-linecap="round"/><path d="M128 132Q152 100 146 62" fill="none" stroke="${p.neck}" stroke-width="15" stroke-linecap="round"/>` +
-    `<path d="M100 126Q98 80 102 40" fill="none" stroke="${O}" stroke-width="22" stroke-linecap="round"/><path d="M100 126Q98 80 102 40" fill="none" stroke="${p.neck}" stroke-width="17" stroke-linecap="round"/>` +
-    s('M34 64Q40 46 60 50L72 58Q64 72 46 72L30 70Z', p.head) + e(52, 58, 2.2, 'G') + f('M32 68l3 5 3-4', '#efe6cf') +
-    s('M166 64Q160 46 140 50L128 58Q136 72 154 72L170 70Z', p.head) + e(148, 58, 2.2, 'G') + f('M168 68l-3 5-3-4', '#efe6cf') +
-    s('M80 36Q86 14 106 16Q124 20 124 36Q118 50 100 52L78 48Z', p.head) + e(108, 30, 2.4, 'G') + f('M80 46l3 6 4-5ZM88 49l3 5 3-5', '#efe6cf') +
-    l('M104 18L112 6M116 22L126 12M52 50L50 40M148 50L150 40', p.fin, 3) +
-    `<path d="M10 182q12-8 24 0t24 0 24 0 24 0 24 0 24 0 24 0 24 0" fill="none" stroke="#6e9894" stroke-width="3"/>`;
+  const hydra = (p) => {
+    const neck = d => `<path d="${d}" fill="none" stroke="${O}" stroke-width="20" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${p.neck}" stroke-width="15" stroke-linecap="round"/>`;
+    return ground(78) +
+      s('M30 182Q34 130 100 124Q166 130 170 182Z', p.body) + f('M60 160Q100 140 140 160Q100 172 60 160Z', p.belly, .5) +
+      `<g class="nk n1">${neck('M72 132Q48 100 54 62')}${s('M34 64Q40 46 60 50L72 58Q64 72 46 72L30 70Z', p.head)}${e(52, 58, 2.2, 'G')}${f('M32 68l3 5 3-4', '#efe6cf')}${l('M52 50L50 40', p.fin, 3)}</g>` +
+      `<g class="nk n2">${neck('M128 132Q152 100 146 62')}${s('M166 64Q160 46 140 50L128 58Q136 72 154 72L170 70Z', p.head)}${e(148, 58, 2.2, 'G')}${f('M168 68l-3 5-3-4', '#efe6cf')}${l('M148 50L150 40', p.fin, 3)}</g>` +
+      `<g class="nk n3">${neck('M100 126Q98 80 102 40')}${s('M80 36Q86 14 106 16Q124 20 124 36Q118 50 100 52L78 48Z', p.head)}${e(108, 30, 2.4, 'G')}${f('M80 46l3 6 4-5ZM88 49l3 5 3-5', '#efe6cf')}${l('M104 18L112 6M116 22L126 12', p.fin, 3)}</g>` +
+      `<path d="M10 182q12-8 24 0t24 0 24 0 24 0 24 0 24 0 24 0 24 0" fill="none" stroke="#6e9894" stroke-width="3"/>`;
+  };
 
   const drake = (p) => ground(82) +
-    s('M96 96L70 18L88 42L94 10L112 46L130 20L140 62L128 100Z', p.dark) + l('M96 92L74 24M104 90L94 14M118 92L130 24', '#2a0c06', 1.6, .7) +
+    `<g class="wg2">${s('M96 96L70 18L88 42L94 10L112 46L130 20L140 62L128 100Z', p.dark)}${l('M96 92L74 24M104 90L94 14M118 92L130 24', '#2a0c06', 1.6, .7)}</g>` +
     s('M146 140Q176 150 186 126Q192 112 182 100L196 92L192 112Q198 134 182 152Q162 168 140 158Z', p.scale) +
     s('M132 146L140 180H154L150 144Z', p.dark) + s('M70 150L64 180H78L84 152Z', p.dark) +
     s('M58 128Q66 104 100 100Q138 98 152 120Q160 144 140 156Q110 166 80 160Q58 152 58 128Z', p.scale) +
@@ -368,8 +369,7 @@ WF.SPRITES = (() => {
     l('M52 182Q40 180 34 186M150 182Q162 180 168 186', p.dark, 4) +
     s('M70 86Q42 90 30 118L18 124L32 126L26 140L42 128Q52 106 74 102Z', p.bark) +
     s('M130 84Q160 76 172 50L182 42L170 44L176 30L160 44Q152 66 128 98Z', p.bark) +
-    circ(66, 50, 26, p.leaf2) + circ(134, 48, 26, p.leaf2) + circ(100, 34, 32, p.leaf) + circ(80, 70, 20, p.leaf) + circ(122, 70, 20, p.leaf) +
-    f('M58 40q6-6 12 0M92 22q6-6 12 0M126 38q6-6 12 0M108 60q5-5 10 0', '#a9cf7a', .8) +
+    `<g class="cnp">${circ(66, 50, 26, p.leaf2)}${circ(134, 48, 26, p.leaf2)}${circ(100, 34, 32, p.leaf)}${circ(80, 70, 20, p.leaf)}${circ(122, 70, 20, p.leaf)}${f('M58 40q6-6 12 0M92 22q6-6 12 0M126 38q6-6 12 0M108 60q5-5 10 0', '#a9cf7a', .8)}</g>` +
     s('M68 70Q62 118 72 150Q100 162 128 150Q138 118 132 70Q100 58 68 70Z', p.bark) +
     l('M80 78Q76 110 82 146M100 72V156M120 78Q124 110 118 146', p.dark, 2, .7) +
     f('M70 120q6 4 4 12M128 96q-6 4-4 10', p.moss) +
