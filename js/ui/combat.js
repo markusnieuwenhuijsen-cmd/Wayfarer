@@ -55,7 +55,23 @@ WF.BattleUI = (() => {
   /* a defeated foe crumbles into rising ash */
   /* weather drifting through the battle scene, one kind per land */
   const WX = { elderwoods: ['leaf', 14], marches: ['seed', 12], marshes: ['fly', 12], ashen: ['ember', 18], peaks: ['snow', 26], dungeon: ['dust', 14] };
+  /* foreground silhouettes in the lower corners give the scene depth */
+  const FG = {
+    marches: ['#2a3418', 'M0 120V70q6-30 10 0q4-40 9 0q5-30 9 0q6-36 10 0q4-26 8 0V120ZM18 120q-8-30 4-60q4 30-4 60Z'],
+    elderwoods: ['#18240f', 'M0 120V40q20 10 26 40q10-30 30-36q-8 30-16 76ZM6 120q0-50 18-74q-4 40-8 74Z'],
+    marshes: ['#1e2a22', 'M0 120V60l3-40 3 40 4-50 3 50 4-36 3 36 5-44 3 44 4-30 3 30v60ZM8 22a4 9 0 1 0 8 0a4 9 0 1 0-8 0Z'],
+    ashen: ['#140e0c', 'M0 120V80l14-24 10 10 12-30 16 40 8 24Z'],
+    peaks: ['#262a30', 'M0 120V70l16-26 14 14 14-22 18 34 6 30ZM16 44l6 10-10 0Z'],
+    dungeon: ['#0e0a08', 'M0 120V86l12-10 14 6 10-16 22 20 6 34ZM8 120l4-24 10 24Z']
+  };
+  function foreground(kind) {
+    let g = $('#stage .fgl'); if (!g) { g = document.createElement('div'); g.className = 'fgl'; g.setAttribute('aria-hidden', 'true'); $('#stage').append(g); }
+    const [c, d] = FG[kind] || FG.marches;
+    const one = cls => `<svg class="${cls}" viewBox="0 0 80 120" preserveAspectRatio="xMinYMax meet"><path d="${d}" fill="${c}"/></svg>`;
+    g.innerHTML = one('l') + one('r');
+  }
   function weather(kind, night) {
+    foreground(kind);
     let w = $('#stage .wx'); if (!w) { w = document.createElement('div'); w.className = 'wx'; w.setAttribute('aria-hidden', 'true'); $('#stage').prepend(w); }
     const [k, n] = night && kind === 'marches' ? ['fly', 12] : (WX[kind] || WX.marches);
     w.dataset.k = k;

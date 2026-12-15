@@ -646,3 +646,8 @@ body.night .clouds .cs,body[data-tod=night] .clouds .cs{display:none}
 @keyframes xpr-in{from{filter:brightness(1.6)}}
 /* keep phones cool: far-away places stay still */
 .plc.far .spr.place .lgl,.plc.far .spr.place .smk{animation:none}
+/* foreground corners */
+#stage .fgl{position:absolute;inset:0;z-index:4;pointer-events:none}
+#stage .fgl svg{position:absolute;bottom:-4px;width:86px;height:130px;opacity:.95;filter:blur(.6px)}
+#stage .fgl .l{left:-6px}#stage .fgl .r{right:-6px;transform:scaleX(-1)}
+#stage[data-night] .fgl svg{filter:blur(.6px) brightness(.7)}
