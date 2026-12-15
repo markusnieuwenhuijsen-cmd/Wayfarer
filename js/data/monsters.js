@@ -93,6 +93,9 @@ WF.MONSTERS = {
   ancient_drake: { n: 'Ancient Drake', fam: 'large', art: 'drake', tiers: ['boss'], minL: 5, hide: .2, base: { hp: 110, atk: 18, def: 8, mres: 8, acc: 12, eva: 6 }, weak: ['frost'], resist: ['fire'], immune: ['burning'],
     d: 'Old, cunning and wreathed in flame. When it draws breath, act.',
     moves: [{ id: 'claw', n: 'Claw', intent: 'quick', w: 3, m: .9 }, { id: 'tail', n: 'Tail Sweep', intent: 'heavy', w: 2, m: 1.5 }, { id: 'inhale', n: 'Draws a deep breath', intent: 'prepare', w: 2, then: 'breath' }, { id: 'breath', n: 'Fire Breath', intent: 'cast', w: 0, m: 2.3, src: 'spell', el: 'fire', fx: [['burning', 3, 1]] }, { id: 'wings', n: 'Shields itself with its wings', intent: 'guard', w: 1 }] },
+  elder_treant: { n: 'Elder Treant', fam: 'large', art: 'treant', tiers: ['boss'], minL: 5, base: { hp: 110, atk: 17, def: 8, mres: 6, acc: 10, eva: 0 }, weak: ['fire', 'slash'], resist: ['blunt'], immune: ['bleeding'],
+    d: 'The oldest tree of the Elderwoods, woken and furious. Axes and fire hurt it most.',
+    moves: [{ id: 'slam', n: 'Root Slam', intent: 'heavy', w: 3, m: 1.5 }, { id: 'roots', n: 'Entangling Roots', intent: 'cast', w: 2, m: .8, src: 'spell', el: 'nature', fx: [['weakened', 2, 1], ['stunned', 1, .25]] }, { id: 'bark', n: 'Bark Shield', intent: 'guard', w: 1 }, { id: 'sap', n: 'Drinks the sun', intent: 'heal', w: 2, heal: .06 }, { id: 'gather', n: 'Gathers thorns', intent: 'prepare', w: 1, then: 'storm' }, { id: 'storm', n: 'Thornstorm', intent: 'heavy', w: 0, m: 2.2, fx: [['bleeding', 3, 1]] }] },
   mountain_giant: { n: 'Mountain Giant', fam: 'large', art: 'giant', tiers: ['boss'], minL: 5, base: { hp: 130, atk: 20, def: 9, mres: 5, acc: 9, eva: 0 }, weak: ['storm'],
     d: 'A walking cliff. Its earthquakes leave you reeling.',
     moves: [{ id: 'fist', n: 'Fist', intent: 'heavy', w: 3, m: 1.5 }, { id: 'kick', n: 'Kick', intent: 'quick', w: 2, m: .8 }, { id: 'lift', n: 'Lifts both fists', intent: 'prepare', w: 2, then: 'quake' }, { id: 'quake', n: 'Earthquake', intent: 'heavy', w: 0, m: 2.2, fx: [['stunned', 1, .5]] }, { id: 'hide', n: 'Stone Hide', intent: 'guard', w: 1 }] }
@@ -108,4 +111,5 @@ WF.SPAWNS = [
   { id: 'direwolf', w: .4, wood: .6 }, { id: 'grave_guardian', w: 0, night: .6 }, { id: 'hollow_knight', w: 0, night: .4 },
   { id: 'stone_guardian', w: .4 }, { id: 'cave_troll', w: .3, water: .6 }
 ];
+/* Phase 2: biomes decide spawns (js/data/biomes.js); this table stays for older saves and tests. */
 WF.DUNGEON = { rooms: 2, pool: { day: ['bandit', 'orc', 'goblin_raider', 'bear'], night: ['skeleton', 'spirit', 'cultist', 'orc'] }, bosses: ['ancient_drake', 'mountain_giant', 'swamp_hydra'], waterBoss: 'swamp_hydra' };

@@ -118,7 +118,10 @@ WF.CONSUMABLES = {
   tonic: { n: 'Mana Tonic', d: 'Restores 40% of your max mana.', icon: 'potion', color: '#3c6fc0', use: { mana: .4 }, value: 14 },
   draught: { n: 'Stamina Draught', d: 'Restores 50% of your max stamina.', icon: 'potion', color: '#c99a2e', use: { stamina: .5 }, value: 12 },
   antidote: { n: 'Antidote', d: 'Removes Bleeding, Poison and Burning.', icon: 'potion', color: '#6aa84f', use: { cleanse: ['bleeding', 'poison', 'burning'] }, value: 10 },
-  holy: { n: 'Blessed Water', d: 'Thrown in battle: holy damage, 50% extra against the undead.', icon: 'flask', color: '#e6d48a', use: { holy: 1 }, battleOnly: 1, value: 18 }
+  holy: { n: 'Blessed Water', d: 'Thrown in battle: holy damage, 50% extra against the undead.', icon: 'flask', color: '#e6d48a', use: { thrown: 'holy' }, battleOnly: 1, value: 18 },
+  greater: { n: 'Greater Draught', d: 'Restores 60% of your max health.', icon: 'potion', color: '#d0433a', use: { heal: .6 }, value: 26 },
+  bloodtonic: { n: 'Bloodroot Tonic', d: 'Restores 50% stamina and 30% mana.', icon: 'potion', color: '#8a1f3a', use: { stamina: .5, mana: .3 }, value: 20 },
+  firebomb: { n: 'Coal Firebomb', d: 'Thrown in battle: fire damage that may set the foe Burning.', icon: 'flask', color: '#e0782f', use: { thrown: 'fire', burn: .6 }, battleOnly: 1, value: 20 }
 };
 WF.MATS = {
   herb: { n: 'Wild Herbs', d: 'Common healing plants.', value: 3 },
@@ -127,13 +130,19 @@ WF.MATS = {
   scrap: { n: 'Iron Scrap', d: 'Bits of broken armour and blades.', value: 5 },
   bonedust: { n: 'Bone Dust', d: 'Grave dust that still feels cold.', value: 6 },
   shard: { n: 'Arcane Shard', d: 'A splinter of raw magic.', value: 8 },
-  trophy: { n: 'Monster Trophy', d: 'A prize from a mighty creature.', value: 30 }
+  trophy: { n: 'Monster Trophy', d: 'A prize from a mighty creature.', value: 30 },
+  mushroom: { n: 'Healing Mushrooms', d: 'Pale caps from the Elderwoods.', value: 6 },
+  bloodroot: { n: 'Bloodroot', d: 'A red root from the Hollow Marshes. Warms the blood.', value: 7 },
+  coal: { n: 'Coal', d: 'Black lumps from the Ashen Lands.', value: 5 }
 };
 WF.RECIPES = [
   { out: 'potion', need: { herb: 2 } },
   { out: 'tonic', need: { herb: 1, shard: 1 } },
   { out: 'draught', need: { herb: 1, pelt: 1 } },
   { out: 'antidote', need: { herb: 1, moonleaf: 1 } },
-  { out: 'holy', need: { herb: 1, bonedust: 1 } }
+  { out: 'holy', need: { herb: 1, bonedust: 1 } },
+  { out: 'greater', need: { mushroom: 2, herb: 1 } },
+  { out: 'bloodtonic', need: { bloodroot: 1, herb: 1 } },
+  { out: 'firebomb', need: { coal: 2, scrap: 1 } }
 ];
 WF.SHOP_STOCK = ['potion', 'tonic', 'draught', 'antidote', 'holy'];

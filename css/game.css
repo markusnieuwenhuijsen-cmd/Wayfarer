@@ -252,3 +252,9 @@ input{font:inherit;font-size:16px;width:100%;min-height:50px;border-radius:6px;b
 /* fog of war */
 .fog-canvas{position:absolute;left:0;top:0;pointer-events:none}
 .mystery{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:900 18px var(--serif);color:#e9dcbc;background:radial-gradient(#5a4631,#2a2016);box-shadow:0 0 0 2px #8a6a3a,0 0 10px 2px #0008;opacity:.9}
+
+/* biomes */
+.biome-canvas{position:absolute;left:0;top:0;pointer-events:none}
+#stat{border:1px solid var(--bronze)}
+.bcre{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.bcre div{text-align:center;background:#0000000d;border-radius:6px;padding:4px}.bcre .spr{margin:0 auto}
+.bdot{display:block;width:40px;height:40px;border-radius:50%;box-shadow:0 0 0 2px #241c13,0 0 0 4px var(--gold)}

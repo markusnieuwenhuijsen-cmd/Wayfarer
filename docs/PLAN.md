@@ -52,8 +52,10 @@ Afspraken:
 ### Phase 2: World Expansion
 Opgeleverd:
 - **Fog of war** (`js/world/fog.js`): de kaart is bedekt met gearceerde mist die verdwijnt waar je loopt (cellen van ~30 m, straal 90 m, 140 m op het platteland). Plekken in de mist tonen een “?” tot je dichtbij bent. Mijlpalen bij 50, 150, 400, 1000, 2500 en 6000 verkende gebieden geven goud, drankjes en XP. Aan/uit in het menu.
+- **Biomes** (`js/data/biomes.js`, `js/world/biome.js`): Green Marches, Elderwoods, Hollow Marshes en Ashen Lands. Per gebied van ~275 m bepaald uit de echte kaart (bos/park, water/moeras, industrie/spoor/begraafplaats, akkers); waar het landschap onduidelijk is kiest het rijk met een vaste kans, in vlekken van ~800 m, zodat ook spelers in de stad of op het platteland alle biomes tegenkomen. Elk biome heeft eigen monsters, grondstoffen (Healing Mushrooms, Bloodroot, Coal), extra buit, een kleurtint op de kaart en een eigen dungeonboss (Mountain Giant, Elder Treant, Swamp Hydra, Ancient Drake). In de Ashen Lands lopen ondoden ook overdag. Drie nieuwe recepten.
 
 Nog te doen:
+- Iron Peaks (rots, groeves, mijnen), met terugval voor landen zonder bergen.
 Biomes (Green Marches, Elderwoods, Iron Peaks, Hollow Marshes, Ashen Lands) op basis van OSM-landgebruik, met terugval zodat iedereen alle biomes kan bereiken; settlements, mines, watchtowers; fog of war en een persoonlijke wereldkaart; verzamelpunten; verborgen schatten en random encounters.
 
 ### Phase 3: Advanced Gameplay

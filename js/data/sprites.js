@@ -242,6 +242,21 @@ WF.SPRITES = (() => {
     l('M84 26L94 28M116 26L106 28', O, 2.6) + e(89, 32, 2.2, 'Y') + e(111, 32, 2.2, 'Y') +
     f('M62 40Q56 34 60 26M138 40Q144 34 140 26', 'none');
 
+  const treant = (p) => ground(76) +
+    s('M76 138Q68 166 50 182H82Q86 166 94 150Z', p.bark) + s('M108 150Q114 168 122 182H152Q136 166 126 138Z', p.bark) +
+    l('M52 182Q40 180 34 186M150 182Q162 180 168 186', p.dark, 4) +
+    s('M70 86Q42 90 30 118L18 124L32 126L26 140L42 128Q52 106 74 102Z', p.bark) +
+    s('M130 84Q160 76 172 50L182 42L170 44L176 30L160 44Q152 66 128 98Z', p.bark) +
+    circ(66, 50, 26, p.leaf2) + circ(134, 48, 26, p.leaf2) + circ(100, 34, 32, p.leaf) + circ(80, 70, 20, p.leaf) + circ(122, 70, 20, p.leaf) +
+    f('M58 40q6-6 12 0M92 22q6-6 12 0M126 38q6-6 12 0M108 60q5-5 10 0', '#a9cf7a', .8) +
+    s('M68 70Q62 118 72 150Q100 162 128 150Q138 118 132 70Q100 58 68 70Z', p.bark) +
+    l('M80 78Q76 110 82 146M100 72V156M120 78Q124 110 118 146', p.dark, 2, .7) +
+    f('M70 120q6 4 4 12M128 96q-6 4-4 10', p.moss) +
+    f('M82 92Q90 86 98 94Q92 104 84 102Z', '#0d0a06') + f('M118 92Q110 86 102 94Q108 104 116 102Z', '#0d0a06') +
+    e(90, 96, 2.6, 'G') + e(110, 96, 2.6, 'G') +
+    s('M86 118Q100 126 114 118Q108 136 100 136Q92 136 86 118Z', '#140e08', 1.8) +
+    f('M150 112l3 3 3-3-3-3ZM48 150l3 3 3-3-3-3Z', '#e8b4c8');
+
   /* ---------- heroes ---------- */
   const heroBase = (p, body) => ground(46) +
     s('M86 136L82 180H96L98 140Z', p.legs) + s('M102 140L104 180H118L114 136Z', p.legs) +
@@ -334,6 +349,7 @@ WF.SPRITES = (() => {
     cave_troll: () => troll({ skin: '#7d8f8c', dark: '#5a6b68', light: '#c8d4d0', cloth: '#5a4630', moss: '#5f7b45' }),
     swamp_hydra: () => hydra({ body: '#3f6b55', belly: '#a9c08a', neck: '#4f7d63', head: '#4a7a5e', fin: '#b3261e' }),
     ancient_drake: () => drake({ scale: '#a63a22', dark: '#6b2214', wing: '#7a2a1a', belly: '#e0b060' }),
+    elder_treant: () => treant({ bark: '#6b4a2b', dark: '#3b2716', leaf: '#5f8a3a', leaf2: '#4a7030', moss: '#7fa04f' }),
     mountain_giant: () => giant({ skin: '#a38a6c', cloth: '#5a6b7a', dark: '#3b3328', beard: '#6b6158' })
   };
 

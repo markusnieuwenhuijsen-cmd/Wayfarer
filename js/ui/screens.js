@@ -42,6 +42,7 @@ WF.Screens = (() => {
       <h4>Attributes${s.free ? ` · <span style="color:#a8321f">${s.free} point${s.free > 1 ? 's' : ''} to spend</span>` : ''}</h4><div class="attrs">${attrs}</div>
       <h4>Statistics</h4><div class="stats">${stats}</div>
       <p class="note"><small>Walked ${U.fmtM(s.walked)} · ${s.fogN || 0} areas charted · ${Object.keys(s.seen).length} places discovered · Strong: ${c.strong}. Weak: ${c.weak}.</small></p>
+      <h4>Biomes · ${Object.keys(s.biomesSeen || {}).length}/${WF.BIOME_ORDER.length}</h4><p class="note">${WF.BIOME_ORDER.map(b => `<span class="chip" style="${s.biomesSeen && s.biomesSeen[b] ? `background:${WF.BIOMES[b].color};color:#fff` : 'opacity:.5'}">${s.biomesSeen && s.biomesSeen[b] ? WF.BIOMES[b].short : '???'}</span>`).join(' ')}</p>
       <h4>Abilities</h4>${abil}
       <h4>Bestiary · ${Object.keys(s.kills).length}/${Object.keys(WF.MONSTERS).length}</h4><div class="book">${book}</div>`];
   }

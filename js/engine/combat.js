@@ -181,7 +181,7 @@ WF.Combat = (() => {
     if (u.mana) { const v = Math.min(P.max.mp - P.mp, Math.round(P.max.mp * u.mana)); P.mp += v; log(B, `${it.n}: +${v} mana.`, 'p'); }
     if (u.stamina) { const v = Math.min(P.max.sta - P.sta, Math.round(P.max.sta * u.stamina)); P.sta += v; log(B, `${it.n}: +${v} stamina.`, 'p'); }
     if (u.cleanse) { for (const id of u.cleanse) delete P.status[id]; log(B, `${it.n}: you feel clean.`, 'p'); }
-    if (u.holy) playerHit(B, { m: 1, power: 22 + 9 * P.lvl, el: 'holy' }, null, {}, it.n);
+    if (u.thrown) { const ctx = {}; playerHit(B, { m: 1, power: 22 + 9 * P.lvl, el: u.thrown }, null, ctx, it.n); if (u.burn && ctx.landed && B.E.hp > 0) apply(B, B.E, true, 'burning', 3, .5, 22 + 9 * P.lvl, u.burn); }
     return true;
   }
 
@@ -258,7 +258,7 @@ WF.Combat = (() => {
   /* ---------- outcomes ---------- */
   function sync(B, S) { S.hp = B.P.hp; S.sta = B.P.sta; S.mp = B.P.mp; }
   function winFoe(B, S) {
-    const E = B.E, r = WF.Loot.roll(S, E);
+    const E = B.E, r = WF.Loot.roll(S, E, B.opts.biome);
     S.gold += r.gold; for (const k in r.mats) WF.Items.addInv(S, k, r.mats[k]);
     const kept = [], lost = [];
     for (const it of r.items) (WF.Items.addToBag(S, it) ? kept : lost).push(it);

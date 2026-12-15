@@ -17,20 +17,30 @@ WF.World = (() => {
 
   /* ---------- status line ---------- */
   function status(t) { statBase = t; stat(); }
-  function stat() { $('#stat').textContent = statBase + (U.isNight() ? ' · Night: the undead walk' : ''); }
+  function stat() { const b = WF.Biome.current(); $('#stat').textContent = (b ? WF.BIOMES[b].short + ' · ' : '') + statBase + (U.isNight() ? ' · Night' : ''); if (b) $('#stat').style.borderColor = WF.BIOMES[b].color; }
+  function biomeInfo(b) {
+    const B = WF.BIOMES[b], s = S();
+    const top = Object.entries(B.spawns).sort((x, y) => y[1] - x[1]).slice(0, 6).map(([k]) => `<div title="${WF.MONSTERS[k].n}">${WF.SPRITES.monster(k, 48)}<small>${s.kills[k] ? WF.MONSTERS[k].n : '???'}</small></div>`).join('');
+    const mats = [...new Set(B.gather.map(g => g[0]).concat(B.loot.map(g => g[0])))].map(k => WF.MATS[k].n).join(', ');
+    const seen = Object.keys(s.biomesSeen || {}).length;
+    dlg(B.n, `<p>${B.d}</p><h4>Creatures</h4><div class="bcre">${top}</div><h4>Resources</h4><p class="note">${mats}. ${B.places}</p>
+      <h4>Dungeon boss</h4><div class="row">${WF.SPRITES.monster(B.boss, 52)}<div class="grow"><b>${s.kills[B.boss] ? WF.MONSTERS[B.boss].n : 'Unknown'}</b><small>Waits beneath the ruins of this land.</small></div></div>
+      <p class="note"><small>Biomes discovered: ${seen}/${WF.BIOME_ORDER.length}. The land is read from real woods, water, fields and industry; where it is unclear, the realm decides.</small></p>`,
+      [{ t: 'Menu', f: () => { closeDlg(); WF.UI.openSheet('menu'); } }, { t: 'Close' }], `<span class="bdot" style="background:${B.color}"></span>`);
+  }
 
   /* ---------- map ---------- */
   function init() {
     const p = S().pos || DEF;
     map = L.map('map', { zoomControl: false, minZoom: 16, maxZoom: 19, zoomSnap: .5 }).setView(p, 17);
-    WF.Carto.init(map, S().mapStyle); WF.Fog.init(map);
+    WF.Carto.init(map, S().mapStyle); WF.Biome.init(map); WF.Fog.init(map);
     placeLayer = L.layerGroup().addTo(map); monLayer = L.layerGroup().addTo(map);
     ring = L.circle(p, { radius: W().fightRange, color: '#c9a253', weight: 2, dashArray: '4 6', fillColor: '#ffe9a8', fillOpacity: .08, interactive: false }).addTo(map);
     me = L.marker(p, { icon: heroIcon(), zIndexOffset: 1000, interactive: false }).addTo(map);
     map.on('dragstart', () => { follow = false; $('#center').classList.add('show'); });
     map.on('click', e => { if (!demo || !pos) return; target = [e.latlng.lat, e.latlng.lng]; if (tgt) tgt.remove(); tgt = L.circleMarker(target, { radius: 6, color: '#241c13', weight: 2, fillColor: '#e8c877', fillOpacity: 1, interactive: false }).addTo(map); });
     $('#center').onclick = () => { follow = true; $('#center').classList.remove('show'); if (pos) map.setView(pos, Math.max(map.getZoom(), 17)); };
-    $('#stat').onclick = () => WF.UI.openSheet('menu');
+    $('#stat').onclick = () => biomeInfo(WF.Biome.current() || WF.Biome.at(pos ? pos[0] : DEF[0], pos ? pos[1] : DEF[1]));
   }
   function heroIcon() { return L.divIcon({ className: 'me-mk', html: `<div class="halo"></div><div class="mini hero">${WF.SPRITES.hero(S().cls)}</div>`, iconSize: [70, 70], iconAnchor: [35, 62] }); }
 
@@ -41,6 +51,7 @@ WF.World = (() => {
     if (first) { map.setView(p, 17); follow = true; $('#center').classList.remove('show'); }
     else if (follow) map.panTo(p, { animate: false });
     WF.Carto.load(p);
+    WF.Biome.enter(p); stat();
     WF.Fog.reveal(p, !first && noWalk); placeIcons(p);
     loadPlaces(); discover();
     if (!lastSp || first || U.hav(lastSp[0], lastSp[1], p[0], p[1]) > 40) { lastSp = p; spawn(); }
@@ -165,20 +176,19 @@ WF.World = (() => {
 
   /* ---------- creatures ---------- */
   function spawnPick(lat, lon, v) {
-    const s = S(), night = U.isNight();
-    let water = false, wood = false;
-    for (const p of places) if (U.hav(lat, lon, p.lat, p.lon) < 180) { if (p.k === 'lake') water = true; if (p.k === 'forest') wood = true; }
-    const opts = WF.SPAWNS.map(sp => {
-      const M = WF.MONSTERS[sp.id], eliteOnly = (M.tiers || [])[0] === 'elite';
-      let w = sp.w + (water ? sp.water || 0 : 0) + (wood ? sp.wood || 0 : 0) + (night ? sp.night || 0 : 0);
-      if (M.night && !night) w = 0;
+    const s = S(), night = U.isNight(), b = WF.BIOMES[WF.Biome.at(lat, lon)];
+    const ids = new Set([...Object.keys(b.spawns), ...WF.SPAWNS.filter(x => x.night).map(x => x.id)]);
+    const opts = [...ids].map(id => {
+      const M = WF.MONSTERS[id], sp = WF.SPAWNS.find(x => x.id === id) || {}, eliteOnly = (M.tiers || [])[0] === 'elite';
+      let w = (b.spawns[id] || 0) + (night ? (sp.night || 0) * .6 : 0);
+      if (M.night && !night && !b.undeadByDay) w = 0;
       if (M.minL > s.lvl + 1) w = 0;
       if (eliteOnly && s.lvl < W().eliteMinLevel) w = 0;
       if ((M.tiers || [])[0] === 'boss') w = 0;
-      return { sp, w };
+      return { id, w };
     });
     let tot = 0; for (const o of opts) tot += o.w; let x = v * tot;
-    for (const o of opts) { x -= o.w; if (x <= 0) return o.sp.id; }
+    for (const o of opts) { x -= o.w; if (x <= 0) return o.id; }
     return 'goblin_scout';
   }
   function spawn(force) {
@@ -193,7 +203,7 @@ WF.World = (() => {
         if (s.dead[id]) continue;
         keep.add(id); if (mons.has(id)) continue;
         const key = spawnPick(lat, lon, pk), M = WF.MONSTERS[key];
-        const tier = (M.tiers || [])[0] === 'elite' ? 'elite' : s.lvl >= W().eliteMinLevel && el < W().eliteChance ? 'elite' : 'normal';
+        const tier = (M.tiers || [])[0] === 'elite' ? 'elite' : s.lvl >= W().eliteMinLevel && el < W().eliteChance * WF.BIOMES[WF.Biome.at(lat, lon)].eliteMult ? 'elite' : 'normal';
         const lvl = Math.min(WF.CONFIG.maxLevel, Math.max(1, s.lvl + (tier === 'elite' ? 0 : lv < .2 ? -1 : lv > .85 ? 1 : 0)));
         addMon({ id, key, tier, lvl, lat, lon });
       }
@@ -230,10 +240,10 @@ WF.World = (() => {
     const d = U.hav(pos[0], pos[1], m.lat, m.lon), M = WF.MONSTERS[m.key], F = WF.FAMILIES[M.fam];
     const tier = m.tier === 'normal' ? '' : ` <span class="tierb ${m.tier}">${WF.CONFIG.tiers[m.tier].label}</span>`;
     const weak = [...F.weak, ...(M.weak || [])].filter(e => !(M.resist || []).includes(e));
-    const h = `<p><b>Level ${m.lvl} ${F.n}</b>${tier}</p><p>${M.d}</p>${S().kills[m.key] ? `<p class="note"><small>Weak to: ${weak.join(', ') || 'nothing known'}${[...F.immune, ...(M.immune || [])].length ? ' · Immune to ' + [...F.immune, ...(M.immune || [])].join(', ') : ''}</small></p>` : '<p class="note"><small>Defeat one to learn its weaknesses.</small></p>'}`;
+    const h = `<p><b>Level ${m.lvl} ${F.n}</b>${tier} <small style="display:inline">· ${WF.BIOMES[WF.Biome.at(m.lat, m.lon)].short}</small></p><p>${M.d}</p>${S().kills[m.key] ? `<p class="note"><small>Weak to: ${weak.join(', ') || 'nothing known'}${[...F.immune, ...(M.immune || [])].length ? ' · Immune to ' + [...F.immune, ...(M.immune || [])].join(', ') : ''}</small></p>` : '<p class="note"><small>Defeat one to learn its weaknesses.</small></p>'}`;
     const art = WF.SPRITES.monster(m.key, 72);
     if (d > W().fightRange) dlg(M.n, h + `<p class="note">Walk another ${Math.round(d - W().fightRange)} m to engage.</p>`, [{ t: 'Close' }], art);
-    else dlg(M.n, h, [{ t: 'Fight', c: 'red', f: () => { closeDlg(); fight([{ key: m.key, lvl: m.lvl, tier: m.tier, id: m.id }]); } }, { t: 'Leave it' }], art);
+    else dlg(M.n, h, [{ t: 'Fight', c: 'red', f: () => { closeDlg(); fight([{ key: m.key, lvl: m.lvl, tier: m.tier, id: m.id }], { biome: WF.Biome.at(m.lat, m.lon) }); } }, { t: 'Leave it' }], art);
   }
   function fight(specs, opts) {
     const s = S(); WF.UI.closeSheet();
@@ -252,7 +262,7 @@ WF.World = (() => {
     if (S().battle) return;
     if (!p.shown) return dlg('Uncharted', '<p>Something lies hidden in the fog here. Walk closer to find out what it is.</p>', [{ t: 'Close' }]);
     const s = S(), d = U.hav(pos[0], pos[1], p.lat, p.lon), T = PT[p.k], left = (s.cd[p.id] || 0) - Date.now();
-    let h = `<p class="note"><b>${p.nm ? esc(p.nm) : 'A nameless place'}</b></p><p>${T.d}</p>`; const btns = [];
+    let h = `<p class="note"><b>${p.nm ? esc(p.nm) : 'A nameless place'}</b> · ${WF.BIOMES[WF.Biome.at(p.lat, p.lon)].n}</p><p>${T.d}</p>`; const btns = [];
     if (d > W().placeRange) h += `<p class="note">Walk another ${Math.round(d - W().placeRange)} m to use this place.</p>`;
     else if (left > 0) h += `<p class="note">Available again in ${Math.ceil(left / 60000)} min.</p>`;
     else btns.push({ t: T.a, c: 'gold', f: () => usePlace(p) });
@@ -264,21 +274,24 @@ WF.World = (() => {
     const s = S(), T = PT[p.k], st = WF.Char.stats(s);
     closeDlg(); visit(p); if (T.cd) s.cd[p.id] = Date.now() + T.cd * 60000;
     if (p.k === 'shrine') { s.hp = st.hp; s.sta = st.sta; s.mp = st.mp; toast('A warm light washes over you. Fully restored.'); }
-    else if (p.k === 'forest') { const n = U.ri(1, 3); WF.Items.addInv(s, 'herb', n); let t = `Gathered ${n} wild herb${n > 1 ? 's' : ''}.`; if (U.chance(.3)) { WF.Items.addInv(s, 'moonleaf', 1); t += ' And moonleaf!'; } toast(t); WF.UI.xp(4 + s.lvl, 'gather'); }
-    else if (p.k === 'lake') {
-      const v = U.rand();
-      if (v < .2) { toast('Something rises from the water!'); setTimeout(() => fight([{ key: 'frost_elemental', lvl: s.lvl, tier: 'normal' }]), 600); }
-      else if (v < .5) { WF.Items.addInv(s, 'moonleaf', 1); WF.Items.addInv(s, 'herb', 1); toast('You find moonleaf and herbs on the shore.'); WF.UI.xp(4 + s.lvl, 'gather'); }
-      else { const g = U.ri(5, 12) + 2 * s.lvl; s.gold += g; toast(`You fish up an old pouch with ${g} gold.`); WF.UI.xp(3 + s.lvl, 'gather'); }
+    else if (p.k === 'forest' || p.k === 'lake') {
+      const B = WF.BIOMES[WF.Biome.at(p.lat, p.lon)], got = [];
+      if (p.k === 'lake' && U.chance(.2)) { toast('Something rises from the water!'); const k = spawnPick(p.lat, p.lon, U.rand()); setTimeout(() => fight([{ key: k, lvl: s.lvl, tier: 'normal' }], { biome: WF.Biome.at(p.lat, p.lon) }), 600); }
+      else {
+        for (const [k, ch, a, b] of B.gather) if (U.chance(p.k === 'lake' && k === 'herb' ? ch * .5 : ch)) { const n = U.ri(a, b); WF.Items.addInv(s, k, n); got.push(`${n} ${WF.MATS[k].n}`); }
+        if (p.k === 'lake') { const g = U.ri(4, 10) + 2 * s.lvl; s.gold += g; got.push(`${g} gold`); }
+        toast(got.length ? `${p.k === 'lake' ? 'From the water' : 'Gathered'}: ${got.join(', ')}.` : 'You find nothing this time.');
+        WF.UI.xp(4 + s.lvl, 'gather');
+      }
     }
     else if (p.k === 'trader') { s.hp = st.hp; s.sta = st.sta; WF.Screens.trader(p); }
     else if (p.k === 'ruins') {
-      const D = WF.DUNGEON, pool = (U.isNight() ? D.pool.night : D.pool.day).filter(k => WF.MONSTERS[k].minL <= Math.max(s.lvl, 2));
-      const nearWater = places.some(q => q.k === 'lake' && U.hav(q.lat, q.lon, p.lat, p.lon) < 400);
-      const boss = nearWater ? D.waterBoss : U.pick(D.bosses.filter(b => b !== D.waterBoss));
-      const specs = []; for (let i = 0; i < D.rooms; i++) specs.push({ key: U.pick(pool), lvl: s.lvl, tier: 'normal' });
+      const bid = WF.Biome.at(p.lat, p.lon), B = WF.BIOMES[bid];
+      const pool = Object.keys(B.spawns).filter(k => { const M = WF.MONSTERS[k]; return !(M.tiers || []).length && M.minL <= Math.max(s.lvl, 2) && (!M.night || U.isNight() || B.undeadByDay); });
+      const boss = B.boss, specs = [];
+      for (let i = 0; i < WF.DUNGEON.rooms; i++) specs.push({ key: U.pick(pool.length ? pool : ['bandit']), lvl: s.lvl, tier: 'normal' });
       specs.push({ key: boss, lvl: Math.max(WF.MONSTERS[boss].minL, s.lvl), tier: 'boss' });
-      fight(specs, { dungeon: 1, place: p.id });
+      fight(specs, { dungeon: 1, place: p.id, biome: bid });
     }
     WF.UI.hud(); WF.UI.save();
   }

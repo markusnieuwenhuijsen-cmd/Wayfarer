@@ -128,12 +128,14 @@ WF.Loot = {
     return WF.Items.make(WF.Loot.randomBase(S), r, l);
   },
   /* Rewards for defeating a monster instance (E from combat). */
-  roll(S, E) {
+  roll(S, E, biome) {
     const T = WF.CONFIG.tiers[E.tier], F = WF.FAMILIES[E.fam], u = WF.util, out = { xp: 0, gold: 0, items: [], mats: {} };
     out.xp = Math.round(WF.CONFIG.monsterXp(E.lvl) * T.xp);
     out.gold = Math.round(WF.CONFIG.monsterGold(E.lvl) * T.gold * (F.gold || 1) * (.7 + u.rand() * .6));
     for (const [k, ch, a, b] of F.loot) if (u.chance(ch)) out.mats[k] = (out.mats[k] || 0) + u.ri(a, b) * (E.tier === 'normal' ? 1 : 2);
     if (u.chance(.25)) out.mats.herb = (out.mats.herb || 0) + 1;
+    const BI = biome && WF.BIOMES && WF.BIOMES[biome];
+    if (BI) for (const [k, ch, a, b] of BI.loot) if (u.chance(ch)) out.mats[k] = (out.mats[k] || 0) + u.ri(a, b);
     const n = WF.CONFIG.loot.itemCount[E.tier];
     for (let i = 0; i < n; i++) if (u.chance(WF.CONFIG.loot.itemChance[E.tier])) out.items.push(WF.Loot.item(S, E.lvl, E.tier));
     if (E.tier === 'boss') {
