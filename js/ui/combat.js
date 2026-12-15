@@ -138,7 +138,7 @@ WF.BattleUI = (() => {
 
   function render() {
     const b = B(), s = S(), E = b.E, P = b.P, M = WF.MONSTERS[E.key];
-    $('#battle').className = (E.tier === 'normal' ? '' : E.tier) + (E.enraged ? ' enraged' : '');
+    $('#battle').className = (E.tier === 'normal' ? '' : E.tier) + (E.enraged ? ' enraged' : '') + (b.P.hp / b.P.st.hp < .3 && !b.over ? ' lowhp' : '');
     $('#eName').innerHTML = `${esc(E.n)}${E.tier !== 'normal' ? `<span class="tierb ${E.tier}">${WF.CONFIG.tiers[E.tier].label}</span>` : ''}`;
     $('#eRound').textContent = `Lv ${E.lvl} · ${WF.FAMILIES[E.fam].n}${b.opts.dungeon || b.opts.pack ? ` · ${b.qi + 1}/${b.q.length}` : ''} · Round ${b.round}`;
     $('#eHp').style.width = 100 * E.hp / E.max + '%'; $('#eHpT').textContent = `${E.hp}/${E.max}`;

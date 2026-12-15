@@ -36,6 +36,7 @@ WF.UI = (() => {
     const st = WF.Char.clampRes(S);
     $('#hName').textContent = S.name; $('#hLvl').textContent = 'Lv ' + S.lvl; $('#hGold').textContent = S.gold + ' gold';
     const bar = (id, v, m, lab) => { $('#b' + id).style.width = 100 * v / m + '%'; $('#t' + id).textContent = `${Math.round(v)}/${m} ${lab}`; };
+    document.body.classList.toggle('lowhp', S.hp / st.hp < .3);
     bar('Hp', S.hp, st.hp, 'HP'); bar('Sta', S.sta, st.sta, 'ST'); bar('Mp', S.mp, st.mp, 'MP');
     $('#bXp').style.width = (S.lvl >= WF.CONFIG.maxLevel ? 100 : Math.min(100, 100 * S.xp / WF.Char.need(S.lvl))) + '%';
     const dk = WF.SPRITES.dollKey(S);
