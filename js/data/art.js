@@ -98,3 +98,28 @@ WF.ART = (() => {
 
   return { monster, emblem, icon, sicon, iicon, place, M };
 })();
+
+/* Potion bottles: each brew has its own glass, filled with its own colour, with a little life in it */
+WF.ART.bottle = (k, size = 40) => {
+  const C = (WF.CONSUMABLES || {})[k] || { color: '#b3261e' }, c = C.color;
+  const glass = 'fill="#ffffff0c" stroke="#2a1d0e" stroke-width="1.6" stroke-linejoin="round"';
+  const SH = {
+    potion: { g: 'M16 6h8v6q8 3 8 12a12 12 0 0 1-24 0q0-9 8-12z', l: 'M9.2 22h21.6a12 12 0 0 1-21.6 0z', n: 'M16 6h8', cork: 'M15 2h10v5H15z', hl: 'M12 20q1-4 5-6' },
+    greater: { g: 'M15 5h10v5q10 4 10 14a15 15 0 0 1-30 0q0-10 10-14z', l: 'M5.4 21h29.2a15 15 0 0 1-29.2 3z', n: 'M14 10h12', cork: 'M14 1h12v5H14z', hl: 'M10 19q2-5 6-7', gold: 1 },
+    tonic: { g: 'M17 4h6v8l3 4v20a3 3 0 0 1-3 3h-6a3 3 0 0 1-3-3V16l3-4z', l: 'M14 22h12v14a3 3 0 0 1-3 3h-6a3 3 0 0 1-3-3z', n: 'M17 12h6', cork: 'M16 1h8v5h-8z', hl: 'M17 19v14' },
+    draught: { g: 'M16 5h8v6h6a2 2 0 0 1 2 2v23a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V13a2 2 0 0 1 2-2h6z', l: 'M8 21h24v15a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2z', n: 'M16 11h8', cork: 'M15 2h10v5H15z', hl: 'M12 16v16' },
+    antidote: { g: 'M17 5h6v7q10 8 10 16a13 13 0 0 1-26 0q0-8 10-16z', l: 'M7.6 25h24.8a13 13 0 0 1-24.8 3z', n: 'M17 12h6', cork: 'M16 2h8v5h-8z', hl: 'M12 24q1-5 6-9' },
+    holy: { g: 'M17 6h6v5l5 5v18q0 5-8 5t-8-5V16l5-5z', l: 'M12 22h16v12q0 5-8 5t-8-5z', n: 'M17 11h6', cork: 'M18 0l2 2 2-2v6h-4z', hl: 'M15 18v14', cross: 1 },
+    bloodtonic: { g: 'M16 5h8v6l7 5v14l-7 7h-8l-7-7V16l7-5z', l: 'M9 22h22v8l-7 7h-8l-7-7z', n: 'M16 11h8', cork: 'M15 2h10v5H15z', hl: 'M12 18v10' },
+    firebomb: { g: 'M20 10a13 13 0 1 1-0.1 0z', l: 'M7.2 25a13 13 0 0 0 25.6 0z', n: '', cork: 'M17 6h6v5h-6z', hl: 'M11 19q2-5 7-6', fuse: 1 }
+  };
+  const S = SH[k] || SH.potion;
+  const clip = `bclip${k}`;
+  return `<svg class="btl" viewBox="0 0 40 42" width="${size}" height="${size}" aria-hidden="true"><defs><clipPath id="${clip}"><path d="${S.g}"/></clipPath></defs>
+    <ellipse cx="20" cy="39.5" rx="11" ry="2" fill="#0003"/>
+    <g clip-path="url(#${clip})"><rect x="0" y="0" width="40" height="42" fill="${c}" opacity=".18"/><path class="liq" d="${S.l}" fill="${c}"/><path d="${S.l}" fill="#000" opacity=".18" transform="translate(0 4)"/>
+    <circle class="bub" cx="16" cy="32" r="1.4" fill="#fff" opacity=".6"/><circle class="bub b2" cx="23" cy="34" r="1" fill="#fff" opacity=".6"/><circle class="bub b3" cx="20" cy="30" r=".8" fill="#fff" opacity=".6"/></g>
+    <path d="${S.g}" ${glass}/>${S.hl ? `<path d="${S.hl}" stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none" opacity=".55"/>` : ''}
+    <path d="${S.cork}" fill="#a8855a" stroke="#2a1d0e" stroke-width="1.4"/>${S.gold ? '<path d="M14 10h12" stroke="#c9a253" stroke-width="2.4"/>' : ''}
+    ${S.cross ? '<path d="M20 25v8M17 28h6" stroke="#fff8d0" stroke-width="1.8" stroke-linecap="round"/>' : ''}${S.fuse ? '<path d="M20 6q2-4 6-3" stroke="#5a3d22" stroke-width="1.4" fill="none"/><circle class="spark" cx="26" cy="3" r="1.8" fill="#ffd36a"/>' : ''}</svg>`;
+};

@@ -447,3 +447,37 @@ h4 .hi{width:22px;height:22px;flex:none;padding:3px;border-radius:50%;color:#f3e
 @keyframes wx-rise{from{transform:translate(0,200px) scale(var(--s));opacity:0}20%{opacity:1}to{transform:translate(var(--x),-160px) scale(var(--s));opacity:0}}
 @keyframes wx-dust{0%,100%{transform:translate(0,0) scale(var(--s));opacity:0}50%{transform:translate(var(--x),-30px) scale(var(--s));opacity:.6}}
 @media (prefers-reduced-motion:reduce){#stage .wx{display:none}}
+
+/* ===== round 4: skill, item and more menus with icons ===== */
+.acts button.sk .ai,.acts button.itm .ai{width:22px;height:22px}
+.acts .el-fire .ai{color:#ff9a4a}.acts .el-frost .ai{color:#9fd8ff}.acts .el-storm .ai{color:#c8b0ff}.acts .el-nature .ai{color:#9fd87a}
+.acts .el-arcane .ai{color:#e0a8ff}.acts .el-blunt .ai,.acts .el-slash .ai{color:#e8dcc0}
+.acts button.fin .ai{color:#ffe08a;animation:finspin 4s linear infinite}
+@keyframes finspin{to{transform:rotate(360deg)}}
+.acts button.itm .ai{color:var(--ic);filter:drop-shadow(0 0 4px var(--ic))}
+.acts button.itm{color:#f3e6c4}
+.acts .skn{display:block}
+#acts .rk{display:inline-grid;place-items:center;min-width:20px;height:16px;margin-left:4px;padding:0 4px;border-radius:3px;font:800 10px/1 var(--serif);color:#2a1d0e;background:linear-gradient(#f0d88a,#c9a253);vertical-align:2px}
+.acts .subh{padding:2px 2px 6px;border-bottom:1px solid #c9a25344;margin-bottom:4px;letter-spacing:.08em;text-transform:uppercase;font-size:12px}
+.acts .subh button{border-radius:99px!important}
+@media (prefers-reduced-motion:reduce){.acts button.fin .ai{animation:none}}
+
+/* ===== round 4: creatures within reach get a war ring ===== */
+.mon-mk:not(.far) .mini:not(.elite):not(.boss)::before{left:50%;right:auto;bottom:-6px;width:50px;height:50px;margin-left:-25px;background:none;border:2px dashed #c8584a;border-radius:50%;opacity:.85;animation:ring 5s linear infinite;box-shadow:0 0 8px #c8584a66}
+.mon-mk:not(.far) .mini.elite::before,.mon-mk:not(.far) .mini.boss::before{animation:aura 2s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.mon-mk .mini::before{animation:none!important}}
+
+/* ===== round 4: glass bottles and attribute crests ===== */
+#sbody .row.brew>.btlw{display:grid;place-items:center;width:50px;height:50px;flex:none;border-radius:50%;background:radial-gradient(circle at 50% 60%,color-mix(in srgb,var(--c) 30%,transparent),transparent 70%),radial-gradient(circle at 35% 30%,#fff8e8,#e3d3a7);box-shadow:0 0 0 1.5px #b8955a,inset 0 -3px 6px #8a6a3a33}
+.btl .bub{animation:bub 2.6s ease-in infinite}.btl .b2{animation-delay:-.9s;animation-duration:3.2s}.btl .b3{animation-delay:-1.7s}
+@keyframes bub{0%{transform:translateY(0);opacity:0}20%{opacity:.7}100%{transform:translateY(-12px);opacity:0}}
+.btl .spark{animation:spark .4s steps(2) infinite}
+@keyframes spark{50%{fill:#ff7a2a;r:2.6}}
+.btl .liq{animation:slosh 4s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes slosh{50%{transform:skewY(-3deg)}}
+.attrs .aic{display:block;width:22px;height:22px;margin:0 auto 2px;padding:3px;border-radius:50%;color:#f3e6c4;background:radial-gradient(circle at 35% 30%,#8a6a3a,#3b2a16);box-shadow:0 0 0 1.5px #c9a253}
+.attrs .at-str .aic{background:radial-gradient(circle at 35% 30%,#c8584a,#6a1a10)}
+.attrs .at-dex .aic{background:radial-gradient(circle at 35% 30%,#6aa84f,#2a4a1a)}
+.attrs .at-int .aic{background:radial-gradient(circle at 35% 30%,#7a8ae0,#2a2a6a)}
+.attrs .at-vit .aic{background:radial-gradient(circle at 35% 30%,#d8a03a,#6a4a10)}
+@media (prefers-reduced-motion:reduce){.btl .bub,.btl .liq,.btl .spark{animation:none}}

@@ -27,7 +27,8 @@ WF.Screens = (() => {
   function hero() {
     const s = S(), c = WF.CLASSES[s.cls], st = WF.Char.stats(s), a = WF.Char.attrs(s);
     const need = s.lvl >= WF.CONFIG.maxLevel ? 'Maximum level' : `${s.xp}/${WF.Char.need(s.lvl)} XP to level ${s.lvl + 1}`;
-    const attrs = WF.ATTRS.map(x => `<div title="${x.d}"><small>${x.n}</small><b>${a[x.id]}</b>${s.free ? `<button type="button" class="gold" data-attr="${x.id}" aria-label="Add a point to ${x.n}">+</button>` : ''}</div>`).join('');
+    const AIC = { str: 'M5 19l9-9M14 4h6v6l-9 9-4 0 0-4zM4 20l3-3', dex: 'M4 20L20 4M14 4h6v6M5 13q4-8 13-9M11 19q8-1 9-9', int: 'M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z', vit: 'M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-2.5A4.5 4.5 0 0 1 20 10c0 6-8 11-8 11z' };
+    const attrs = WF.ATTRS.map(x => `<div title="${x.d}" class="at-${x.id}">${AIC[x.id] ? `<svg class="aic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${AIC[x.id]}"/></svg>` : ''}<small>${x.n}</small><b>${a[x.id]}</b>${s.free ? `<button type="button" class="gold" data-attr="${x.id}" aria-label="Add a point to ${x.n}">+</button>` : ''}</div>`).join('');
     const stats = WF.STATS.filter(x => !['str', 'dex', 'int', 'vit'].includes(x.id)).map(x => `<div title="${x.d}"><span>${x.n}</span><b>${fmtStat(x.id, st[x.id])}</b></div>`).join('');
     const tree = skillTree(s);
     const book = Object.entries(WF.MONSTERS).map(([k, M]) => { const n = s.kills[k] || 0; return `<div class="${n ? '' : 'unk'}" data-beast="${k}" role="button" tabindex="0">${WF.SPRITES.monster(k, 64)}<b>${n ? M.n : '???'}</b><small>${n ? n + ' defeated' : (M.tiers || ['normal'])[0] === 'normal' ? 'Unknown' : 'Rare foe'}</small></div>`; }).join('');
@@ -162,7 +163,7 @@ WF.Screens = (() => {
     const s = S();
     return ['Craft', `<p class="note">Brew potions from herbs and monster parts. To upgrade, reforge or salvage equipment, visit the smithy at a village inn or a trader.</p>` + WF.RECIPES.map((r, i) => {
       const C = WF.CONSUMABLES[r.out], ok = Object.entries(r.need).every(([k, n]) => (s.inv[k] || 0) >= n);
-      return `<div class="row"><span style="color:${C.color}">${WF.ART.icon(C.icon, 22)}</span><div class="grow"><b>${C.n}</b><small>${C.d}</small><small>${Object.entries(r.need).map(([k, n]) => `<span style="${(s.inv[k] || 0) >= n ? 'color:#2f8a46;font-weight:700' : ''}">${WF.MATS[k].n} ${s.inv[k] || 0}/${n}</span>`).join(' · ')}</small></div><button type="button" class="gold" data-craft="${i}" ${ok ? '' : 'disabled'}>Brew</button></div>`;
+      return `<div class="row brew"><span class="btlw" style="--c:${C.color}">${WF.ART.bottle(r.out, 40)}</span><div class="grow"><b>${C.n}</b><small>${C.d}</small><small>${Object.entries(r.need).map(([k, n]) => `<span style="${(s.inv[k] || 0) >= n ? 'color:#2f8a46;font-weight:700' : ''}">${WF.MATS[k].n} ${s.inv[k] || 0}/${n}</span>`).join(' · ')}</small></div><button type="button" class="gold" data-craft="${i}" ${ok ? '' : 'disabled'}>Brew</button></div>`;
     }).join('')];
   }
   function doCraft(i) {
