@@ -31,7 +31,37 @@ WF.FX = (() => {
     d.innerHTML = `<div class="rays"></div><div class="lv"><small>Level up</small><b>${lvl}</b></div>`;
     document.body.append(d); setTimeout(() => d.remove(), 2500);
   }
-  function init() { for (const id of ['bHp', 'eHp', 'pHp']) ghost(document.getElementById(id)); counter(document.getElementById('hGold')); }
+  /* time of day from the real clock: dawn, day, dusk or night tints the map */
+  function tod() {
+    const h = new Date().getHours(), night = WF.util && WF.util.isNight ? WF.util.isNight() : (h >= 20 || h < 6);
+    document.body.dataset.tod = night ? 'night' : h < 8 ? 'dawn' : h >= 18 ? 'dusk' : 'day';
+  }
+  /* soft clouds drift along the edge of the known world */
+  function clouds() {
+    const fog = document.getElementById('fog'); if (!fog || fog.querySelector('.clouds')) return;
+    const c = document.createElement('div'); c.className = 'clouds'; c.innerHTML = '<i class="t"></i><i class="b"></i><i class="l"></i><i class="r"></i>'; fog.append(c);
+  }
+  /* footprints: a fading trail behind the hero, one print every few metres */
+  const prints = []; let carry = 0, foot = 0;
+  function steps(a, b) {
+    const L = globalThis.L, map = WF.World && WF.World.api && WF.World.api.map(); if (!L || !map || !a || !b) return;
+    const d = WF.util.hav(a[0], a[1], b[0], b[1]); if (d > 120 || d < .5) { carry = 0; return; }
+    const k = Math.cos(a[0] * Math.PI / 180), dx = (b[1] - a[1]) * k, dy = b[0] - a[0], ang = Math.atan2(dx, dy) * 180 / Math.PI;
+    const SP = 9, ux = dx / Math.hypot(dx, dy), uy = dy / Math.hypot(dx, dy);
+    for (let t = SP - carry; t <= d; t += SP) {
+      const f = t / d, side = (foot++ % 2 ? 1 : -1) * 2.2 / 111320;
+      const lat = a[0] + (b[0] - a[0]) * f + ux * side, lon = a[1] + (b[1] - a[1]) * f - uy * side / k;
+      const m = L.marker([lat, lon], { interactive: false, keyboard: false, zIndexOffset: -2000, icon: L.divIcon({ className: 'fp', html: `<i style="transform:rotate(${ang.toFixed(0)}deg)"></i>`, iconSize: [10, 10], iconAnchor: [5, 5] }) }).addTo(map);
+      prints.push(m); setTimeout(() => { m.remove(); const i = prints.indexOf(m); if (i >= 0) prints.splice(i, 1); }, 30000);
+      if (prints.length > 48) prints.shift().remove();
+    }
+    carry = (carry + d) % SP;
+  }
+  function init() {
+    for (const id of ['bHp', 'eHp', 'pHp']) ghost(document.getElementById(id)); counter(document.getElementById('hGold'));
+    tod(); setInterval(tod, 60000); clouds();
+    const sp = document.getElementById('splash'); if (sp) setTimeout(() => { sp.classList.add('gone'); setTimeout(() => sp.remove(), 700); }, calm ? 0 : 900);
+  }
   if (typeof document !== 'undefined') document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', init) : init();
-  return { levelUp, ghost };
+  return { levelUp, ghost, steps, tod };
 })();

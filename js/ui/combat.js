@@ -8,7 +8,7 @@ WF.BattleUI = (() => {
   function open() {
     mode = 'main'; busy = false; pendingStance = null; infoText = '';
     WF.UI.closeSheet(); WF.UI.closeDlg();
-    $('#battle').hidden = false; $('#result').hidden = true;
+    $('#battle').hidden = false; $('#result').hidden = true; $('#pArt').classList.remove('cheer');
     render();
     if (B().over) result(); else { coach(0); if (B().round === 1) { herald(B().E); setTimeout(() => WF.Sfx.play(WF.Sfx.voice(B().E.key)), 250); } }
   }
@@ -53,10 +53,13 @@ WF.BattleUI = (() => {
     d.style.left = (52 + U.ri(-6, 6)) + '%'; d.style.top = (42 + U.ri(-8, 8)) + '%'; st.append(d); setTimeout(() => d.remove(), 600);
   }
   /* a defeated foe crumbles into rising ash */
+  const ASH = { undead: '#bfe6ff', magical: '#e0c4ff', beast: '#f0dcb0', large: '#ffc08a', humanoid: '#f4e4c0' };
   function ashes() {
-    const st = $('#stage'), d = document.createElement('div'); d.className = 'ashes';
-    d.innerHTML = Array.from({ length: 18 }, () => `<i style="left:${U.ri(30, 78)}%;top:${U.ri(30, 85)}%;--dx:${U.ri(-30, 30)}px;--t:${U.ri(700, 1400)}ms;--dl:${U.ri(0, 300)}ms"></i>`).join('');
-    st.append(d); setTimeout(() => d.remove(), 1800);
+    const st = $('#stage'), d = document.createElement('div'); d.className = 'ashes'; d.style.setProperty('--c', ASH[st.dataset.fam] || '#f0dcb0');
+    /* the body crumbles from the head down, so the ash rises in the same order */
+    d.innerHTML = Array.from({ length: 34 }, () => { const top = U.ri(22, 86); return `<i style="left:${U.ri(34, 80)}%;top:${top}%;--dx:${U.ri(-40, 40)}px;--s:${U.ri(3, 8)}px;--t:${U.ri(800, 1600)}ms;--dl:${200 + (top - 22) * 9 + U.ri(0, 120)}ms"></i>`; }).join('') +
+      '<b class="soul"></b><b class="puff"></b>';
+    st.append(d); setTimeout(() => d.remove(), 2600);
   }
   /* a spell flies from your foe to you; elements have their own colour */
   const ELC = { fire: '#ff8a3a', frost: '#9fe0ff', storm: '#e8f4ff', nature: '#8fe060', holy: '#fff1a0', arcane: '#c48aff', shadow: '#9a7ab8' };
@@ -86,6 +89,12 @@ WF.BattleUI = (() => {
 
   }
 
+  /* crests on the result cards and the back of a loot card */
+  const CREST = {
+    win: '<svg viewBox="0 0 120 60" aria-hidden="true"><path d="M60 6l9 18 20 3-14 14 3 19-18-9-18 9 3-19-14-14 20-3z" fill="#e8c877" stroke="#5a3d16" stroke-width="2.4" stroke-linejoin="round"/><path d="M60 16l5 10 11 2-8 8 2 11-10-5-10 5 2-11-8-8 11-2z" fill="#fff4c8"/><path d="M8 40q10-18 32-20M112 40q-10-18-32-20" fill="none" stroke="#6b7a3a" stroke-width="3" stroke-linecap="round"/><path d="M14 34q-6-4-4-10q6 2 4 10ZM22 28q-4-6 0-10q5 4 0 10ZM32 23q-2-6 3-9q3 5-3 9ZM106 34q6-4 4-10q-6 2-4 10ZM98 28q4-6 0-10q-5 4 0 10ZM88 23q2-6-3-9q-3 5 3 9Z" fill="#8a9a4a" stroke="#4a5226" stroke-width="1.2"/></svg>',
+    lose: '<svg viewBox="0 0 120 60" aria-hidden="true"><path d="M44 6h32v22q0 18-16 26q-16-8-16-26z" fill="#6b5a4a" stroke="#2a1d10" stroke-width="2.4" stroke-linejoin="round"/><path d="M60 6l-4 14 6 8-5 10 3 16" fill="none" stroke="#1a120a" stroke-width="2.6" stroke-linejoin="round"/><path d="M20 50h80" stroke="#8a2a1e" stroke-width="2" stroke-linecap="round" opacity=".6"/></svg>',
+    back: '<svg viewBox="0 0 40 40"><path d="M20 4l5 10 11 1.6-8 7.7 2 11L20 29l-10 5.3 2-11-8-7.7L15 14z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" opacity=".8"/></svg>'
+  };
   /* small engraved icons for the six main actions */
   const ic = d => `<svg class="ai" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
   const AI = {
@@ -213,7 +222,7 @@ WF.BattleUI = (() => {
         p.textContent = e.mom ? `+${e.mom} Momentum` : e.miss ? 'Miss' : e.dodge ? 'Dodged!' : e.heal ? '+' + e.heal : (e.block ? '⛨ ' : '') + '-' + e.v;
         if (e.heal === 0) return;
         host.append(p); setTimeout(() => p.remove(), 1000); WF.Sfx.ev(e);
-        const anim = (el, c) => { el.classList.remove(c); void el.offsetWidth; el.classList.add(c); };
+        const anim = (el, c) => { el.classList.remove(c); void el.offsetWidth; el.classList.add(c); clearTimeout(el['_t' + c]); el['_t' + c] = setTimeout(() => el.classList.remove(c), 800); };
         if ((e.v || e.dodge || e.miss) && e.to === 'P' && !e.dot && !e.h) { if (e.spell) { anim($('#eArt'), 'casting'); bolt(e.el); } else anim($('#eArt'), 'lunge'); }
         if (e.v && e.to === 'P' && e.el && !e.dot) impact(e.el);
         if (e.enrage) { $('#battle').classList.add('enraged'); herald({ tier: 'boss', n: 'Enraged!', rage: 1 }); WF.Sfx.play('roar'); }
@@ -239,8 +248,8 @@ WF.BattleUI = (() => {
     WF.UI.save(true);
     busy = true; render(); WF.UI.hud();
     const t = play(b.ev);
-    if (b.over === 'win' || b.over === 'next') setTimeout(() => { $('#eArt').classList.add('dying'); $('#stage').dataset.intent = ''; ashes(); }, Math.min(700, t));
-    setTimeout(() => { busy = false; if (b.over) result(); else render(); }, b.over === 'win' || b.over === 'next' ? Math.min(1500, t + 900) : Math.min(900, t + 200));
+    if (b.over === 'win' || b.over === 'next') setTimeout(() => { $('#eArt').classList.add('dying'); $('#stage').dataset.intent = ''; ashes(); setTimeout(() => $('#pArt').classList.add('cheer'), 700); }, Math.min(700, t));
+    setTimeout(() => { busy = false; if (b.over) result(); else render(); }, b.over === 'win' || b.over === 'next' ? Math.min(700, t) + 1450 : Math.min(900, t + 200));
   }
 
   function result() {
@@ -248,27 +257,34 @@ WF.BattleUI = (() => {
     if (b.over === 'fled') { finish(); toast('You escaped.'); return; }
     WF.Sfx.play(b.over === 'lose' ? 'lose' : 'win');
     if (b.over === 'lose') {
-      R.innerHTML = `<div class="card parch frame"><h2>You fall…</h2><p>You wake by the roadside${b.lostGold ? `, ${b.lostGold} gold lighter` : ''}. Rest, walk a while, or visit a shrine to recover.</p><button type="button" class="gold" data-r="close" style="width:100%">Return to the map</button></div>`;
+      R.innerHTML = `<div class="card parch frame lose"><div class="crest">${CREST.lose}</div><h2>You fall…</h2><div class="sub">${esc(b.E.n)} stands over you</div><p>You wake by the roadside${b.lostGold ? `, <b>${b.lostGold} gold</b> lighter` : ''}. Rest, walk a while, or visit a shrine to recover.</p><button type="button" class="gold" data-r="close" style="width:100%">Return to the map</button></div>`;
     } else {
-      const L = b.last, more = b.over === 'next';
-      const loot = L.items.map(it => `<button type="button" data-item="${it.uid}"><span class="r-${it.r}">${WF.ART.icon(WF.Items.info(it.base).icon, 20)}</span><span class="r-${it.r}"><b>${esc(it.n)}</b></span></button>`).join('');
-      const mats = Object.entries(L.mats).map(([k, n]) => `${WF.MATS[k].n} ×${n}`).join(', ');
-      R.innerHTML = `<div class="card parch frame"><h2>${b.E.tier === 'boss' ? 'Legendary victory!' : 'Victory'}</h2>
-        <p>+${L.xp} XP · +${L.gold} gold${mats ? ' · ' + mats : ''}</p>${L.levelUp ? `<p style="color:#8a6a10;font-weight:800">Level ${L.levelUp}! You have new attribute points.</p>` : ''}
-        ${loot ? `<div class="loot"><small>Loot (tap to inspect)</small>${loot}</div>` : ''}${L.lost.length ? `<p class="note">Your pack was full: ${L.lost.length} item${L.lost.length > 1 ? 's were' : ' was'} left behind.</p>` : ''}
+      const L = b.last, more = b.over === 'next', boss = b.E.tier === 'boss';
+      const RN = { common: 'Common', uncommon: 'Uncommon', rare: 'Rare', epic: 'Epic' };
+      const loot = L.items.map((it, i) => `<button type="button" class="lc r-${it.r}" data-item="${it.uid}" style="--i:${i}"><span class="lc-in"><span class="lc-b" aria-hidden="true">${CREST.back}</span><span class="lc-f"><span class="lc-ico">${WF.ART.icon(WF.Items.info(it.base).icon, 30)}</span><b>${esc(it.n)}</b><small>${RN[it.r] || it.r} · Lv ${it.ilvl}</small></span></span></button>`).join('');
+      const chips = `<span class="chip xp"><i>XP</i><b data-n="${L.xp}">+0</b></span><span class="chip gp"><i class="coin"></i><b data-n="${L.gold}">+0</b></span>` +
+        Object.entries(L.mats).map(([k, n]) => `<span class="chip mat"><i>${WF.ART.icon('pouch', 14)}</i><b>${WF.MATS[k].n} ×${n}</b></span>`).join('');
+      R.innerHTML = `<div class="card parch frame vic${boss ? ' boss' : ''}"><div class="crest">${CREST.win}</div><h2>${boss ? 'Legendary victory!' : 'Victory'}</h2><div class="sub">${esc(b.E.n)} is defeated</div>
+        <div class="chips">${chips}</div>${L.levelUp ? `<div class="lvb"><b>Level ${L.levelUp}!</b><span>New attribute points to spend</span></div>` : ''}
+        ${loot ? `<div class="loot2"><small>Spoils · tap to inspect</small><div class="lgrid">${loot}</div></div>` : ''}${L.lost.length ? `<p class="note">Your pack was full: ${L.lost.length} item${L.lost.length > 1 ? 's were' : ' was'} left behind.</p>` : ''}
         <button type="button" class="gold" data-r="${more ? 'next' : 'close'}" style="width:100%">${more ? 'Face the next foe' : 'Return to the map'}</button></div>`;
+      /* rewards count up */
+      R.querySelectorAll('.chip b[data-n]').forEach(el => { const n = +el.dataset.n, t0 = performance.now() + 350; const st = t => { const k = U.clamp((t - t0) / 700, 0, 1); el.textContent = '+' + Math.round(n * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(st); }; requestAnimationFrame(st); });
+      R.querySelectorAll('.lc').forEach((el, i) => setTimeout(() => { el.classList.add('open'); if (/rare|epic/.test(el.className)) WF.Sfx.play('coin'); }, 700 + i * 260));
     }
   }
   $('#result').addEventListener('click', e => {
     const btn = e.target.closest('button'); if (!btn) return;
     if (btn.dataset.item) return WF.Screens.itemDlg(btn.dataset.item);
-    if (btn.dataset.r === 'next') { WF.Combat.nextFoe(B(), S()); $('#result').hidden = true; WF.UI.save(true); render(); setTimeout(() => WF.Sfx.play(WF.Sfx.voice(B().E.key)), 200); return; }
+    if (btn.dataset.r === 'next') { $('#pArt').classList.remove('cheer'); WF.Combat.nextFoe(B(), S()); $('#result').hidden = true; WF.UI.save(true); render(); setTimeout(() => WF.Sfx.play(WF.Sfx.voice(B().E.key)), 200); return; }
     if (btn.dataset.r === 'close') finish();
   });
 
   function finish() {
     const b = B(), s = S();
-    $('#battle').hidden = true; $('#result').hidden = true;
+    /* the battle fades back into the map instead of vanishing */
+    const bt = $('#battle'); bt.classList.add('leaving'); $('#pArt').classList.remove('cheer');
+    setTimeout(() => { if (!S().battle) { bt.hidden = true; $('#result').hidden = true; } bt.classList.remove('leaving'); }, 380);
     if (b.won) { WF.UI.qAdd('kill', b.won.length); for (const k of b.won) for (const q of WF.Char.storyKill(s, k)) WF.UI.toast(`Calling quest complete: ${q.n}. Claim your reward in Quests.`); for (const k of b.won) if (WF.Places.kill(s, k)) WF.UI.toast('Bounty complete! Claim your reward in Quests.'); }
     s.battle = null; WF.World.onBattleEnd(b);
     WF.UI.hud(); WF.UI.save(true);
@@ -296,5 +312,5 @@ WF.BattleUI = (() => {
     const u = c.dataset.owner === 'E' ? B().E : B().P; infoText = WF.UI.statusText(c.dataset.st, u.status[c.dataset.st]); render();
   });
 
-  return { open, render };
+  return { _result: () => result(), open, render };
 })();

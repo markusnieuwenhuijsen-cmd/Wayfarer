@@ -67,6 +67,7 @@ WF.World = (() => {
   function setPos(p, first, noWalk) {
     if (pos && !first) stride(pos, p, demo);
     if (pos && !first && !noWalk) walk(U.hav(pos[0], pos[1], p[0], p[1]), p);
+    if (pos && !first && !noWalk && WF.FX) WF.FX.steps(pos, p);
     pos = p; S().pos = p; me.setLatLng(p); ring.setLatLng(p);
     if (first) { map.setView(p, 17); follow = true; $('#center').classList.remove('show'); }
     else if (follow) map.panTo(p, { animate: false });
