@@ -51,8 +51,8 @@ WF.UI = (() => {
     const dot = $('#nav [data-t=hero]'); let d = dot.querySelector('.dot');
     if (WF.Guide) WF.Guide.check();
     const rd = WF.Deeds ? WF.Deeds.ready(S) : [];
-    S.deedSeen = S.deedSeen || {}; for (const d of rd) if (!S.deedSeen[d.id]) { S.deedSeen[d.id] = 1; setTimeout(() => { WF.Sfx.play('chime'); toast(`Deed complete: ${d.n}! Claim it on the Hero screen.`); }, 1200); }
-    const mr = WF.Main && WF.Main.ready(S); if (mr && S.mainSeen !== WF.Main.index(S)) { S.mainSeen = WF.Main.index(S); setTimeout(() => { WF.Sfx.play('chime'); toast(`Chapter ready: ${WF.Main.chapter(S).n}. Complete it in Quests.`); }, 2000); }
+    S.deedSeen = S.deedSeen || {}; for (const d of rd) if (!S.deedSeen[d.id]) { S.deedSeen[d.id] = 1; setTimeout(() => { WF.Sfx.play('chime'); toast(`Deed complete: ${d.n}! Claim it on the Hero screen.`); WF.FX.ribbon && WF.FX.ribbon('Deed complete', d.n); }, 1200); }
+    const mr = WF.Main && WF.Main.ready(S); if (mr && S.mainSeen !== WF.Main.index(S)) { S.mainSeen = WF.Main.index(S); setTimeout(() => { WF.Sfx.play('chime'); toast(`Chapter ready: ${WF.Main.chapter(S).n}. Complete it in Quests.`); WF.FX.ribbon && WF.FX.ribbon('Chapter ready', WF.Main.chapter(S).n); }, 2000); }
     const todo = S.free > 0 || S.sp > 0 || rd.length > 0;
     const qd = $('#nav [data-t=quests]'); let q = qd.querySelector('.dot');
     const qtodo = mr || (S.bounty && S.bounty.done) || WF.STORY.some(x => !S.story.done[x.id] && (S.story.p[x.id] || 0) >= x.goal);
@@ -101,7 +101,7 @@ WF.UI = (() => {
   function qAdd(id, n) {
     ensureQ(); const S = WF.App.S, q = QDEF.find(x => x.id === id), was = (S.q.p[id] || 0) >= q.goal;
     S.q.p[id] = (S.q.p[id] || 0) + n;
-    if (!was && S.q.p[id] >= q.goal && !S.q.c[id]) toast(`Quest complete: ${q.n}. Claim your reward.`);
+    if (!was && S.q.p[id] >= q.goal && !S.q.c[id]) { toast(`Quest complete: ${q.n}. Claim your reward.`); if (WF.FX && WF.FX.ribbon) WF.FX.ribbon('Quest complete', q.n); }
   }
   function claim(id) {
     ensureQ(); const S = WF.App.S, q = QDEF.find(x => x.id === id); if (S.q.c[id] || (S.q.p[id] || 0) < q.goal) return;

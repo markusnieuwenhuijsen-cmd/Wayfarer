@@ -65,6 +65,16 @@ WF.FX = (() => {
     box.innerHTML = lines.map((t, i) => `<b class="${/XP/.test(t) ? 'xp' : 'gp'}" style="animation-delay:${i * 180}ms">${t}</b>`).join('');
     document.body.append(box); setTimeout(() => box.remove(), 2600);
   }
+  /* a banner unfurls from the top for the big moments */
+  let rq = Promise.resolve();
+  function ribbon(label, name) {
+    rq = rq.then(() => new Promise(done => {
+      if (WF.App && WF.App.S && WF.App.S.battle) return done();
+      const r = document.createElement('div'); r.className = 'ribbon'; r.setAttribute('role', 'status');
+      r.innerHTML = `<i class="tl"></i><i class="tr"></i><small>${label}</small><b></b><span class="sp"></span>`; r.querySelector('b').textContent = name;
+      document.body.append(r); setTimeout(() => r.classList.add('out'), 2600); setTimeout(() => { r.remove(); done(); }, 3100);
+    }));
+  }
   function init() {
     for (const id of ['bHp', 'eHp', 'pHp']) ghost(document.getElementById(id)); counter(document.getElementById('hGold'));
     tod(); setInterval(tod, 60000); clouds();
@@ -81,5 +91,5 @@ WF.FX = (() => {
     const sp = document.getElementById('splash'); if (sp) setTimeout(() => { sp.classList.add('gone'); setTimeout(() => sp.remove(), 700); }, calm ? 0 : 900);
   }
   if (typeof document !== 'undefined') document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', init) : init();
-  return { levelUp, ghost, steps, tod, rise };
+  return { levelUp, ghost, steps, tod, rise, ribbon };
 })();

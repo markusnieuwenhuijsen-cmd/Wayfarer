@@ -621,3 +621,16 @@ body.night #fog,body[data-tod=night] #fog{background:radial-gradient(ellipse 38%
 .hfx.smash::after{content:"";position:absolute;inset:-26px;border-radius:50%;border:2px solid #fff8;animation:h-smash .5s ease-out .05s forwards}
 #lookPrev .spr,#hAv .spr{transform-origin:50% 92%;animation:p-idle 3.2s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){#lookPrev .spr,#hAv .spr{animation:none}}
+
+/* ===== round 5: a ribbon for quests, deeds and chapters ===== */
+.ribbon{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 120px);z-index:950;transform:translateX(-50%);min-width:260px;max-width:84vw;width:max-content;padding:10px 34px 12px;text-align:center;pointer-events:none;
+  background:linear-gradient(#b3261e,#7a160e);color:#fff4d8;border-top:2px solid #e8c877;border-bottom:2px solid #e8c877;box-shadow:0 8px 20px #0008,inset 0 1px 0 #fff4;animation:rib-in .55s cubic-bezier(.2,1.4,.4,1) both}
+.ribbon.out{animation:rib-out .45s ease-in forwards}
+.ribbon small{display:block;font:800 11px/1.2 var(--sans,inherit);letter-spacing:.2em;text-transform:uppercase;color:#ffe08a}
+.ribbon b{display:block;font:700 20px/1.2 var(--serif);text-shadow:0 2px 2px #0006}
+.ribbon .tl,.ribbon .tr{position:absolute;top:10px;width:30px;height:100%;background:#7a160e;z-index:-1}
+.ribbon .tl{left:-22px;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,30% 50%)}
+.ribbon .tr{right:-22px;clip-path:polygon(0 0,100% 0,70% 50%,100% 100%,0 100%)}
+.ribbon .sp{position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,#fff5 50%,transparent 70%);background-size:250% 100%;animation:btnshine 1.6s ease-in-out .4s}
+@keyframes rib-in{from{opacity:0;transform:translateX(-50%) translateY(-30px) scaleX(.3)}to{opacity:1;transform:translateX(-50%)}}
+@keyframes rib-out{to{opacity:0;transform:translateX(-50%) translateY(-20px) scale(.9)}}
