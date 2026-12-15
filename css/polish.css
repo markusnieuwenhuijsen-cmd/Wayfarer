@@ -530,3 +530,12 @@ h4 .hi{width:22px;height:22px;flex:none;padding:3px;border-radius:50%;color:#f3e
 .medal.cat-Growth{background:radial-gradient(circle at 35% 30%,#6a7ac0,#1a2050)!important}
 .medal.cat-Fortune{background:radial-gradient(circle at 35% 30%,#c0a040,#5a4010)!important}
 #sbody .row.deed.ready>.medal{background:radial-gradient(circle at 35% 30%,#f0d88a,#8a6010)!important}
+
+/* ===== round 4: living places ===== */
+.spr.place .lgl{transform-box:fill-box;transform-origin:center;animation:lgl 2.8s ease-in-out infinite}
+.spr.place .lgl:nth-of-type(2n){animation-delay:-1.1s;animation-duration:2.2s}
+@keyframes lgl{0%,100%{opacity:1}40%{opacity:.7;transform:scale(.92)}55%{opacity:.95;transform:scale(1.05)}}
+.spr.place .smk{transform-box:fill-box;transform-origin:center;animation:smk 4s ease-out infinite}
+.spr.place .smk:nth-of-type(2){animation-delay:-1.3s}.spr.place .smk:nth-of-type(3){animation-delay:-2.6s}
+@keyframes smk{0%{transform:translate(0,8px) scale(.6);opacity:0}25%{opacity:.6}100%{transform:translate(10px,-14px) scale(1.4);opacity:0}}
+@media (prefers-reduced-motion:reduce){.spr.place .lgl,.spr.place .smk{animation:none}}

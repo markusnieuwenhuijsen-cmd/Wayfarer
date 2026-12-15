@@ -631,7 +631,9 @@ WF.SPRITES = (() => {
     variant: (key, biome) => !!(biome && VAR[key] && VAR[key][biome]),
     hero: (cls, size, c2) => svg(H[cls](), size, c2),
     bust: (cls, size) => `<svg viewBox="54 0 92 92" ${size ? `width="${size}" height="${size}"` : ''} class="spr bust" aria-hidden="true">${H[cls]()}</svg>`,
-    place: (k, size) => svg(P[k](), size, 'place'),
+    /* places come alive: glows flicker, smoke drifts, water ripples */
+    place: (k, size) => svg(P[k]().replace(/<circle (cx="[^"]*" cy="[^"]*" r="[^"]*" fill="url\(#wfGlow[YBP]\)")/g, '<circle class="lgl" $1')
+      .replace(/<circle (cx="[^"]*" cy="[^"]*" r="[^"]*" fill="#d8d2c2")/g, '<circle class="smk" $1'), size, 'place pl-' + k),
     has: k => !!MON[k], keys: () => Object.keys(MON),
     /* how a creature moves while idle: breathe, sway, float, flicker or fly */
     motion: k => { const a = (WF.MONSTERS && WF.MONSTERS[k] || {}).art; return { wolf: 'breathe', bear: 'breathe', boar: 'breathe', spider: 'breathe', toad: 'breathe', spirit: 'float', wraith: 'float', frost: 'float', ember: 'flicker', bat: 'fly', harpy: 'fly' }[a] || 'sway'; },
