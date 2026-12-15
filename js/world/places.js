@@ -16,7 +16,7 @@ WF.Places = (() => {
   function kill(S, key) { const b = S.bounty; if (!b || b.done || b.key !== key) return null; b.p++; if (b.p >= b.goal) { b.done = 1; return b; } return null; }
   function claim(S) {
     const b = S.bounty; if (!b || !b.done) return { ok: false };
-    S.gold += b.gold; S.btyDone = S.btyDone || {}; S.btyDone[b.id] = 1;
+    S.gold += b.gold; S.btyDone = S.btyDone || {}; S.btyDone[b.id] = 1; WF.Char.bump(S, 'bounties');
     for (const k in S.btyDone) if (!k.endsWith(U.today())) delete S.btyDone[k];
     let it = null; if (b.item && S.bag.length < WF.CONFIG.loot.bagSize) { it = WF.Loot.item(S, S.lvl, 'elite'); S.bag.push(it); }
     S.bounty = null; return { ok: true, b, it };
@@ -34,7 +34,7 @@ WF.Places = (() => {
       <h4>The inn</h4><div class="row"><div class="grow"><b>Rest by the fire</b><small>Free. Restores health, stamina and mana.</small></div><button type="button" data-rest="1">Rest</button></div>
       <div class="row"><div class="grow"><b>Listen for rumours</b><small>${rumourLeft > 0 ? `The regulars have nothing new. Try again in ${Math.ceil(rumourLeft / 60000)} min.` : 'Someone may know where treasure lies buried nearby.'}</small></div><button type="button" data-rum="1" ${rumourLeft > 0 ? 'disabled' : ''}>Listen</button></div>
       <h4>Bounty board</h4>${board}`,
-      [{ t: 'Trade', f: () => WF.Screens.trader(p) }, { t: 'Leave' }], WF.SPRITES.place('settlement', 64));
+      [{ t: 'Trade', f: () => WF.Screens.trader(p) }, { t: 'Smithy', f: () => WF.Screens.smithy(p) }, { t: 'Leave' }], WF.SPRITES.place('settlement', 64));
     document.getElementById('dbody').onclick = e => {
       const t = e.target.closest('button'); if (!t) return; const d = t.dataset, st = WF.Char.stats(s);
       if (d.rest) { s.hp = st.hp; s.sta = st.sta; s.mp = st.mp; ui().toast('You rest by the fire. Fully restored.'); ui().hud(); }

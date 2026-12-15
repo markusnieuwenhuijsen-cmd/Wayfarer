@@ -66,9 +66,9 @@ WF.Treasure = (() => {
     return { out, it };
   }
   function open(t) {
-    const s = S(); s.found = s.found || {}; s.found[t.id] = 1; hide(t.id);
+    const s = S(); s.found = s.found || {}; s.found[t.id] = 1; hide(t.id); WF.Char.bump(s, 'caches');
     const biome = WF.Biome.at(t.lat, t.lon), r = loot(s, biome);
-    WF.UI.closeDlg(); WF.UI.toast(`Treasure! ${r.out.join(', ')}.`); WF.UI.xp(15 + 5 * s.lvl, 'explore');
+    WF.UI.closeDlg(); WF.Sfx.play('coin'); WF.UI.toast(`Treasure! ${r.out.join(', ')}.`); WF.UI.xp(15 + 5 * s.lvl, 'explore');
     if (U.chance(.12)) {
       const k = WF.World.api.spawnPick(t.lat, t.lon, U.rand());
       setTimeout(() => { WF.UI.toast('A guardian of the hoard rises from the earth!'); WF.World.fight([{ key: k, lvl: s.lvl + 1, tier: 'normal' }], { biome }); }, 900);

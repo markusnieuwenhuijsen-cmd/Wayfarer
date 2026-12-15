@@ -335,3 +335,17 @@ input{font:inherit;font-size:16px;width:100%;min-height:50px;border-radius:6px;b
 /* creature level colours: far below, below, same, above, far above */
 .mini b.c-grey{color:#b8b0a4;border-color:#8a847a}.mini b.c-green{color:#8fd88a;border-color:#4f9a4a}
 .mini b.c-orange{color:#ffb35a;border-color:#d07a2a}.mini b.c-red{color:#fff;background:#a8321f;border-color:#ff8a7a}
+/* First Steps guide */
+#guide{position:fixed;z-index:480;left:10px;right:82px;top:calc(env(safe-area-inset-top) + 130px);max-width:360px;padding:9px 12px 10px;border-radius:8px;background:linear-gradient(#f3e6c4f2,#e3d0a2f2);color:#2a1d0e;border:1px solid var(--bronze);box-shadow:0 6px 18px #0007;font-size:13.5px;line-height:1.35}
+#guide b{font-family:var(--serif);font-size:15px;display:block;margin:1px 0 2px}
+#guide p{margin:0 0 6px}
+#guide .gtop,#guide .gbot{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#guide small{color:#6b4a1e;font-weight:700}
+#guide button{min-height:32px;padding:3px 12px;font-size:13px}
+#guide .gx{min-height:26px;width:26px;padding:0;background:transparent;color:#6b4a1e;border:0;box-shadow:none;font-size:16px}
+.smrow{width:100%;text-align:left;background:transparent;border:0;border-bottom:1px solid #6d5f4922;border-radius:0;box-shadow:none;color:inherit;padding:8px 2px;min-height:54px;display:flex}
+.smrow{cursor:pointer}.smrow .chev{font-size:24px;color:var(--bronze);padding:0 4px}
+#dbtns{flex-wrap:wrap}
+.smrow{align-items:center;gap:10px;font:inherit}
+.smrow .grow{flex:1;display:block;min-width:0;text-align:left}
+.smrow .grow b,.smrow .grow small{display:block}

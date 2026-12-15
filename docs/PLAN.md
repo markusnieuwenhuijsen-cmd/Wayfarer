@@ -139,3 +139,14 @@ Browsertest (Playwright, 390×844 en 360×640): karakter maken, kaart, monster a
 - Het level-label kleurt mee: grijs (veel lager), groen (lager), wit (gelijk), oranje (+1), rood (+2).
 - Vijanden zijn zwakker: normaal HP ×1,0 (was ×1,15) en schade ×0,88; elite HP ×3,0 en schade ×1,15; boss HP ×4,4 en schade ×1,0; groei per level iets lager.
 - Herstel: na elke overwinning +12% HP; buiten gevechten om de 30 seconden 6% HP, 10% stamina en 8% mana (was 2/4/3%).
+
+## Update: app, back-up, gids, smid, geluid, daden
+- **Back-up:** Menu → Backup schrijft een `.wayfarer`-bestand (op een telefoon via het deelmenu) en zet het terug na controle van de checksum. De game vraagt de browser om de opslag niet op te ruimen (persistent storage). Opgelost: na terugzetten of "Start a new game" overschreef de automatische opslag bij het herladen het resultaat.
+- **App:** manifest, iconen en een service worker. Eigen bestanden: eerst netwerk, met de cache als terugval. Bibliotheken en lettertypen: eerst cache. Kaartdata wordt nooit gecachet. Installeerknop in het Menu, met uitleg voor iPhone.
+- **First Steps** (`js/ui/guide.js`): 6 stappen met kleine beloningen; overslaan kan. Helden van level 4 of hoger slaan hem automatisch over.
+- **Smid** (`js/engine/smith.js`), te vinden in elk dorp en bij elke trader:
+  - Upgrade: +1 item level, tot jouw level + 2. Kost erts, schroot en goud.
+  - Reforge: nieuwe bonussen. Kost een edelsteen en goud.
+  - Salvage: geeft schroot, erts en soms edelstenen of arcane shards.
+- **Geluid en trillen** (`js/ui/sound.js`): zelf opgewekte geluidseffecten, aan of uit per apparaat.
+- **Daden** (`js/engine/deeds.js`): 32 doelen in 4 categorieën met beloningen; ze staan op het Hero-scherm, met een melding als er een klaar is.

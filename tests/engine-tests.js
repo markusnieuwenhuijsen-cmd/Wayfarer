@@ -1,7 +1,7 @@
 /* Rule tests for the combat engine, items and saving. Run: node tests/engine-tests.js */
 const fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('assert');
 const mem = {}; globalThis.localStorage = { getItem: k => k in mem ? mem[k] : null, setItem: (k, v) => { mem[k] = String(v); }, removeItem: k => { delete mem[k]; } };
-for (const f of ['core/ns', 'data/config', 'data/stats', 'data/items', 'data/classes', 'data/quests', 'data/monsters', 'engine/skills', 'engine/character', 'engine/items', 'engine/combat', 'engine/save', 'data/biomes', 'world/places', 'world/treasure', 'world/delve'])
+for (const f of ['core/ns', 'data/config', 'data/stats', 'data/items', 'data/classes', 'data/quests', 'data/monsters', 'engine/skills', 'engine/character', 'engine/items', 'engine/combat', 'engine/smith', 'engine/deeds', 'engine/save', 'data/biomes', 'world/places', 'world/treasure', 'world/delve'])
   vm.runInThisContext(fs.readFileSync(path.join(__dirname, '..', 'js', f + '.js'), 'utf8'), { filename: f });
 let n = 0; const t = (name, fn) => { fn(); n++; console.log('ok  ' + name); };
 const seq = vals => { let i = 0; WF.util._rng = () => vals[Math.min(i++, vals.length - 1)]; };
@@ -164,6 +164,35 @@ t('skill ranks: one point each, open fast, max 5, stronger at every rank', () =>
 t('a mastered skill hits harder in battle than rank 1', () => {
   const dmg = r => { const S = fresh('guardian', 10); S.skills.sunder = r; const B = WF.Combat.start(S, [{ key: 'bear', lvl: 10, tier: 'normal' }]); force(B, 'maul'); seq([.5]); const h = B.E.hp; WF.Combat.act(B, S, { type: 'ability', id: 'sunder', stance: 'balanced' }); WF.util._rng = null; return h - B.E.hp; };
   assert.ok(dmg(5) > dmg(1) * 1.3);
+});
+
+t('a backup file round-trips, and junk is refused', () => {
+  const S = fresh('ranger', 7); S.gold = 321; const txt = WF.Save.exportText(S), r = WF.Save.importText(txt);
+  assert.ok(r.ok); assert.strictEqual(r.S.gold, 321); assert.strictEqual(r.S.lvl, 7);
+  assert.ok(!WF.Save.importText('hello').ok); assert.ok(!WF.Save.importText(txt.replace('321', '999')).ok);
+});
+
+t('smithy: upgrading matches a freshly made item of the next level, costs ore and gold, capped at your level + 2', () => {
+  const S = WF.Char.create('N', {}); S.lvl = 5; S.gold = 999; S.inv.ore = 20; S.inv.scrap = 20;
+  const it = WF.Items.make('plate:chest', 'rare', 3); S.bag.push(it);
+  const r = WF.Smith.upgrade(S, it); assert.ok(r.ok); assert.strictEqual(it.ilvl, 4); assert.deepStrictEqual(it.st, WF.Items.make('plate:chest', 'rare', 4).st);
+  assert.ok(S.inv.ore < 20 && S.gold < 999);
+  for (let i = 0; i < 10; i++) WF.Smith.upgrade(S, it); assert.strictEqual(it.ilvl, 7); assert.match(WF.Smith.canUpgrade(S, it).why, /level 7/);
+  const rs = S.eq.main; const d0 = rs.st.dmg; WF.Smith.upgrade(S, rs); assert.ok(rs.st.dmg >= d0); assert.strictEqual(rs.st.dmg, WF.Items.named('rusty_sword', 2).st.dmg);
+});
+t('smithy: reforge needs a gem and keeps the number of bonuses; salvage turns pack items into materials', () => {
+  const S = WF.Char.create('N', {}); S.gold = 999; const it = WF.Items.make('sword1', 'epic', 10); S.bag.push(it);
+  assert.ok(!WF.Smith.reforge(S, it).ok); S.inv.gem = 1; assert.ok(WF.Smith.reforge(S, it).ok); assert.strictEqual(it.aff.length, 3); assert.strictEqual(S.inv.gem || 0, 0);
+  assert.ok(!WF.Smith.canReforge(S, WF.Items.named('dawnsever', 18)).ok);
+  const r = WF.Smith.salvage(S, it.uid); assert.ok(r.ok); assert.ok(r.got.scrap >= 2 && r.got.shard === 2); assert.strictEqual(S.bag.length, 0);
+  assert.ok(!WF.Smith.salvage(S, S.eq.main.uid).ok);
+});
+
+t('deeds: progress from the hero, rewards once', () => {
+  const S = WF.Char.create('N', {}); S.walked = 1200; S.kills = { wolf: 12 };
+  const ids = WF.Deeds.ready(S).map(d => d.id); assert.ok(ids.includes('walk1') && ids.includes('kills1') && !ids.includes('walk2'));
+  const g = S.gold; assert.ok(WF.Deeds.claim(S, 'walk1').ok); assert.strictEqual(S.gold, g + 40); assert.ok(!WF.Deeds.claim(S, 'walk1').ok); assert.ok(!WF.Deeds.claim(S, 'walk2').ok);
+  for (const d of WF.Deeds.list) { assert.ok(typeof d.v(S) === 'number', d.id); for (const k in d.rw) assert.ok(k === 'gold' || WF.CONSUMABLES[k] || WF.MATS[k], k); }
 });
 
 console.log(`\n${n} tests passed`);

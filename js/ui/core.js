@@ -6,7 +6,7 @@ WF.UI = (() => {
   let tT, saveT;
 
   function save(now) {
-    clearTimeout(saveT);
+    clearTimeout(saveT); if (WF.App.frozen) return false;
     if (now) return WF.Save.write(WF.App.S);
     saveT = setTimeout(() => WF.Save.write(WF.App.S), 400);
   }
@@ -32,7 +32,10 @@ WF.UI = (() => {
     const dk = WF.SPRITES.dollKey(S);
     if ($('#hAv').dataset.c !== dk) { $('#hAv').dataset.c = dk; $('#hAv').innerHTML = WF.SPRITES.dollBust(S, 54); if (WF.World && WF.World.refreshHero) WF.World.refreshHero(); }
     const dot = $('#nav [data-t=hero]'); let d = dot.querySelector('.dot');
-    const todo = S.free > 0 || S.sp > 0;
+    if (WF.Guide) WF.Guide.check();
+    const rd = WF.Deeds ? WF.Deeds.ready(S) : [];
+    S.deedSeen = S.deedSeen || {}; for (const d of rd) if (!S.deedSeen[d.id]) { S.deedSeen[d.id] = 1; setTimeout(() => { WF.Sfx.play('chime'); toast(`Deed complete: ${d.n}! Claim it on the Hero screen.`); }, 1200); }
+    const todo = S.free > 0 || S.sp > 0 || rd.length > 0;
     if (todo && !d) { d = document.createElement('span'); d.className = 'dot'; dot.append(d); } else if (!todo && d) d.remove();
   }
 
@@ -49,6 +52,7 @@ WF.UI = (() => {
 
   /* sheets */
   function openSheet(t) {
+    if (t === 'quests' && WF.App.S) { WF.Char.bump(WF.App.S, 'qOpen'); setTimeout(() => WF.Guide && WF.Guide.check(), 0); }
     const fresh = WF.App.tab !== t; WF.App.tab = t; WF.Screens.render(t); if (fresh) $('#sbody').scrollTop = 0; $('#sheet').classList.add('open');
     for (const b of $('#nav').children) b.setAttribute('aria-current', b.dataset.t === t);
   }
@@ -60,6 +64,7 @@ WF.UI = (() => {
   /* XP from any source, with feedback */
   function xp(n, src) {
     const S = WF.App.S, up = WF.Char.gainXp(S, n, src);
+    if (up) WF.Sfx.play('level');
     if (up) toast(`Level ${S.lvl}! +${up * WF.CONFIG.attrPointsPerLevel} attribute points and +${up * WF.CONFIG.hero.skillsPerLevel} skill point.${Object.values(WF.ABILITIES).some(a => a.unlock === S.lvl) ? ' New skills can be learned.' : ''} Spend them on the Hero screen.`);
     return up;
   }

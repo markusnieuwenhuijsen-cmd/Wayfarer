@@ -265,7 +265,7 @@ WF.Combat = (() => {
     S.gold += r.gold; for (const k in r.mats) WF.Items.addInv(S, k, r.mats[k]);
     const kept = [], lost = [];
     for (const it of r.items) (WF.Items.addToBag(S, it) ? kept : lost).push(it);
-    S.kills[E.key] = (S.kills[E.key] || 0) + 1;
+    S.kills[E.key] = (S.kills[E.key] || 0) + 1; if (E.tier !== 'normal') WF.Char.bump(S, E.tier === 'boss' ? 'bosses' : 'elites');
     sync(B, S);
     const lv = S.lvl, up = WF.Char.gainXp(S, r.xp, 'combat');
     if (up) { const st = WF.Char.stats(S); B.P.st = st; B.P.max = { hp: st.hp, sta: st.sta, mp: st.mp }; B.P.hp = st.hp; B.P.sta = st.sta; B.P.mp = st.mp; B.P.lvl = S.lvl; }

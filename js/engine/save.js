@@ -62,5 +62,11 @@ WF.Save = {
     WF.Char.calling(S);
     S.v = WF.Char.SAVE_VERSION;
   },
+  /* backup file: the same checksummed package as the save slot */
+  exportText(S) { return WF.Save.pack(S); },
+  importText(txt) {
+    const S = WF.Save.unpack(String(txt || '').trim()); if (!S) return { ok: false, why: 'This is not a Wayfarer save, or it is damaged.' };
+    WF.Save.upgrade(S); return { ok: true, S };
+  },
   wipe() { if (!WF.Save.store) return; WF.Save.store.removeItem(WF.Save.KEY); WF.Save.store.removeItem(WF.Save.BAK); WF.Save.store.removeItem(WF.Save.V1); }
 };

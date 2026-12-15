@@ -73,7 +73,7 @@ WF.Delve = (() => {
     const s = S(), d = s.delve; if (!d) return;
     if (b.over !== 'win') { s.delve = null; WF.UI.toast('You stagger back to the surface. The ruins will wait.'); return; }
     if (d.boss) {
-      s.delve = null; const g = 40 + 15 * s.lvl; s.gold += g;
+      s.delve = null; const g = 40 + 15 * s.lvl; s.gold += g; WF.Char.bump(s, 'delves');
       WF.UI.toast(`The ruins are cleared! The boss’s hoard holds ${g} gold.`); WF.UI.xp(40 + 20 * s.lvl, 'dungeon'); return;
     }
     d.room++; WF.UI.save(); setTimeout(() => room('The way ahead is clear.'), 300);

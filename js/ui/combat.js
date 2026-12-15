@@ -123,7 +123,7 @@ WF.BattleUI = (() => {
         p.className = 'pop' + (e.crit ? ' crit' : '') + (e.heal ? ' heal' : '') + (e.miss || e.dodge || e.mom ? ' info' : '');
         p.textContent = e.mom ? `+${e.mom} Momentum` : e.miss ? 'Miss' : e.dodge ? 'Dodged!' : e.heal ? '+' + e.heal : (e.block ? '⛨ ' : '') + '-' + e.v;
         if (e.heal === 0) return;
-        host.append(p); setTimeout(() => p.remove(), 1000);
+        host.append(p); setTimeout(() => p.remove(), 1000); WF.Sfx.ev(e);
         const anim = (el, c) => { el.classList.remove(c); void el.offsetWidth; el.classList.add(c); };
         if ((e.v || e.dodge || e.miss) && e.to === 'P' && !e.dot) anim($('#eArt'), 'lunge');
         if (e.v && !e.dot) anim(e.to === 'E' ? $('#eArt') : $('#pBox'), 'hit');
@@ -152,6 +152,7 @@ WF.BattleUI = (() => {
   function result() {
     const b = B(), s = S(), R = $('#result'); R.hidden = false;
     if (b.over === 'fled') { finish(); toast('You escaped.'); return; }
+    WF.Sfx.play(b.over === 'lose' ? 'lose' : 'win');
     if (b.over === 'lose') {
       R.innerHTML = `<div class="card parch frame"><h2>You fall…</h2><p>You wake by the roadside${b.lostGold ? `, ${b.lostGold} gold lighter` : ''}. Rest, walk a while, or visit a shrine to recover.</p><button type="button" class="gold" data-r="close" style="width:100%">Return to the map</button></div>`;
     } else {

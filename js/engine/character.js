@@ -30,6 +30,9 @@ WF.Char = {
     return S;
   },
 
+  /* lifetime counters for the guide and deeds */
+  bump(S, k, n = 1) { S.stats = S.stats || {}; S.stats[k] = (S.stats[k] || 0) + n; return S.stats[k]; },
+
   /* your class follows your weapon; call after any change of equipment */
   calling(S) { S.cls = WF.callingFor(S.eq); return S.cls; },
 

@@ -40,8 +40,19 @@ WF.Screens = (() => {
       <h4>Biomes · ${Object.keys(s.biomesSeen || {}).length}/${WF.BIOME_ORDER.length}</h4><p class="note">${WF.BIOME_ORDER.map(b => `<span class="chip" style="${s.biomesSeen && s.biomesSeen[b] ? `background:${WF.BIOMES[b].color};color:#fff` : 'opacity:.5'}">${s.biomesSeen && s.biomesSeen[b] ? WF.BIOMES[b].short : '???'}</span>`).join(' ')}</p>
       <h4 id="skillsH">Skills${s.sp ? ` · <span style="color:#a8321f">${s.sp} skill point${s.sp > 1 ? 's' : ''} to spend</span>` : ''}</h4>
       <p class="note">You earn 1 skill point per level. Spend it to learn a skill or to raise one you know, up to rank ${WF.Skills.MAX} (mastery). Ranks open fast, so you can master a favourite early. Stronger skills open at higher levels. You can only use the skills of the weapon in your hand.</p>${tree}
+      <h4 id="deedsH">Deeds · ${Object.keys(s.deeds || {}).length}/${WF.Deeds.list.length}</h4>${deeds(s)}
       <h4>Retrain</h4><p class="note">Get back every attribute and skill point to spend again.</p><button type="button" data-retrain="1" ${s.gold >= WF.Char.retrainCost(s) ? '' : 'disabled'}>Retrain for ${WF.Char.retrainCost(s)} gold</button>
       <h4>Bestiary · ${Object.keys(s.kills).length}/${Object.keys(WF.MONSTERS).length}</h4><div class="book">${book}</div>`];
+  }
+
+  /* ---------- deeds: claimable first, then the next goal of each line, then the done ones ---------- */
+  function deeds(s) {
+    const D = WF.Deeds, done = s.deeds || {}, seen = new Set(), open = [];
+    for (const d of D.list) { const line = d.id.replace(/\d+$/, ''); if (done[d.id] || seen.has(line)) continue; seen.add(line); open.push(d); }
+    open.sort((a, b) => (D.progress(s, b) >= b.goal) - (D.progress(s, a) >= a.goal) || D.progress(s, b) / b.goal - D.progress(s, a) / a.goal);
+    const row = d => { const p = D.progress(s, d), ok = p >= d.goal; return `<div class="row deed"><div class="grow"><b>${d.n}</b> <small style="display:inline">· ${d.cat}</small><small>${d.d}</small><div class="bar xp" style="margin:5px 0 2px"><i style="width:${100 * p / d.goal}%"></i></div><small>${d.goal >= 1000 && /walk/.test(d.id) ? U.fmtM(p) + ' of ' + U.fmtM(d.goal) : p + ' of ' + d.goal} · ${D.rwText(d.rw)}</small></div>${ok ? `<button type="button" class="gold" data-deed="${d.id}">Claim</button>` : ''}</div>`; };
+    const n = Object.keys(done).length;
+    return open.map(row).join('') + (n ? `<p class="note"><small>Earned: ${D.list.filter(d => done[d.id]).map(d => d.n).join(', ')}.</small></p>` : '');
   }
 
   /* ---------- skill tree: one school per weapon kind ---------- */
@@ -124,7 +135,7 @@ WF.Screens = (() => {
   /* ---------- craft / quests / menu ---------- */
   function craft() {
     const s = S();
-    return ['Craft', `<p class="note">Brew potions from herbs and monster parts. Smithing and more professions arrive in a later update.</p>` + WF.RECIPES.map((r, i) => {
+    return ['Craft', `<p class="note">Brew potions from herbs and monster parts. To upgrade, reforge or salvage equipment, visit the smithy at a village inn or a trader.</p>` + WF.RECIPES.map((r, i) => {
       const C = WF.CONSUMABLES[r.out], ok = Object.entries(r.need).every(([k, n]) => (s.inv[k] || 0) >= n);
       return `<div class="row"><span style="color:${C.color}">${WF.ART.icon(C.icon, 22)}</span><div class="grow"><b>${C.n}</b><small>${C.d}</small><small>${Object.entries(r.need).map(([k, n]) => `<span style="${(s.inv[k] || 0) >= n ? 'color:#2f8a46;font-weight:700' : ''}">${WF.MATS[k].n} ${s.inv[k] || 0}/${n}</span>`).join(' · ')}</small></div><button type="button" class="gold" data-craft="${i}" ${ok ? '' : 'disabled'}>Brew</button></div>`;
     }).join('')];
@@ -159,6 +170,11 @@ WF.Screens = (() => {
       <p class="note">Good answers build <b>Momentum</b> (up to 5): blocking or dodging, interrupting, hitting weaknesses and breaking guards. Spend 3 on your class finisher. The <b>Defensive</b> stance earns extra Momentum from blocks and dodges.</p>
       <h4>Exploring</h4><p class="note">Creatures change every ${R.spawnWindowMin} minutes. Fight within ${R.fightRange} m. Real places become shrines, forests, lakes, traders and ruins. Discovering a place and walking new ground both give XP. Elite foes appear from level ${R.eliteMinLevel}. At night the undead walk.</p>
       <p class="note">Don’t play while crossing the street or cycling. You can always stop walking during a fight.</p>
+      <h4>Sound</h4><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button type="button" class="${WF.Sfx.on() ? 'gold' : ''}" data-snd="${WF.Sfx.on() ? 'off' : 'on'}">Sound: ${WF.Sfx.on() ? 'on' : 'off'}</button><button type="button" class="${WF.Sfx.buzzOn() ? 'gold' : ''}" data-buzz="${WF.Sfx.buzzOn() ? 'off' : 'on'}">Vibration: ${WF.Sfx.buzzOn() ? 'on' : 'off'}</button></div>
+      <h4>App</h4>${matchMedia('(display-mode: standalone)').matches || navigator.standalone ? '<p class="note">Running as an app. Good travels!</p>' : WF.App.install ? '<p class="note">Install Wayfarer on your home screen: it opens full screen, like an app.</p><button type="button" class="gold" data-install="1">Install the app</button>' : /iPhone|iPad|iPod/.test(navigator.userAgent) ? '<p class="note">To install on iPhone: tap the Share button in Safari, then “Add to Home Screen”.</p>' : '<p class="note">To install: open your browser menu and choose “Install app” or “Add to Home screen”.</p>'}
+      <h4>Backup</h4><p class="note">Your hero lives in this browser. Save a backup file now and then, so you can bring your hero back after clearing the browser or on a new phone.${S().lastBackup ? ` <small>Last backup: ${new Date(S().lastBackup).toLocaleDateString()}.</small>` : ''}</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button type="button" class="gold" data-backup="save">Save backup</button><button type="button" data-backup="load">Load backup</button></div>
+      <input type="file" id="bkFile" accept=".wayfarer,.json,.txt,application/json,text/plain" hidden>
       <h4>Game</h4><p class="note"><small>${WF.Save.ok ? 'Progress saves automatically, with a backup copy.' : 'This browser blocks saving; progress will be lost when you close the page.'}</small></p>
       <button type="button" class="red" data-reset="1">Start a new game</button>
       <p class="note"><small>Map data: © OpenStreetMap contributors · Overpass API · Plain map: CARTO.</small></p>`];
@@ -181,7 +197,7 @@ WF.Screens = (() => {
     const gear = stock.map(it => `<div class="row"><span style="color:${rcol(it.r)}">${WF.ART.icon(itemIcon(it), 22)}</span><div class="grow"><b class="r-${it.r}">${esc(it.n)}</b><small>${typeName(it)} · Lv ${it.ilvl}${WF.Items.canEquip(s, it).ok ? '' : ' · not for your class'}</small></div><button type="button" data-look="${it.uid}">View</button><button type="button" class="gold" data-buyg="${it.uid}" ${s.gold < price(it) || s.bag.length >= WF.CONFIG.loot.bagSize ? 'disabled' : ''}>${price(it)} g</button></div>`).join('') || '<p class="note">Sold out for today.</p>';
     const sellG = s.bag.map(it => `<div class="row"><div class="grow"><b class="r-${it.r}">${esc(it.n)}</b><small>Lv ${it.ilvl}</small></div><button type="button" data-sellg="${it.uid}">+${WF.Items.value(it)} g</button></div>`).join('') || '<p class="note">No spare equipment.</p>';
     const sellM = Object.keys(WF.MATS).filter(k => s.inv[k]).map(k => `<div class="row"><div class="grow"><b>${WF.MATS[k].n} ×${s.inv[k]}</b></div><button type="button" data-sellm="${k}">+${WF.MATS[k].value} g</button></div>`).join('') || '<p class="note">No materials.</p>';
-    dlg(opt.title || 'Dwarven Trader', `<p><b>${s.gold} gold.</b> ${opt.rare ? 'Rare goods from distant lands, today only.' : 'Rest here costs nothing: your health is restored.'}</p><h4>Supplies</h4>${supplies}<h4>Wares of the day</h4>${gear}<h4>Sell equipment</h4>${sellG}<h4>Sell materials</h4>${sellM}`, [{ t: 'Leave' }], WF.SPRITES.place(opt.art || 'trader', 64));
+    dlg(opt.title || 'Dwarven Trader', `<p><b>${s.gold} gold.</b> ${opt.rare ? 'Rare goods from distant lands, today only.' : 'Rest here costs nothing: your health is restored.'}</p><h4>Supplies</h4>${supplies}<h4>Wares of the day</h4>${gear}<h4>Sell equipment</h4>${sellG}<h4>Sell materials</h4>${sellM}`, [...(opt.rare ? [] : [{ t: 'Smithy', f: () => smithy(place) }]), { t: 'Leave' }], WF.SPRITES.place(opt.art || 'trader', 64));
     $('#dbody').onclick = e => {
       const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
       if (d.buyc) { const p = WF.CONSUMABLES[d.buyc].value + s.lvl; if (s.gold >= p) { s.gold -= p; WF.Items.addInv(s, d.buyc, 1); } }
@@ -191,6 +207,54 @@ WF.Screens = (() => {
       if (d.sellm) { if (s.inv[d.sellm]) { WF.Items.addInv(s, d.sellm, -1); s.gold += WF.MATS[d.sellm].value; } }
       WF.UI.hud(); WF.UI.save(); trader(place, opt);
     };
+  }
+
+  /* ---------- smithy ---------- */
+  const costText = c => Object.entries(c).map(([k, n]) => `${n} ${k === 'gold' ? 'gold' : WF.MATS[k].n}`).join(', ');
+  function smithy(place) {
+    const s = S(), eq = WF.SLOTS.map(sl => s.eq[sl.id] && [s.eq[sl.id], sl.id]).filter(Boolean), row = ([it, sl]) => `<div class="row smrow" data-sm="${it.uid}" role="button" tabindex="0"><span style="color:${rcol(it.r)}">${WF.ART.icon(itemIcon(it), 22)}</span><span class="grow"><b class="r-${it.r}">${esc(it.n)}</b><small>${sl ? WF.SLOTS.find(x => x.id === sl).n + ' · ' : ''}item level ${it.ilvl}</small></span><span class="chev">›</span></div>`;
+    dlg('Smithy', `<p>The forge roars. <b>${s.gold} gold</b> · ${WF.MATS.ore.n} ${s.inv.ore || 0} · ${WF.MATS.scrap.n} ${s.inv.scrap || 0} · ${WF.MATS.gem.n} ${s.inv.gem || 0}</p>
+      <p class="note">Upgrade raises an item one level (up to your level + 2). Reforge rolls new bonuses. Salvage breaks spare gear down into ore, scrap and sometimes gems. Mines and the Iron Peaks give ore.</p>
+      <h4>Equipped</h4>${eq.map(row).join('') || '<p class="note">Nothing equipped.</p>'}<h4>Pack</h4>${s.bag.map(it => row([it, null])).join('') || '<p class="note">Your pack is empty.</p>'}`,
+      [{ t: 'Leave' }], WF.SPRITES.place('mine', 64));
+    $('#dbody').onclick = e => { const b = e.target.closest('[data-sm]'); if (b) smithItem(b.dataset.sm, place); };
+  }
+  function smithItem(uid, place) {
+    const s = S(), it = Object.values(s.eq).find(x => x && x.uid === uid) || s.bag.find(x => x.uid === uid); if (!it) return smithy(place);
+    const inBag = s.bag.includes(it), up = WF.Smith.canUpgrade(s, it), rf = WF.Smith.canReforge(s, it), uc = WF.Smith.upgradeCost(it);
+    const next = WF.Smith.raise(U.clone(it)), diff = WF.Items.lines(next).map(([k, v], i) => { const o = WF.Items.lines(it)[i]; return o && o[1] !== v ? `${k} ${o[1]} → <b>${v}</b>` : ''; }).filter(Boolean).join(' · ');
+    const y = WF.Smith.salvageYield(it);
+    const html = itemHtml(it) + `<h4>Upgrade to item level ${it.ilvl + 1}</h4><p class="note">${up.ok || up.cost ? `Cost: ${costText(uc)}.${diff ? '<br>' + diff : ''}` : up.why}${!up.ok && up.cost ? `<br><span style="color:#a8321f">${up.why}</span>` : ''}</p>` +
+      (it.r !== 'common' && !it.named ? `<h4>Reforge</h4><p class="note">New random bonus attributes. Cost: ${costText(WF.Smith.reforgeCost(it))}.${rf.ok ? '' : `<br><span style="color:#a8321f">${rf.why}</span>`}</p>` : '') +
+      (inBag ? `<h4>Salvage</h4><p class="note">Gives ${costText(y.out)}${y.shard ? `, ${y.shard} ${WF.MATS.shard.n}` : ''}${y.gem ? `, ${Math.round(y.gem * 100)}% chance of a gem` : ''}. The item is gone.</p>` : '');
+    const done = msg => { toast(msg); WF.UI.hud(); WF.UI.save(); WF.World.refreshHero && WF.World.refreshHero(); };
+    const btns = [{ t: 'Upgrade', c: 'gold', dis: !up.ok, f: () => { const r = WF.Smith.upgrade(s, it); done(r.ok ? `${it.n} is now item level ${it.ilvl}.` : r.why); smithItem(uid, place); } }];
+    if (it.r !== 'common' && !it.named) btns.push({ t: 'Reforge', dis: !rf.ok, f: () => { const r = WF.Smith.reforge(s, it); done(r.ok ? 'New bonuses forged.' : r.why); smithItem(uid, place); } });
+    if (inBag) btns.push({ t: 'Salvage', c: 'red', f: () => { const r = WF.Smith.salvage(s, uid); done(r.ok ? `Salvaged: ${costText(r.got)}.` : r.why); smithy(place); } });
+    btns.push({ t: 'Back', f: () => smithy(place) });
+    dlg('Smithy', html, btns, `<span style="color:${rcol(it.r)}">${WF.ART.icon(itemIcon(it), 36)}</span>`);
+  }
+
+  /* ---------- backup ---------- */
+  async function saveBackup() {
+    const s = S(); s.lastBackup = Date.now();
+    const name = `wayfarer-${s.name.replace(/[^A-Za-z0-9]+/g, '-').toLowerCase()}-lv${s.lvl}-${U.today()}.wayfarer`;
+    const blob = new Blob([WF.Save.exportText(s)], { type: 'application/json' });
+    try {
+      const file = new File([blob], name, { type: 'application/json' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'Wayfarer backup' }); toast('Backup shared. Keep it somewhere safe.'); WF.UI.refresh(); return; }
+    } catch (e) { if (e && e.name === 'AbortError') return; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000); toast('Backup saved to your downloads.'); WF.UI.refresh();
+  }
+  function loadBackup(file) {
+    if (!file) return; const r = new FileReader();
+    r.onload = () => {
+      const res = WF.Save.importText(r.result); if (!res.ok) return toast(res.why);
+      dlg('Load this backup?', `<p><b>${esc(res.S.name)}</b>, level ${res.S.lvl}, ${res.S.gold} gold.</p><p>Your current hero (${esc(S().name)}, level ${S().lvl}) will be replaced.</p>`,
+        [{ t: 'Load it', c: 'red', f: () => { res.S.battle = null; WF.App.frozen = true; WF.Save.write(res.S); location.reload(); } }, { t: 'Cancel' }]);
+    };
+    r.readAsText(file);
   }
 
   /* ---------- sheet routing ---------- */
@@ -214,9 +278,15 @@ WF.Screens = (() => {
     else if (d.mapstyle) WF.World.setMapStyle(d.mapstyle);
     else if (d.practice) WF.World.setPractice(d.practice === 'on');
     else if (d.fog) WF.World.setFog(d.fog === 'on');
-    else if (d.reset) return dlg('Start a new game?', '<p>Your hero, items and all progress will be lost.</p>', [{ t: 'Yes, start over', c: 'red', f: () => { WF.Save.wipe(); location.reload(); } }, { t: 'Cancel' }]);
+    else if (d.deed) { const r = WF.Deeds.claim(s, d.deed); if (r.ok) { WF.Sfx.play('coin'); toast(`Deed earned: ${r.d.n}! +${WF.Deeds.rwText(r.d.rw)}.`); } }
+    else if (d.snd) WF.Sfx.set(d.snd === 'on');
+    else if (d.buzz) WF.Sfx.setBuzz(d.buzz === 'on');
+    else if (d.install) { const p = WF.App.install; if (p) { p.prompt(); p.userChoice.finally(() => { WF.App.install = null; WF.UI.refresh(); }); } return; }
+    else if (d.backup === 'save') return saveBackup();
+    else if (d.backup === 'load') { const f = $('#bkFile'); f.value = ''; f.onchange = () => loadBackup(f.files[0]); return f.click(); }
+    else if (d.reset) return dlg('Start a new game?', '<p>Your hero, items and all progress will be lost.</p>', [{ t: 'Yes, start over', c: 'red', f: () => { WF.App.frozen = true; WF.Save.wipe(); location.reload(); } }, { t: 'Cancel' }]);
     WF.UI.refresh();
   });
 
-  return { creation, render, itemDlg, itemHtml, trader, typeName };
+  return { creation, render, itemDlg, itemHtml, trader, typeName, smithy };
 })();

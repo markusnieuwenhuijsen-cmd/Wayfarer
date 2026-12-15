@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Wayfarer</title>
 <meta name="theme-color" content="#120e0a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Wayfarer">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Alegreya+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -55,6 +62,7 @@
 <div id="map"></div>
 <div id="fog"></div>
 <canvas id="air" aria-hidden="true"></canvas>
+<section id="guide" hidden aria-live="polite"></section>
 <svg id="compass" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="#5a4228" stroke-width="1.2"><circle cx="50" cy="50" r="30"/><circle cx="50" cy="50" r="26" stroke-dasharray="2 3"/></g><path d="M50 8L56 44L50 50L44 44Z" fill="#7a2a1a"/><path d="M50 92L56 56L50 50L44 56Z" fill="#5a4228"/><path d="M8 50L44 44L50 50L44 56Z" fill="#5a4228"/><path d="M92 50L56 44L50 50L56 56Z" fill="#5a4228"/><path d="M50 8L50 50L44 44ZM50 92L50 50L56 56ZM8 50L50 50L44 56ZM92 50L50 50L56 44Z" fill="#e9dcbc" opacity=".45"/><circle cx="50" cy="50" r="3" fill="#c9a253" stroke="#5a4228"/><text x="50" y="6" text-anchor="middle" font-family="Cinzel,serif" font-size="9" font-weight="900" fill="#5a4228">N</text></svg>
 <header id="hud">
   <div id="hudc" class="frame">
@@ -118,8 +126,11 @@
 <script src="js/engine/character.js"></script>
 <script src="js/engine/items.js"></script>
 <script src="js/engine/combat.js"></script>
+<script src="js/engine/smith.js"></script>
+<script src="js/engine/deeds.js"></script>
 <script src="js/engine/save.js"></script>
 <script src="js/ui/core.js"></script>
+<script src="js/ui/sound.js"></script>
 <script src="js/ui/screens.js"></script>
 <script src="js/ui/combat.js"></script>
 <script src="js/world/cartography.js"></script>
@@ -130,6 +141,7 @@
 <script src="js/world/life.js"></script>
 <script src="js/world/delve.js"></script>
 <script src="js/world/map.js"></script>
+<script src="js/ui/guide.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

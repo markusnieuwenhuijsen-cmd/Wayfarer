@@ -192,7 +192,7 @@ WF.World = (() => {
   function discover() {
     const s = S(); if (!pos) return;
     for (const p of places) if (!s.seen[p.id] && U.hav(pos[0], pos[1], p.lat, p.lon) <= W().placeRange) {
-      s.seen[p.id] = 1; const x = WF.CONFIG.explore.discoverXp(s.lvl);
+      s.seen[p.id] = 1; const x = WF.CONFIG.explore.discoverXp(s.lvl); WF.Sfx.play('chime');
       toast(`Discovered: ${PT[p.k].n}${p.nm ? ' (' + p.nm + ')' : ''}. +${x} XP`); WF.UI.xp(x, 'discover'); WF.UI.save();
     }
   }
@@ -284,7 +284,7 @@ WF.World = (() => {
   }
 
   /* ---------- places ---------- */
-  function visit(p) { const s = S(); WF.UI.ensureQ(); if (!s.q.v.includes(p.id)) { s.q.v.push(p.id); WF.UI.qAdd('visit', 1); } }
+  function visit(p) { const s = S(); WF.UI.ensureQ(); WF.Char.bump(s, 'uses'); if (!s.q.v.includes(p.id)) { s.q.v.push(p.id); WF.UI.qAdd('visit', 1); } }
   function tapPlace(p) {
     if (S().battle) return;
     if (!p.shown) return dlg('Uncharted', '<p>Something lies hidden in the fog here. Walk closer to find out what it is.</p>', [{ t: 'Close' }]);
