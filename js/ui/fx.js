@@ -57,11 +57,19 @@ WF.FX = (() => {
     }
     carry = (carry + d) % SP;
   }
+  /* rewards rise from the hero on the map when you come back from a fight */
+  function rise(lines) {
+    const me = document.querySelector('.me-mk'); if (!me) return;
+    const r = me.getBoundingClientRect(), box = document.createElement('div'); box.className = 'rise';
+    box.style.left = (r.left + r.width / 2) + 'px'; box.style.top = (r.top - 6) + 'px';
+    box.innerHTML = lines.map((t, i) => `<b class="${/XP/.test(t) ? 'xp' : 'gp'}" style="animation-delay:${i * 180}ms">${t}</b>`).join('');
+    document.body.append(box); setTimeout(() => box.remove(), 2600);
+  }
   function init() {
     for (const id of ['bHp', 'eHp', 'pHp']) ghost(document.getElementById(id)); counter(document.getElementById('hGold'));
     tod(); setInterval(tod, 60000); clouds();
     const sp = document.getElementById('splash'); if (sp) setTimeout(() => { sp.classList.add('gone'); setTimeout(() => sp.remove(), 700); }, calm ? 0 : 900);
   }
   if (typeof document !== 'undefined') document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', init) : init();
-  return { levelUp, ghost, steps, tod };
+  return { levelUp, ghost, steps, tod, rise };
 })();

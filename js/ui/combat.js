@@ -302,7 +302,8 @@ WF.BattleUI = (() => {
     const b = B(), s = S();
     /* the battle fades back into the map instead of vanishing */
     const bt = $('#battle'); bt.classList.add('leaving'); $('#pArt').classList.remove('cheer');
-    setTimeout(() => { if (!S().battle) { bt.hidden = true; $('#result').hidden = true; } bt.classList.remove('leaving'); }, 380);
+    const gain = b.won && b.last ? [`+${b.last.xp} XP`, `+${b.last.gold} gold`] : null;
+    setTimeout(() => { if (!S().battle) { bt.hidden = true; $('#result').hidden = true; if (gain && WF.FX.rise) WF.FX.rise(gain); } bt.classList.remove('leaving'); }, 380);
     if (b.won) { WF.UI.qAdd('kill', b.won.length); for (const k of b.won) for (const q of WF.Char.storyKill(s, k)) WF.UI.toast(`Calling quest complete: ${q.n}. Claim your reward in Quests.`); for (const k of b.won) if (WF.Places.kill(s, k)) WF.UI.toast('Bounty complete! Claim your reward in Quests.'); }
     s.battle = null; WF.World.onBattleEnd(b);
     WF.UI.hud(); WF.UI.save(true);

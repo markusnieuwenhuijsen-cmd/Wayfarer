@@ -51,12 +51,12 @@ WF.Delve = (() => {
     const st = WF.Char.stats(s), hp = `<small>Health ${Math.round(s.hp)}/${st.hp}</small>`;
     if (boss) {
       return WF.UI.dlg(d.name, `<div class="dv-bar">${bar}</div>${note ? `<p class="dv-note">${note}</p>` : ''}<p>The last stair ends at a great door. Behind it waits the master of this place.</p><div class="row">${WF.SPRITES.monster(B.boss, 56)}<div class="grow"><b>${s.kills[B.boss] ? WF.MONSTERS[B.boss].n : 'Unknown horror'}</b>${hp}</div></div>`,
-        [{ t: 'Face the boss', c: 'red', f: () => go('boss') }, { t: 'Leave the ruins', f: leave }], WF.SPRITES.place('ruins', 64));
+        [{ t: 'Face the boss', c: 'red', f: () => go('boss') }, { t: 'Leave the ruins', f: leave }], WF.SPRITES.place('ruins', 64), 'dungeon');
     }
     const [a, b] = doors(d, s.lvl);
     const door = (k, side) => `<button type="button" class="door" data-door="${k}"><span class="dn">${side} door</span><span>${DOORS[k].hint}</span></button>`;
     WF.UI.dlg(d.name, `<div class="dv-bar">${bar}</div>${note ? `<p class="dv-note">${note}</p>` : ''}<p>Room ${d.room + 1} of ${ROOMS}. Two doors lead deeper. ${hp}</p><div class="doors">${door(a, 'Left')}${door(b, 'Right')}</div>`,
-      [{ t: 'Leave the ruins', f: leave }], WF.SPRITES.place('ruins', 64));
+      [{ t: 'Leave the ruins', f: leave }], WF.SPRITES.place('ruins', 64), 'dungeon');
     document.getElementById('dbody').onclick = e => { const t = e.target.closest('[data-door]'); if (t) go(t.dataset.door); };
   }
   function go(k) {

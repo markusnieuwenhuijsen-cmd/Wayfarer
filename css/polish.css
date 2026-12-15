@@ -505,3 +505,7 @@ h4 .hi{width:22px;height:22px;flex:none;padding:3px;border-radius:50%;color:#f3e
 @keyframes lunge2{0%{transform:none}20%{transform:translateY(-10px) scale(.95,1.05)}45%{transform:translate(-16px,26px) scale(1.15,.95)}75%{transform:translate(-3px,4px) scale(1.02)}100%{transform:none}}
 #pArt.pdodge .spr{animation:pdodge2 .5s cubic-bezier(.3,.7,.3,1)}
 @keyframes pdodge2{0%{transform:none}35%{transform:translateX(-30px) skewX(10deg) scale(.95);opacity:.55}100%{transform:none}}
+.rise{position:fixed;z-index:900;transform:translateX(-50%);display:grid;justify-items:center;gap:2px;pointer-events:none}
+.rise b{font:900 18px var(--serif);text-shadow:0 2px 0 #1a120a,0 0 8px #000a,0 0 2px #000;opacity:0;animation:rise 2s ease-out forwards}
+.rise .xp{color:#9fd0ff}.rise .gp{color:#ffd36a}
+@keyframes rise{0%{opacity:0;transform:translateY(10px) scale(.7)}15%{opacity:1;transform:translateY(0) scale(1.1)}25%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:translateY(-44px)}}
