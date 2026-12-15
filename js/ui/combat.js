@@ -58,11 +58,21 @@ WF.BattleUI = (() => {
     d.innerHTML = Array.from({ length: 18 }, () => `<i style="left:${U.ri(30, 78)}%;top:${U.ri(30, 85)}%;--dx:${U.ri(-30, 30)}px;--t:${U.ri(700, 1400)}ms;--dl:${U.ri(0, 300)}ms"></i>`).join('');
     st.append(d); setTimeout(() => d.remove(), 1800);
   }
+  /* a spell flies from your foe to you; elements have their own colour */
+  const ELC = { fire: '#ff8a3a', frost: '#9fe0ff', storm: '#e8f4ff', nature: '#8fe060', holy: '#fff1a0', arcane: '#c48aff', shadow: '#9a7ab8' };
+  function bolt(el) {
+    const st = $('#stage'), d = document.createElement('div'); d.className = 'bolt'; d.style.setProperty('--c', ELC[el] || ELC.arcane);
+    st.append(d); setTimeout(() => d.remove(), 520);
+  }
+  function impact(el) {
+    const p = $('#pArt'), d = document.createElement('div'); d.className = 'impact'; d.style.setProperty('--c', ELC[el] || '#fff');
+    d.innerHTML = Array.from({ length: 7 }, (_, i) => `<i style="--a:${i * 51 + U.ri(-10, 10)}deg"></i>`).join(''); p.append(d); setTimeout(() => d.remove(), 650);
+  }
   /* bosses, elites and champions are announced */
   function herald(E) {
     if (E.tier === 'normal' && !E.champ) return;
     const h = document.createElement('div'); h.className = 'herald ' + E.tier;
-    h.innerHTML = `<small>${E.champ ? 'Champion' : WF.CONFIG.tiers[E.tier].label}</small><b>${esc(E.n)}</b>`;
+    h.innerHTML = E.rage ? `<small>The boss</small><b>is enraged!</b>` : `<small>${E.champ ? 'Champion' : WF.CONFIG.tiers[E.tier].label}</small><b>${esc(E.n)}</b>`;
     $('#stage').append(h); setTimeout(() => h.remove(), 2300);
     if (E.tier === 'boss') WF.Sfx.play('lose');
   }
@@ -83,7 +93,7 @@ WF.BattleUI = (() => {
 
   function render() {
     const b = B(), s = S(), E = b.E, P = b.P, M = WF.MONSTERS[E.key];
-    $('#battle').className = E.tier === 'normal' ? '' : E.tier;
+    $('#battle').className = (E.tier === 'normal' ? '' : E.tier) + (E.enraged ? ' enraged' : '');
     $('#eName').innerHTML = `${esc(E.n)}${E.tier !== 'normal' ? `<span class="tierb ${E.tier}">${WF.CONFIG.tiers[E.tier].label}</span>` : ''}`;
     $('#eRound').textContent = `Lv ${E.lvl} · ${WF.FAMILIES[E.fam].n}${b.opts.dungeon ? ` · ${b.qi + 1}/${b.q.length}` : ''} · Round ${b.round}`;
     $('#eHp').style.width = 100 * E.hp / E.max + '%'; $('#eHpT').textContent = `${E.hp}/${E.max}`;
@@ -184,7 +194,9 @@ WF.BattleUI = (() => {
         if (e.heal === 0) return;
         host.append(p); setTimeout(() => p.remove(), 1000); WF.Sfx.ev(e);
         const anim = (el, c) => { el.classList.remove(c); void el.offsetWidth; el.classList.add(c); };
-        if ((e.v || e.dodge || e.miss) && e.to === 'P' && !e.dot) anim($('#eArt'), 'lunge');
+        if ((e.v || e.dodge || e.miss) && e.to === 'P' && !e.dot && !e.h) { if (e.spell) { anim($('#eArt'), 'casting'); bolt(e.el); } else anim($('#eArt'), 'lunge'); }
+        if (e.v && e.to === 'P' && e.el && !e.dot) impact(e.el);
+        if (e.enrage) { $('#battle').classList.add('enraged'); herald({ tier: 'boss', n: 'Enraged!', rage: 1 }); }
         if (e.v && !e.dot) anim(e.to === 'E' ? $('#eArt') : $('#pBox'), 'hit');
         if (e.v && e.to === 'E' && !e.dot) sparks(e.crit);
         if (e.v && e.to === 'P' && !e.dot) { anim($('#battle'), 'hurt'); anim($('#pArt'), 'phit'); }

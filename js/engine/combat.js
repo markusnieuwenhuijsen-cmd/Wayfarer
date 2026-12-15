@@ -189,6 +189,8 @@ WF.Combat = (() => {
   /* ---------- enemy actions ---------- */
   function enemyAct(B, S, mv, def) {
     const P = B.P, E = B.E;
+    /* bosses fly into a rage when badly hurt: they hit harder for the rest of the fight */
+    if (E.tier === 'boss' && !E.enraged && E.hp > 0 && E.hp <= E.max * .5) { E.enraged = 1; ev(B, { enrage: 1 }); log(B, `${E.n} is enraged! Its blows grow heavier.`, 'e'); }
     if (mv.intent === 'guard') { log(B, `${E.n} holds its guard.`, 'e'); return; }
     if (mv.intent === 'prepare') { log(B, `${E.n} is ready to unleash ${move(E, mv.then).n}!`, 'e'); return; }
     if (mv.heal) { const h = heal(B, E, E.max * mv.heal, false); ev(B, { to: 'E', heal: h }); log(B, `${E.n}: ${mv.n}, +${h} health.`, 'e'); }
@@ -200,7 +202,7 @@ WF.Combat = (() => {
       let ch = C().dodgeBase + (P.st.eva - E.acc) * 1.2 + (kind === 'heavy' ? C().dodgeHeavy : kind === 'quick' ? C().dodgeQuick : spell ? C().dodgeSpell : 0) + (def.bonus || 0) + (has(P, 'stealth') ? 20 : 0);
       dodged = U.chance(U.clamp(ch, C().dodgeMin, C().dodgeMax) / 100);
       if (dodged) {
-        ev(B, { to: 'P', dodge: 1 }); log(B, `You dodge ${mv.n}!`, 'g');
+        ev(B, { to: 'P', dodge: 1, spell, el: mv.el || null }); log(B, `You dodge ${mv.n}!`, 'g');
         gainMom(B, (kind === 'heavy' ? C().momentum.dodgeHeavy : C().momentum.dodgeOther) + (P.stance === 'defensive' ? C().stance.defensive.momentumBonus : 0) + (def.momentum || 0), 'dodge');
         return;
       }
@@ -209,15 +211,15 @@ WF.Combat = (() => {
     const blocking = def?.type === 'block';
     let total = 0, landed = 0, crits = 0;
     for (let h = 0; h < hits; h++) {
-      if (!spell && !blocking) { const hc = U.clamp(C().hitBase + E.acc - P.st.eva - (has(P, 'stealth') ? 40 : 0), C().hitMin, C().hitMax); if (!U.chance(hc / 100)) { ev(B, { to: 'P', miss: 1 }); continue; } }
+      if (!spell && !blocking) { const hc = U.clamp(C().hitBase + E.acc - P.st.eva - (has(P, 'stealth') ? 40 : 0), C().hitMin, C().hitMax); if (!U.chance(hc / 100)) { ev(B, { to: 'P', miss: 1, spell, el: mv.el || null }); continue; } }
       landed++;
       let raw = E.atk * mv.m * (1 + (U.rand() * 2 - 1) * C().variance);
       if (U.chance(.05)) { raw *= 1.5; crits++; }
       raw *= 1 - mitig(spell ? P.st.mres : P.st.def, E.lvl);
-      raw *= mult(E, 'dealt') * mult(P, 'taken') * C().stance[P.stance].taken;
+      raw *= mult(E, 'dealt') * mult(P, 'taken') * C().stance[P.stance].taken * (E.enraged ? 1.2 : 1);
       if (blocking) raw *= 1 - (spell ? (def.mult ? .5 : C().block.spell) : Math.min(.92, (def.mult || C().block.phys) + P.st.blockBonus));
       const dmg = Math.max(1, Math.round(raw)), real = hurt(P, dmg); total += dmg;
-      ev(B, { to: 'P', v: dmg, crit: false, block: blocking });
+      ev(B, { to: 'P', v: dmg, crit: false, block: blocking, spell, el: mv.el || null, h });
       if (!spell && P.st.passives.includes('thorns')) hurt(E, Math.round(dmg * .15));
       if (mv.leech) heal(B, E, dmg * mv.leech, false);
     }

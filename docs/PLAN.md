@@ -162,3 +162,17 @@ Browsertest (Playwright, 390×844 en 360×640): karakter maken, kaart, monster a
 - Rugzak: ▲ bij items die beter zijn dan wat je draagt. Wapens alleen voor je huidige klasse.
 - Trader: "All common items" in één keer verkopen.
 - Eerste gevecht: 3 tips (intent, acties, momentum en stance). Ervaren helden met meer dan 10 overwinningen slaan ze over.
+
+## Update: monsters en uiterlijk
+- **Opnieuw getekend:** Mountain Giant (rotshuid, kristallen, stenen knots), Bandit Warlord (helm met pluim, vachtmantel, slagzwaard), beer en direwolf.
+- **Nieuwe monsters:** Bog Toad, Thornling, Ash Hound, Crag Harpy, plus de elites Bog Hag en Elder Stag. In totaal nu 32 soorten.
+- **Biome-varianten:** dezelfde soort ziet er per land anders uit, bijvoorbeeld sneeuwwolf, moerasspin, verkoold skelet en ijsbeer (`VAR` in `sprites.js`).
+- **Op de kaart:** bewegen per soort (ademen, wiegen, zweven, flakkeren, vliegen met vleugelslag), huppelen tijdens het rondzwerven, een stofwolk bij verschijnen en pulserende aura's. Elites en bosses zijn groter. Dagdieren slapen 's nachts (zzz); val je ze aan, dan kunnen ze de eerste ronde niets doen.
+- **Gevechten:**
+  - Een geschilderde achtergrond per biome, in de kerker en 's nachts (`js/data/scenes.js`).
+  - Vijanden bewegen ook stilstaand, en elke intent is te zien: aanloop met rode gloed, toverkring, blauwe schildgloed, laden.
+  - Vonken bij treffers, as bij een overwinning, een aankondiging voor boss, elite en champion.
+  - Casters schieten gekleurde bollen; elementen geven een inslag op je held.
+- **Statuseffecten zichtbaar:** vlammen, gifbubbels, bloeddruppels, ijsblok, sterren, doelwit, schildbel en groene plusjes.
+- **Bosses worden woedend** onder 50% HP: +20% schade en een rode gloed.
+- **Bestiarium:** tik op een monster voor een pagina met verhaal, waar het leeft, zwaktes, aanvallen en varianten.

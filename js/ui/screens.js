@@ -30,7 +30,7 @@ WF.Screens = (() => {
     const attrs = WF.ATTRS.map(x => `<div title="${x.d}"><small>${x.n}</small><b>${a[x.id]}</b>${s.free ? `<button type="button" class="gold" data-attr="${x.id}" aria-label="Add a point to ${x.n}">+</button>` : ''}</div>`).join('');
     const stats = WF.STATS.filter(x => !['str', 'dex', 'int', 'vit'].includes(x.id)).map(x => `<div title="${x.d}"><span>${x.n}</span><b>${fmtStat(x.id, st[x.id])}</b></div>`).join('');
     const tree = skillTree(s);
-    const book = Object.entries(WF.MONSTERS).map(([k, M]) => { const n = s.kills[k] || 0; return `<div class="${n ? '' : 'unk'}" title="${n ? esc(M.d) : ''}">${WF.SPRITES.monster(k, 64)}<b>${n ? M.n : '???'}</b><small>${n ? n + ' defeated' : (M.tiers || ['normal'])[0] === 'normal' ? 'Unknown' : 'Rare foe'}</small></div>`; }).join('');
+    const book = Object.entries(WF.MONSTERS).map(([k, M]) => { const n = s.kills[k] || 0; return `<div class="${n ? '' : 'unk'}" data-beast="${k}" role="button" tabindex="0">${WF.SPRITES.monster(k, 64)}<b>${n ? M.n : '???'}</b><small>${n ? n + ' defeated' : (M.tiers || ['normal'])[0] === 'normal' ? 'Unknown' : 'Rare foe'}</small></div>`; }).join('');
     return [esc(s.name), `
       <div class="heroc"><div class="em">${WF.SPRITES.dollBust(s, 64)}</div><div><b style="font-family:var(--serif);color:var(--gold2)">${c.n} · level ${s.lvl}</b><small>${need}</small><small>${c.tag}</small></div></div>
       <h4>Attributes${s.free ? ` · <span style="color:#a8321f">${s.free} point${s.free > 1 ? 's' : ''} to spend</span>` : ''}</h4>
@@ -43,6 +43,22 @@ WF.Screens = (() => {
       <h4 id="deedsH">Deeds · ${Object.keys(s.deeds || {}).length}/${WF.Deeds.list.length}</h4>${deeds(s)}
       <h4>Retrain</h4><p class="note">Get back every attribute and skill point to spend again.</p><button type="button" data-retrain="1" ${s.gold >= WF.Char.retrainCost(s) ? '' : 'disabled'}>Retrain for ${WF.Char.retrainCost(s)} gold</button>
       <h4>Bestiary · ${Object.keys(s.kills).length}/${Object.keys(WF.MONSTERS).length}</h4><div class="book">${book}</div>`];
+  }
+
+  /* ---------- bestiary page: what you know about a creature ---------- */
+  function beast(k) {
+    const s = S(), M = WF.MONSTERS[k], n = s.kills[k] || 0, F = WF.FAMILIES[M.fam], tier = (M.tiers || ['normal'])[0];
+    const lands = WF.BIOME_ORDER.filter(b => WF.BIOMES[b].spawns[k] || WF.BIOMES[b].boss === k).map(b => WF.BIOMES[b].short);
+    const vars = WF.BIOME_ORDER.filter(b => WF.SPRITES.variant(k, b));
+    const list = a => a && a.length ? a.join(', ') : 'none';
+    const weak = [...new Set([...(M.weak || []), ...(F.weak || [])])], res = [...new Set([...(M.resist || []), ...(F.resist || [])])], imm = [...new Set([...(M.immune || []), ...(F.immune || [])])];
+    const moves = M.moves.filter(m => m.w > 0 || n >= 3).map(m => `<li><b>${m.n}</b> <small>· ${WF.INTENTS[m.intent].n}${m.src === 'spell' ? ' · spell' : ''}${m.el ? ' · ' + m.el : ''}</small></li>`).join('');
+    const html = `<div class="beast-hero">${WF.SPRITES.monster(k, 170)}</div>
+      <p class="note">${esc(M.d)}</p>
+      <div class="row"><div class="grow"><b>${F.n}${tier !== 'normal' ? ' · ' + WF.CONFIG.tiers[tier].label : ''}</b><small>${lands.length ? 'Lives in: ' + lands.join(', ') : 'Wanders where it will'}${M.night ? ' · comes out at night' : ''}</small></div><b>${n}×</b></div>` +
+      (n ? `<h4>Weaknesses</h4><p class="note"><span style="color:#2f8a46">Weak to: ${list(weak)}</span><br>Resists: ${list(res)}<br>Immune to: ${list(imm)}</p><h4>Moves${n < 3 ? ' (defeat 3 to learn its rarer tricks)' : ''}</h4><ul class="moves">${moves}</ul>` : '<p class="note">Defeat one to learn its weaknesses and moves.</p>') +
+      (vars.length ? `<h4>Seen in other lands</h4><div class="vars">${vars.map(b => `<div>${WF.SPRITES.monster(k, 72, '', b)}<small>${WF.BIOMES[b].short}</small></div>`).join('')}</div>` : '');
+    dlg(n ? M.n : '???', html, [{ t: 'Close' }]);
   }
 
   /* ---------- deeds: claimable first, then the next goal of each line, then the done ones ---------- */
@@ -276,7 +292,7 @@ WF.Screens = (() => {
     $('#sTitle').textContent = title; $('#sbody').innerHTML = html;
   }
   $('#sbody').addEventListener('click', e => {
-    const b = e.target.closest('button'); if (!b) return; const d = b.dataset, s = S();
+    const b = e.target.closest('button,[data-beast]'); if (!b) return; const d = b.dataset, s = S();
     if (d.attr) WF.Char.spend(s, d.attr);
     else if (d.bclaim) { const r = WF.Places.claim(s); if (r.ok) { toast(`Bounty paid: ${r.b.gold} gold${r.it ? ' and ' + r.it.n : ''}.`); WF.UI.xp(r.b.xp, 'quest'); } }
     else if (d.learn) { const r = WF.Char.learn(s, d.learn), n = WF.ABILITIES[d.learn].n; toast(!r.ok ? r.why : r.rank === 1 ? `Learned: ${n}.` : r.rank === WF.Skills.MAX ? `${n} mastered!` : `${n} is now rank ${r.rank}.`); }
@@ -292,6 +308,7 @@ WF.Screens = (() => {
     else if (d.practice) WF.World.setPractice(d.practice === 'on');
     else if (d.fog) WF.World.setFog(d.fog === 'on');
     else if (d.main) { const r = WF.Main.claim(s); if (r.ok) { WF.Sfx.play('level'); dlg(r.end ? 'The Hollow Crown' : `Chapter complete: ${r.c.n}`, `<p>${r.end ? 'The last shard clicks into place. The crown is cold, then warm, then yours. Far beneath the hills, something old falls silent.' : 'Another step on the road. The story continues in your Quests.'}</p><p><b>Reward:</b> ${r.got.join(', ')}.</p>`, [{ t: 'Onwards' }]); WF.UI.xp(60 + 25 * s.lvl, 'quest'); } else if (r.why) toast(r.why); }
+    else if (d.beast) return beast(d.beast);
     else if (d.deed) { const r = WF.Deeds.claim(s, d.deed); if (r.ok) { WF.Sfx.play('coin'); toast(`Deed earned: ${r.d.n}! +${WF.Deeds.rwText(r.d.rw)}.`); } }
     else if (d.snd) WF.Sfx.set(d.snd === 'on');
     else if (d.buzz) WF.Sfx.setBuzz(d.buzz === 'on');

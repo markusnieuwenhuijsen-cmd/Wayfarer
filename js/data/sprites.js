@@ -339,6 +339,35 @@ WF.SPRITES = (() => {
     s('M80 94Q100 108 120 94Q118 82 100 78Q82 82 80 94Z', p.ruff) + l('M84 90l4 6M92 92l2 6M100 92v6M108 92l-2 6M116 90l-4 6', p.dark, 1.4, .7) +
     s('M92 86Q88 64 100 56Q114 54 116 68Q114 82 106 88Z', p.head) + s('M112 62L132 70Q128 82 114 76Z', p.beak, 1.8) + l('M114 72L126 74', O, 1.4) + e(106, 66, 2.2, 'R');
 
+  /* a hunched marsh witch with a lantern staff */
+  const hag = (p) => ground(54) +
+    l('M138 182L150 40', O, 7) + l('M138 182L150 40', p.wood, 4) + l('M150 40Q160 30 158 18', p.wood, 3) +
+    `<circle cx="154" cy="56" r="22" fill="url(#wfGlowG)" opacity=".9"/>` + s('M146 48h16l-2 18h-12Z', '#3e3a2a', 1.6) + f('M149 52h10v10h-10Z', '#d8ff9a') +
+    s('M66 92Q96 76 126 96L144 178Q100 190 54 178Z', p.robe) + l('M60 160l8 18M78 168l4 14M118 168l-2 14M136 162l-6 16', '#00000040', 2) +
+    f('M70 120Q96 132 128 120L132 140Q96 150 66 140Z', p.shawl, .9) + l('M64 120Q96 134 132 120', p.shawl, 3) +
+    s('M70 100Q50 120 56 142L68 140Q66 124 80 112Z', p.robe) + circ(60, 144, 7, p.skin, 1.6) + l('M54 148l-4 6M60 150l-1 7M66 148l2 6', p.skin, 2) +
+    s('M120 104Q140 100 146 76L138 72Q132 90 116 94Z', p.robe) + circ(142, 76, 7, p.skin, 1.6) +
+    s('M86 52Q104 40 118 56Q126 74 118 94Q104 102 90 96Q78 84 86 52Z', p.skin) +
+    s('M80 64Q76 30 100 26Q126 26 128 56Q120 46 102 46Q90 48 84 70Z', p.hair) + l('M84 60Q74 90 70 112M126 58Q132 84 130 104', p.hair, 4) +
+    s('M110 70L124 80L112 84Z', p.skin, 1.6) + f('M102 88Q110 92 116 88', O) + f('M104 89l2 3 2-3Z', '#f4ecd8') +
+    e(102, 66, 2.4, 'G') + e(114, 66, 2, 'G') + f('M97 60l10-2', O) +
+    s('M84 38L100 4L120 34Q102 28 84 38Z', p.hat, 2) + s('M68 42Q100 26 136 40Q102 48 68 42Z', p.hat, 2);
+
+  /* a great stag of the old woods, antlers lit with spirit-light */
+  const stag = (p) => ground(74) +
+    s('M148 136L154 180H168L166 132Z', p.dark) + s('M104 140L100 180H114L120 140Z', p.dark) +
+    s('M70 118Q56 88 50 62Q62 50 86 46Q96 72 116 100Z', p.fur) +
+    s('M62 116Q66 80 110 80Q156 78 172 98Q184 118 174 142L164 148Q120 158 80 148Q60 136 62 116Z', p.fur) +
+    f('M78 140Q120 156 164 144Q154 158 120 160Q90 158 78 140Z', p.belly, .75) + l('M100 92l4 12M120 88l2 12M142 90l0 12M158 100l-2 10', p.dark, 2.2, .55) +
+    s('M80 140L74 180H90L96 144Z', p.fur) + s('M138 144L140 180H156L154 140Z', p.fur) + f('M72 178h18v6H72ZM98 178h18v6H98ZM138 178h18v6h-18ZM152 178h18v6h-18Z', '#2a1d14') +
+    s('M172 100Q190 92 192 112Q184 118 174 112Z', p.fur, 1.8) + f('M180 102q6 0 8 6', p.belly) +
+    f('M60 84Q52 100 60 116Q68 106 72 118Q78 104 86 114Q90 100 98 104Q88 86 76 80Z', p.ruff) + l('M64 96l4 10M74 92l4 12M84 96l2 8', p.dark, 1.4, .5) +
+    s('M36 54Q40 34 62 32Q80 34 84 50Q80 66 62 72Q48 74 34 68Q26 62 36 54Z', p.fur) + s('M32 64Q22 66 26 74Q32 78 42 72Z', p.dark, 1.6) +
+    s('M70 32L82 18L86 36Z', p.fur, 1.8) + f('M75 30l6-8 2 10Z', p.belly, .6) + e(54, 48, 2.6, 'B') +
+    `<g>${l('M58 34Q48 16 54 -2M54 22L36 14M52 10L40 -2M50 26L30 26M70 32Q90 14 112 6M86 20L92 2M100 12L112 -2M98 14L120 16', O, 7)}${l('M58 34Q48 16 54 -2M54 22L36 14M52 10L40 -2M50 26L30 26M70 32Q90 14 112 6M86 20L92 2M100 12L112 -2M98 14L120 16', p.antler, 4)}</g>` +
+    `<circle cx="54" cy="-2" r="9" fill="url(#wfGlowB)"/><circle cx="40" cy="-2" r="7" fill="url(#wfGlowB)"/><circle cx="30" cy="26" r="7" fill="url(#wfGlowB)"/><circle cx="92" cy="2" r="8" fill="url(#wfGlowB)"/><circle cx="112" cy="-2" r="8" fill="url(#wfGlowB)"/><circle cx="120" cy="16" r="7" fill="url(#wfGlowB)"/>` +
+    f('M66 6l2-5 2 5-2 2ZM104 22l2-5 2 5-2 2ZM24 10l2-5 2 5-2 2Z', '#e8faff');
+
   /* ---------- heroes ---------- */
   const heroBase = (p, body) => ground(46) +
     `<g class="lg l">${s('M86 136L82 180H96L98 140Z', p.legs)}${s('M78 182H98V174H80Z', p.boots, 1.6)}</g>` +
@@ -459,6 +488,8 @@ WF.SPRITES = (() => {
     swamp_hydra: () => hydra({ body: '#3f6b55', belly: '#a9c08a', neck: '#4f7d63', head: '#4a7a5e', fin: '#b3261e' }),
     ancient_drake: () => drake({ scale: '#a63a22', dark: '#6b2214', wing: '#7a2a1a', belly: '#e0b060' }),
     elder_treant: () => treant({ bark: '#6b4a2b', dark: '#3b2716', leaf: '#5f8a3a', leaf2: '#4a7030', moss: '#7fa04f' }),
+    bog_hag: () => hag({ robe: '#3e4a36', shawl: '#6a5a3a', skin: '#a8b08a', hair: '#c8ccbc', hat: '#2a3026', wood: '#5a4030' }),
+    elder_stag: () => stag({ fur: '#8a6a48', dark: '#5a4430', belly: '#d8c8a8', ruff: '#b8a07a', antler: '#e8dcc0' }),
     bog_toad: () => toad({ skin: '#5e7a3e', belly: '#c9c08a', wart: '#3e5a2a', dark: '#2e3a1e' }),
     thornling: () => thornling({ bark: '#5a4030', vine: '#4a6a2a', thorn: '#d8c8a0', leaf: '#6fa040', flower: '#d878a8' }),
     ash_hound: () => wolf({ fur: '#3a3230', dark: '#221c1a', belly: '#5a4a44', mane: '#2a2220', eye: 'R', ember: 1 }),

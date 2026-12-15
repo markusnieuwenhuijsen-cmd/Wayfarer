@@ -16,7 +16,7 @@ WF.BIOMES = {
     n: 'The Elderwoods', short: 'Elderwoods', color: '#5f8a45', tint: 'rgba(70,120,60,.26)',
     d: 'Old forests and overgrown parks. Spiders, bears and forest wraiths lurk among the roots.',
     map: { forest: 1, park: .45, heath: .6 }, chance: 22, eliteMult: 1.1,
-    spawns: { spider: 3, wolf: 2.5, thornling: 2.5, bear: 2, boar: 1, forest_wraith: 2, direwolf: .8, goblin_scout: .6 },
+    spawns: { spider: 3, wolf: 2.5, thornling: 2.5, elder_stag: .6, bear: 2, boar: 1, forest_wraith: 2, direwolf: .8, goblin_scout: .6 },
     gather: [['herb', 1, 1, 3], ['moonleaf', .35, 1, 1], ['mushroom', .45, 1, 2]], loot: [['mushroom', .2, 1, 1], ['pelt', .2, 1, 1]],
     boss: 'elder_treant', places: 'Forests give mushrooms and moonleaf.'
   },
@@ -24,7 +24,7 @@ WF.BIOMES = {
     n: 'The Hollow Marshes', short: 'Hollow Marshes', color: '#4f7f86', tint: 'rgba(60,110,120,.26)',
     d: 'Water, reeds and mist. Restless spirits drift over the pools; trolls hide under bridges.',
     map: { water: 1.3, marsh: 1.5, river: 30, stream: 8 }, chance: 16, eliteMult: 1.15,
-    spawns: { bog_toad: 3, spirit: 2, frost_elemental: 2, spider: 1.5, cave_troll: .9, wolf: 1, goblin_raider: 1, forest_wraith: 1, skeleton: .6 },
+    spawns: { bog_toad: 3, bog_hag: .7, spirit: 2, frost_elemental: 2, spider: 1.5, cave_troll: .9, wolf: 1, goblin_raider: 1, forest_wraith: 1, skeleton: .6 },
     gather: [['herb', .7, 1, 2], ['bloodroot', .45, 1, 2], ['moonleaf', .25, 1, 1]], loot: [['bloodroot', .2, 1, 1], ['shard', .12, 1, 1]],
     boss: 'swamp_hydra', places: 'Lakes give bloodroot.'
   },
