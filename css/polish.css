@@ -696,3 +696,12 @@ body.night .clouds .cs,body[data-tod=night] .clouds .cs{display:none}
 .restore.shrine b{background:#fff4c0;box-shadow:0 0 8px #ffe9a0;width:4px;height:4px;transform:rotate(45deg)}
 @keyframes rs-up{0%{opacity:0;transform:translateY(0)}20%{opacity:1}100%{opacity:0;transform:translateY(-180px)}}
 @media (prefers-reduced-motion:reduce){.restore{display:none}}
+/* a brewed potion pops up */
+.popfx{position:fixed;left:50%;top:46%;z-index:960;width:0;height:0;pointer-events:none}
+.popfx .it{position:absolute;left:-42px;top:-42px;animation:pop-it 1.4s cubic-bezier(.2,1.4,.4,1) forwards;filter:drop-shadow(0 6px 8px #0008)}
+.popfx .puff{position:absolute;left:-70px;top:-70px;width:140px;height:140px;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--c) 60%,transparent),transparent);animation:pop-puff 1s ease-out forwards}
+.popfx b{position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;background:var(--c);box-shadow:0 0 6px var(--c);transform:rotate(var(--a)) translateY(0);animation:pop-b .8s ease-out forwards}
+@keyframes pop-it{0%{opacity:0;transform:scale(.3) translateY(30px)}25%{opacity:1;transform:scale(1.15) translateY(0) rotate(-8deg)}40%{transform:scale(1) rotate(6deg)}55%{transform:rotate(0)}80%{opacity:1;transform:translateY(-10px)}100%{opacity:0;transform:translateY(-60px) scale(.7)}}
+@keyframes pop-puff{0%{opacity:0;transform:scale(.3)}30%{opacity:1}100%{opacity:0;transform:scale(1.5)}}
+@keyframes pop-b{0%{opacity:1;transform:rotate(var(--a)) translateY(0)}100%{opacity:0;transform:rotate(var(--a)) translateY(-70px) scale(.4)}}
+@media (prefers-reduced-motion:reduce){.popfx{display:none}}

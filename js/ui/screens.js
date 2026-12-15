@@ -170,7 +170,7 @@ WF.Screens = (() => {
   function doCraft(i) {
     const s = S(), r = WF.RECIPES[i]; if (!Object.entries(r.need).every(([k, n]) => (s.inv[k] || 0) >= n)) return;
     for (const [k, n] of Object.entries(r.need)) WF.Items.addInv(s, k, -n);
-    WF.Items.addInv(s, r.out, 1); WF.UI.qAdd('craft', 1); toast(`Brewed: ${WF.CONSUMABLES[r.out].n}.`); WF.UI.xp(5 + 2 * s.lvl, 'craft');
+    WF.Items.addInv(s, r.out, 1); WF.UI.qAdd('craft', 1); toast(`Brewed: ${WF.CONSUMABLES[r.out].n}.`); if (WF.FX.pop) WF.FX.pop(WF.ART.bottle(r.out, 84), WF.CONSUMABLES[r.out].color); WF.UI.xp(5 + 2 * s.lvl, 'craft');
   }
   /* engraved heading icons */
   const HI = {
