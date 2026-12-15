@@ -612,3 +612,10 @@ body.night #fog,body[data-tod=night] #fog{background:radial-gradient(ellipse 38%
 @keyframes coin{0%{opacity:1;transform:translateY(0) rotateY(0) rotate(0)}100%{opacity:.9;transform:translateY(105vh) rotateY(1080deg) rotate(var(--r))}}
 .result .card{z-index:1}
 @media (prefers-reduced-motion:reduce){.result .coins{display:none}}
+
+/* ===== round 5: a crescent of light for blade strikes ===== */
+.hfx.slash{left:40%;top:18%;width:170px;height:128px;border:0!important;border-radius:0;filter:drop-shadow(0 0 6px #fff) drop-shadow(0 0 14px #ffffff88)!important;animation:slash2 .42s cubic-bezier(.2,.8,.3,1) forwards!important}
+.hfx.slash.crit{filter:drop-shadow(0 0 8px #ffd36a) drop-shadow(0 0 18px #ffb35a)!important}
+.hfx.slash svg{width:100%;height:100%;display:block}
+@keyframes slash2{0%{opacity:0;transform:rotate(calc(var(--r) - 50deg)) scale(.55)}25%{opacity:1}100%{opacity:0;transform:rotate(calc(var(--r) + 12deg)) scale(1.1)}}
+.hfx.smash::after{content:"";position:absolute;inset:-26px;border-radius:50%;border:2px solid #fff8;animation:h-smash .5s ease-out .05s forwards}

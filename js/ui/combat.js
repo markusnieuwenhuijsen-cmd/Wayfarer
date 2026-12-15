@@ -80,12 +80,18 @@ WF.BattleUI = (() => {
     d.innerHTML = Array.from({ length: 7 }, (_, i) => `<i style="--a:${i * 51 + U.ri(-10, 10)}deg"></i>`).join(''); p.append(d); setTimeout(() => d.remove(), 650);
   }
   /* your own blows: arrows from bows, bolts from staves and totems, arcs from blades, rings from hammers */
+  let fxid = 0;
   function heroFx(e) {
     const w = (S().eq.main || {}).base || 'fist', st = $('#stage'), d = document.createElement('div');
     const kind = /bow|crossbow/.test(w) ? 'arrow' : e.spell || /staff|wand/.test(w) ? 'hbolt' : w === 'totem' ? 'hbolt' : /mace|warhammer|fist/.test(w) ? 'smash' : 'slash';
     d.className = 'hfx ' + kind + (e.crit ? ' crit' : '');
     d.style.setProperty('--c', e.spell || kind === 'hbolt' ? (ELC[e.el] || (w === 'totem' ? ELC.nature : ELC.arcane)) : '#fff');
-    if (kind === 'slash') d.style.setProperty('--r', U.ri(-30, 30) + 'deg');
+    if (kind === 'slash') {
+      d.style.setProperty('--r', U.ri(-30, 30) + 'deg');
+      /* a crescent of light: thick in the middle, tapering to both ends, with two thin echo lines */
+      const col = e.crit ? '#ffe08a' : '#ffffff';
+      d.innerHTML = `<svg viewBox="0 0 160 120"><defs><linearGradient id="sg${++fxid}" x1="0" x2="1"><stop offset="0" stop-color="${col}" stop-opacity="0"/><stop offset=".55" stop-color="${col}"/><stop offset="1" stop-color="${col}" stop-opacity=".2"/></linearGradient></defs><path d="M8 96Q58 6 152 30Q70 26 8 96Z" fill="url(#sg${fxid})"/><path d="M20 104Q70 28 150 42M30 110Q80 46 146 56" fill="none" stroke="${col}" stroke-width="1.6" stroke-linecap="round" opacity=".55"/></svg>`;
+    }
     st.append(d); setTimeout(() => d.remove(), 600);
   }
   /* bosses, elites and champions are announced */
