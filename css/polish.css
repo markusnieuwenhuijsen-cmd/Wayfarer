@@ -671,3 +671,8 @@ body.night .clouds .cs,body[data-tod=night] .clouds .cs{display:none}
 #tHp{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-2.5A4.5 4.5 0 0 1 20 10c0 6-8 11-8 11z'/%3E%3C/svg%3E")}
 #tSta{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M13 2L5 13h6l-1 9 8-11h-6z'/%3E%3C/svg%3E")}
 #tMp{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2l2.6 7.4L22 12l-7.4 2.6L12 22l-2.6-7.4L2 12l7.4-2.6z'/%3E%3C/svg%3E")}
+#eName{display:flex;align-items:center;gap:8px}
+#eName .epor{display:grid;place-items:center;width:32px;height:32px;flex:none;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 40%,#4a3a2a,#17120d);box-shadow:0 0 0 1.5px #c9a253,0 2px 4px #0006}
+#eName .epor svg{width:48px!important;height:48px!important;margin-top:6px;animation:none!important}
+#battle.elite #eName .epor{box-shadow:0 0 0 2px #e8c877,0 0 8px #e8c877}
+#battle.boss #eName .epor{box-shadow:0 0 0 2px #c8584a,0 0 10px #c8584a}
