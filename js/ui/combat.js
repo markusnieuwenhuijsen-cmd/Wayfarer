@@ -94,6 +94,8 @@ WF.BattleUI = (() => {
     const h = document.createElement('div'); h.className = 'herald ' + E.tier;
     h.innerHTML = E.rage ? `<small>The boss</small><b>is enraged!</b>` : `<small>${E.champ ? 'Champion' : WF.CONFIG.tiers[E.tier].label}</small><b>${esc(E.n)}</b>`;
     $('#stage').append(h); setTimeout(() => h.remove(), 2300);
+    /* bosses and elites arrive like in a film: bars slide in, the light narrows on them */
+    if (!E.rage) { const lb = document.createElement('div'); lb.className = 'cine ' + E.tier; lb.innerHTML = '<i class="t"></i><i class="b"></i><i class="spot"></i>'; $('#stage').append(lb); setTimeout(() => lb.remove(), 2400); }
 
   }
 

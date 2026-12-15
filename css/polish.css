@@ -561,3 +561,16 @@ body.lowhp #bHp{animation:hpblink 1.6s ease-in-out infinite}
 .dban.item .dart{bottom:auto;top:50%;transform:translate(-50%,-50%);animation:none}
 .dban.item .dart svg{width:92px!important;height:92px!important;filter:drop-shadow(0 6px 8px #000c) drop-shadow(0 0 10px color-mix(in srgb,var(--rc) 60%,transparent))!important;animation:bob 3s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.dban.item .rays,.dban.item .dart svg{animation:none!important}}
+
+/* ===== round 4: cinematic arrival for elites and bosses ===== */
+.cine{position:absolute;inset:0;z-index:5;pointer-events:none;overflow:hidden}
+.cine i{position:absolute;left:0;right:0;background:#050302}
+.cine .t{top:0;height:13%;animation:cine-t 2.4s ease-in-out forwards}
+.cine .b{bottom:0;height:13%;animation:cine-b 2.4s ease-in-out forwards}
+@keyframes cine-t{0%{transform:translateY(-100%)}15%,80%{transform:none}100%{transform:translateY(-100%)}}
+@keyframes cine-b{0%{transform:translateY(100%)}15%,80%{transform:none}100%{transform:translateY(100%)}}
+.cine .spot{inset:0;background:radial-gradient(ellipse 34% 40% at 58% 44%,transparent 40%,#000a 100%);animation:cine-s 2.4s ease-in-out forwards}
+.cine.boss .spot{background:radial-gradient(ellipse 34% 40% at 58% 44%,transparent 40%,#2a0400cc 100%)}
+@keyframes cine-s{0%{opacity:0}20%,75%{opacity:1}100%{opacity:0}}
+.herald{z-index:7}
+@media (prefers-reduced-motion:reduce){.cine{display:none}}

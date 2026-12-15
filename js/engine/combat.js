@@ -293,7 +293,7 @@ WF.Combat = (() => {
       if (ps.includes('hollowcrown')) B.P.mom = 1;
       if (ps.includes('vigil')) addShield(B.P, B.P.max.hp * .1, 99);
       if (specs[0].asleep) { B.E.status.stunned = { dur: 1, val: 0 }; log(B, `You catch the ${B.E.n} asleep! It cannot act this round.`, 'g'); }
-      log(B, opts.dungeon ? `The dungeon’s first guardian: ${B.E.n}.` : `${B.E.tier === 'normal' ? (/^[AEIOU]/.test(B.E.n) ? 'An' : 'A') : 'An ' + WF.CONFIG.tiers[B.E.tier].label.toLowerCase()} ${B.E.n} blocks your path!`);
+      log(B, opts.dungeon ? `The dungeon’s first guardian: ${B.E.n}.` : `${B.E.tier === 'normal' ? (/^[AEIOU]/.test(B.E.n) ? 'An' : 'A') : (/^[aeiou]/i.test(WF.CONFIG.tiers[B.E.tier].label) ? 'An ' : 'A ') + WF.CONFIG.tiers[B.E.tier].label.toLowerCase()} ${B.E.n} blocks your path!`);
       plan(B); return B;
     },
     nextFoe(B, S) {
