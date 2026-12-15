@@ -574,3 +574,7 @@ body.lowhp #bHp{animation:hpblink 1.6s ease-in-out infinite}
 @keyframes cine-s{0%{opacity:0}20%,75%{opacity:1}100%{opacity:0}}
 .herald{z-index:7}
 @media (prefers-reduced-motion:reduce){.cine{display:none}}
+.tap-rip{position:fixed;z-index:450;width:46px;height:46px;margin:-23px;border-radius:50%;border:2px solid #5a4228;pointer-events:none;animation:taprip .65s ease-out forwards}
+.tap-rip::after{content:"";position:absolute;inset:16px;border-radius:50%;background:#5a4228}
+@keyframes taprip{from{transform:scale(.3);opacity:.9}to{transform:scale(1.4);opacity:0}}
+.night .tap-rip{border-color:#e8dcc0}.night .tap-rip::after{background:#e8dcc0}

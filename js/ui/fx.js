@@ -68,6 +68,13 @@ WF.FX = (() => {
   function init() {
     for (const id of ['bHp', 'eHp', 'pHp']) ghost(document.getElementById(id)); counter(document.getElementById('hGold'));
     tod(); setInterval(tod, 60000); clouds();
+    /* a soft ink ripple wherever you tap the map */
+    const mp = document.getElementById('map');
+    if (mp) mp.addEventListener('click', e => {
+      if (e.target.closest('.leaflet-marker-icon,.leaflet-control')) return;
+      const r = document.createElement('i'); r.className = 'tap-rip'; r.style.left = e.clientX + 'px'; r.style.top = e.clientY + 'px';
+      document.body.append(r); setTimeout(() => r.remove(), 700);
+    });
     const sp = document.getElementById('splash'); if (sp) setTimeout(() => { sp.classList.add('gone'); setTimeout(() => sp.remove(), 700); }, calm ? 0 : 900);
   }
   if (typeof document !== 'undefined') document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', init) : init();
