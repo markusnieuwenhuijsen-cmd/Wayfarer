@@ -31,6 +31,7 @@ WF.Life = (() => {
       }
       const el = m.mk.getElement(), mini = el && el.querySelector('.mini');
       if (mini && Math.abs(to[1] - m.lon) > 1e-6) mini.classList.toggle('flip', to[1] > m.lon);
+      if (el && U.hav(m.lat, m.lon, to[0], to[1]) > 1.5) { el.classList.add('moving'); clearTimeout(m.mvT); m.mvT = setTimeout(() => el.classList.remove('moving'), 2900); }
       m.lat = to[0]; m.lon = to[1]; m.mk.setLatLng(to);
     }
     A().ranges(); moveCaravan();

@@ -210,7 +210,7 @@ input{font:inherit;font-size:16px;width:100%;min-height:50px;border-radius:6px;b
 .spr{display:block;overflow:visible}
 .mini{position:relative;width:100%;height:100%;filter:drop-shadow(0 2px 1px #0006)}
 .mini .spr{width:100%;height:100%}
-.mon-mk .mini{animation:bob 2.8s ease-in-out infinite}
+.mon-mk .mini{animation:none}
 .mon-mk .mini::before{content:"";position:absolute;left:12%;right:12%;bottom:2%;height:22%;border-radius:50%;background:radial-gradient(#e8c87700 40%,#e8c87700 100%)}
 .mon-mk .mini.elite::before{background:radial-gradient(closest-side,#e8c877 0,#e8c87780 50%,#e8c87700 100%);bottom:-2%;height:30%}
 .mon-mk .mini.boss::before{background:radial-gradient(closest-side,#ff4a2a 0,#ff4a2a80 50%,#ff4a2a00 100%);bottom:-2%;height:30%}
@@ -385,3 +385,32 @@ input{font:inherit;font-size:16px;width:100%;min-height:50px;border-radius:6px;b
 #coach div{display:flex;gap:8px;justify-content:flex-end}
 #coach button{min-height:36px;padding:4px 14px}
 .coached{position:relative;z-index:25;box-shadow:0 0 0 3px var(--gold2),0 0 24px var(--gold2)!important;border-radius:8px}
+
+/* creatures come alive on the map: idle motion by kind, hopping while they roam, wings that flap */
+.mon-mk .fl{display:block;width:100%;height:100%}
+.mon-mk .mini.flip .spr{transform:none}
+.mon-mk .mini.flip .fl{transform:scaleX(-1)}
+.mon-mk .spr{transform-origin:50% 92%;animation:m-sway 3.2s ease-in-out infinite;animation-delay:var(--d,0s)}
+.mon-mk [data-mo=breathe] .spr{animation-name:m-breathe;animation-duration:2.6s}
+.mon-mk [data-mo=float] .spr{animation-name:m-float;animation-duration:3.6s}
+.mon-mk [data-mo=flicker] .spr{animation-name:m-flicker;animation-duration:.9s}
+.mon-mk [data-mo=fly] .spr{animation-name:m-hover;animation-duration:1.4s}
+.mon-mk .wg{transform-box:fill-box;animation:m-flap .36s ease-in-out infinite;animation-delay:var(--d,0s)}
+.mon-mk .wg.l{transform-origin:100% 40%}.mon-mk .wg.r{transform-origin:0 40%}
+@keyframes m-sway{0%,100%{transform:rotate(-1.6deg)}50%{transform:rotate(1.6deg) scaleY(1.015)}}
+@keyframes m-breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.02,1.045)}}
+@keyframes m-float{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-7px) rotate(1.5deg)}}
+@keyframes m-flicker{0%,100%{transform:scale(1,1);filter:brightness(1)}25%{transform:scale(1.04,.97);filter:brightness(1.15)}50%{transform:scale(.97,1.05)}75%{transform:scale(1.03,.98);filter:brightness(1.08)}}
+@keyframes m-hover{0%,100%{transform:translateY(-2px)}50%{transform:translateY(-8px)}}
+@keyframes m-flap{0%,100%{transform:scaleY(1) rotate(0)}50%{transform:scaleY(.42) translateY(14%)}}
+.mon-mk.moving [data-mo=breathe] .spr,.mon-mk.moving [data-mo=sway] .spr{animation:m-hop .42s ease-in-out infinite}
+@keyframes m-hop{0%,100%{transform:translateY(0) rotate(-2.5deg)}50%{transform:translateY(-5px) rotate(2.5deg)}}
+.mon-mk.moving .wg{animation-duration:.24s}
+.mon-mk.appear .mini{animation:m-appear .8s ease-out}
+@keyframes m-appear{0%{transform:scale(.15) translateY(18px);opacity:0}55%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}
+.mon-mk.appear .mini::after{content:"";position:absolute;left:5%;right:5%;bottom:-4%;height:34%;border-radius:50%;background:radial-gradient(closest-side,#d8cbb0cc,#d8cbb000);animation:m-puff .8s ease-out forwards}
+@keyframes m-puff{0%{transform:scale(.3);opacity:1}100%{transform:scale(1.6);opacity:0}}
+.mon-mk .mini.elite::before,.mon-mk .mini.boss::before{animation:m-aura 2.2s ease-in-out infinite}
+@keyframes m-aura{0%,100%{opacity:.85;transform:scale(1)}50%{opacity:.45;transform:scale(1.18)}}
+.far .spr,.far .wg{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){.mon-mk .spr,.mon-mk .wg,.mon-mk .mini{animation:none!important}}

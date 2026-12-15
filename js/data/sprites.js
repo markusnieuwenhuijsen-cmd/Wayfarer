@@ -301,8 +301,8 @@ WF.SPRITES = (() => {
     f('M150 112l3 3 3-3-3-3ZM48 150l3 3 3-3-3-3Z', '#e8b4c8');
 
   const bat = (p) => ground(40) +
-    s('M100 96Q72 54 26 66Q40 80 36 98Q52 92 60 108Q70 98 84 112Z', p.wing) + s('M100 96Q128 54 174 66Q160 80 164 98Q148 92 140 108Q130 98 116 112Z', p.wing) +
-    l('M98 98L40 70M96 100L46 96M96 104L64 106M102 98L160 70M104 100L154 96M104 104L136 106', p.bone, 1.4, .8) +
+    `<g class="wg l">${s('M100 96Q72 54 26 66Q40 80 36 98Q52 92 60 108Q70 98 84 112Z', p.wing)}${l('M98 98L40 70M96 100L46 96M96 104L64 106', p.bone, 1.4, .8)}</g>` +
+    `<g class="wg r">${s('M100 96Q128 54 174 66Q160 80 164 98Q148 92 140 108Q130 98 116 112Z', p.wing)}${l('M102 98L160 70M104 100L154 96M104 104L136 106', p.bone, 1.4, .8)}</g>` +
     ell(100, 110, 15, 19, p.body) + s('M89 96L85 74L97 90Z', p.body, 1.8) + s('M111 96L115 74L103 90Z', p.body, 1.8) +
     f('M88 94L86 80L94 90ZM112 94L114 80L106 90Z', p.ear, .8) + f('M92 112Q100 118 108 112Q104 122 100 122Q96 122 92 112Z', p.belly, .7) +
     e(93, 102, 2.4, 'R') + e(107, 102, 2.4, 'R') + f('M95 113l2 6 2-6ZM101 113l2 6 2-6Z', '#f4ecd8') + l('M94 128l-3 8M106 128l3 8', O, 2);
@@ -331,8 +331,8 @@ WF.SPRITES = (() => {
 
   /* a vulture-like harpy of the high crags */
   const harpy = (p) => ground(46) +
-    s('M94 94Q50 56 6 76Q22 90 20 108Q36 100 42 118Q52 106 62 124Q72 110 88 122Z', p.wing) + s('M106 94Q150 56 194 76Q178 90 180 108Q164 100 158 118Q148 106 138 124Q128 110 112 122Z', p.wing) +
-    l('M90 98L24 84M88 106L40 108M88 114L62 122M110 98L176 84M112 106L160 108M112 114L138 122', p.dark, 1.6, .8) +
+    `<g class="wg l">${s('M94 94Q50 56 6 76Q22 90 20 108Q36 100 42 118Q52 106 62 124Q72 110 88 122Z', p.wing)}${l('M90 98L24 84M88 106L40 108M88 114L62 122', p.dark, 1.6, .8)}</g>` +
+    `<g class="wg r">${s('M106 94Q150 56 194 76Q178 90 180 108Q164 100 158 118Q148 106 138 124Q128 110 112 122Z', p.wing)}${l('M110 98L176 84M112 106L160 108M112 114L138 122', p.dark, 1.6, .8)}</g>` +
     s('M84 140L80 162L92 160L100 146L108 160L120 162L116 140Z', p.dark, 1.8) +
     s('M78 98Q100 82 122 98L120 140Q100 152 80 140Z', p.body) + l('M84 112Q100 120 116 112M86 126Q100 134 114 126', p.dark, 1.6, .7) +
     l('M92 144L88 170M108 144L112 170', O, 6) + l('M92 144L88 170M108 144L112 170', p.leg, 3.5) + l('M78 174L88 170L96 175M104 175L112 170L122 174', p.leg, 3) + f('M76 172l-3 4 5-1ZM124 172l3 4-5-1Z', '#efe6cc') +
@@ -493,6 +493,8 @@ WF.SPRITES = (() => {
     bust: (cls, size) => `<svg viewBox="54 0 92 92" ${size ? `width="${size}" height="${size}"` : ''} class="spr bust" aria-hidden="true">${H[cls]()}</svg>`,
     place: (k, size) => svg(P[k](), size, 'place'),
     has: k => !!MON[k], keys: () => Object.keys(MON),
+    /* how a creature moves while idle: breathe, sway, float, flicker or fly */
+    motion: k => { const a = (WF.MONSTERS && WF.MONSTERS[k] || {}).art; return { wolf: 'breathe', bear: 'breathe', boar: 'breathe', spider: 'breathe', toad: 'breathe', spirit: 'float', wraith: 'float', frost: 'float', ember: 'flicker', bat: 'fly', harpy: 'fly' }[a] || 'sway'; },
     _h: { s, f, l, e, ground, ell, circ, svg, O }
   };
 })();

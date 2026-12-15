@@ -246,7 +246,8 @@ WF.World = (() => {
   const con = l => { const d = l - S().lvl; return d <= -3 ? 'c-grey' : d < 0 ? 'c-green' : d === 0 ? '' : d === 1 ? 'c-orange' : 'c-red'; };
   function addMon(m) {
     const M = WF.MONSTERS[m.key];
-    m.mk = L.marker([m.lat, m.lon], { zIndexOffset: m.champ ? 200 : 0, icon: L.divIcon({ className: 'mon-mk' + (m.champ ? ' champ' : ''), html: `${m.champ ? '<span class="crown">♛</span>' : ''}<div class="mini ${m.tier}${U.seed(m.id) % 2 ? ' flip' : ''}" style="animation-delay:-${U.seed(m.id) % 2800}ms">${WF.SPRITES.monster(m.key)}<b class="${con(m.lvl)}">${m.lvl}</b></div>`, iconSize: [64, 64], iconAnchor: [32, 58] }) }).on('click', () => tapMon(m)).addTo(monLayer);
+    m.mk = L.marker([m.lat, m.lon], { zIndexOffset: m.champ ? 200 : 0, icon: L.divIcon({ className: 'mon-mk' + (m.champ ? ' champ' : ''), html: `${m.champ ? '<span class="crown">♛</span>' : ''}<div class="mini ${m.tier}${U.seed(m.id) % 2 ? ' flip' : ''}" data-mo="${WF.SPRITES.motion(m.key)}" style="--d:-${U.seed(m.id) % 2800}ms"><i class="fl">${WF.SPRITES.monster(m.key)}</i><b class="${con(m.lvl)}">${m.lvl}</b></div>`, iconSize: [64, 64], iconAnchor: [32, 58] }) }).on('click', () => tapMon(m)).addTo(monLayer);
+    const el = m.mk.getElement(); if (el) { el.classList.add('appear'); setTimeout(() => el.classList.remove('appear'), 900); }
     mons.set(m.id, m); return m;
   }
   /* Practice foe: keeps one creature within fighting range at all times (Menu → Practice foe). */
