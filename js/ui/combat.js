@@ -8,7 +8,7 @@ WF.BattleUI = (() => {
   function open() {
     mode = 'main'; busy = false; pendingStance = null; infoText = '';
     WF.UI.closeSheet(); WF.UI.closeDlg();
-    $('#battle').hidden = false; $('#result').hidden = true; $('#pArt').classList.remove('cheer');
+    $('#battle').hidden = false; $('#result').hidden = true; $('#pArt').classList.remove('cheer', 'fall');
     render();
     if (B().over) result(); else { coach(0); if (B().round === 1) { herald(B().E); setTimeout(() => WF.Sfx.play(WF.Sfx.voice(B().E.key)), 250); } }
   }
@@ -292,6 +292,7 @@ WF.BattleUI = (() => {
     WF.UI.save(true);
     busy = true; render(); WF.UI.hud();
     const t = play(b.ev);
+    if (b.over === 'lose') setTimeout(() => $('#pArt').classList.add('fall'), Math.min(700, t));
     if (b.over === 'win' || b.over === 'next') setTimeout(() => { $('#eArt').classList.add('dying'); $('#stage').dataset.intent = ''; ashes(); setTimeout(() => $('#pArt').classList.add('cheer'), 700);
         /* the spoils fall where the foe stood */
         setTimeout(() => { const L = B() && B().last; if (!L) return; const d = document.createElement('div'); d.className = 'drop'; d.innerHTML = (L.items && L.items.length ? WF.ART.gear(L.items[0], 46) : WF.FX.ART.coins.replace('width="84" height="84"', 'width="46" height="46"')); $('#stage').append(d); WF.Sfx.play('drop'); setTimeout(() => d.remove(), 1400); }, 650); }, Math.min(700, t));
