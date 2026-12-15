@@ -68,7 +68,7 @@ WF.UI = (() => {
   /* XP from any source, with feedback */
   function xp(n, src) {
     const S = WF.App.S, up = WF.Char.gainXp(S, n, src);
-    if (up) WF.Sfx.play('level');
+    if (up) { WF.Sfx.play('level'); if (WF.FX) WF.FX.levelUp(S.lvl); }
     if (up) toast(`Level ${S.lvl}! +${up * WF.CONFIG.attrPointsPerLevel} attribute points and +${up * WF.CONFIG.hero.skillsPerLevel} skill point.${Object.values(WF.ABILITIES).some(a => a.unlock === S.lvl) ? ' New skills can be learned.' : ''} Spend them on the Hero screen.`);
     return up;
   }

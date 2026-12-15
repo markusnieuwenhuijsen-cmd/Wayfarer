@@ -86,6 +86,16 @@ WF.BattleUI = (() => {
 
   }
 
+  /* small engraved icons for the six main actions */
+  const ic = d => `<svg class="ai" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+  const AI = {
+    attack: ic('<path d="M14 4l6 0 0 6-10 10-4 0 0-4z"/><path d="M4 20l3-3M9 13l2 2"/>'),
+    block: ic('<path d="M12 3l8 3v6c0 4.5-3.5 7.5-8 9-4.5-1.5-8-4.5-8-9V6z"/><path d="M12 7v10"/>'),
+    dodge: ic('<path d="M4 12h9M7 7h10M6 17h8"/><path d="M17 9l4 3-4 3"/>'),
+    skills: ic('<path d="M12 2l2.4 6.6L21 9l-5 4.6L17.5 21 12 17l-5.5 4L8 13.6 3 9l6.6-.4z"/>'),
+    items: ic('<path d="M9 2h6M10 2v5l-4 7a5 5 0 0 0 4.5 8h3A5 5 0 0 0 18 14l-4-7V2"/><path d="M7.5 15h9"/>'),
+    more: ic('<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>')
+  };
   function intentInfo(E) {
     const sh = E.intent.shown, I = WF.INTENTS[sh] || WF.INTENTS[{ attack: 'heavy', magic: 'cast', brace: 'guard' }[sh]];
     const mv = E.intent.move && !E.intent.hidden ? WF.MONSTERS[E.key].moves.find(m => m.id === E.intent.move) : null;
@@ -167,12 +177,13 @@ WF.BattleUI = (() => {
     const ready = WF.Char.known(s).filter(id => WF.Combat.canUse(b, s, id).ok);
     const finReady = ready.includes(cls.finisher), canInt = interruptible && ready.some(id => WF.ABILITIES[id].interrupt);
     const nItems = Object.keys(WF.CONSUMABLES).reduce((n, k) => n + (s.inv[k] || 0), 0);
-    el.innerHTML = `<button type="button" data-a="attack">Attack<small>${P.st.el}</small></button>
-      <button type="button" data-a="block">Block<small>${blk != null && mv?.m ? '−' + blk + '% damage' : 'reduce damage'}</small></button>
-      <button type="button" data-a="dodge">Dodge<small>${dc != null && mv?.m ? dc + '% chance' : 'avoid it all'}</small></button>
-      <button type="button" class="${finReady ? 'fin' : canInt ? 'int' : ''}" data-a="skills">Skills<small>${finReady ? 'Finisher ready!' : canInt ? 'Interrupt ready' : ready.length + ' ready'}</small></button>
-      <button type="button" data-a="items" ${nItems ? '' : 'disabled'}>Items<small>${nItems} left</small></button>
-      <button type="button" data-a="more">More<small>recover · flee</small></button>`;
+    const I = AI;
+    el.innerHTML = `<button type="button" data-a="attack">${I.attack}Attack<small>${P.st.el}</small></button>
+      <button type="button" data-a="block">${I.block}Block<small>${blk != null && mv?.m ? '−' + blk + '% damage' : 'reduce damage'}</small></button>
+      <button type="button" data-a="dodge">${I.dodge}Dodge<small>${dc != null && mv?.m ? dc + '% chance' : 'avoid it all'}</small></button>
+      <button type="button" class="${finReady ? 'fin' : canInt ? 'int' : ''}" data-a="skills">${I.skills}Skills<small>${finReady ? 'Finisher ready!' : canInt ? 'Interrupt ready' : ready.length + ' ready'}</small></button>
+      <button type="button" data-a="items" ${nItems ? '' : 'disabled'}>${I.items}Items<small>${nItems} left</small></button>
+      <button type="button" data-a="more">${I.more}More<small>recover · flee</small></button>`;
   }
 
   const DESC = {

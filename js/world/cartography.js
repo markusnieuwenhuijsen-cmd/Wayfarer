@@ -22,11 +22,11 @@ WF.Carto = (() => {
     water: { fillColor: 'url(#pWater)', color: '#4f7f86', weight: 1.6, fillOpacity: 1 }
   };
   const LINES = {
-    river: [{ color: '#4f7f86', weight: 9 }, { color: '#9dbfbd', weight: 6 }],
-    stream: [{ color: '#5f8f93', weight: 2.6 }],
+    river: [{ color: '#4f7f86', weight: 9 }, { color: '#9dbfbd', weight: 6 }, { color: '#d8ecea', weight: 1.4, dashArray: '6 10' }],
+    stream: [{ color: '#4f7f86', weight: 3.6 }, { color: '#9dbfbd', weight: 1.6 }],
     rail: [{ color: '#3b2f22', weight: 3.4 }, { color: '#efe2bf', weight: 1.6, dashArray: '7 7' }],
-    road1: [{ color: '#5a4228', weight: 8 }, { color: '#e9d39a', weight: 5.5 }],
-    road2: [{ color: '#6b4f33', weight: 5.5 }, { color: '#f1e4bf', weight: 3.5 }],
+    road1: [{ color: '#3b2a1a', weight: 12, opacity: .12 }, { color: '#5a4228', weight: 8 }, { color: '#e9d39a', weight: 5.5 }, { color: '#fff6d8', weight: 1.2, dashArray: '1 9' }],
+    road2: [{ color: '#3b2a1a', weight: 8.5, opacity: .1 }, { color: '#6b4f33', weight: 5.5 }, { color: '#f1e4bf', weight: 3.5 }],
     road3: [{ color: '#7a5c3c', weight: 3.4 }, { color: '#f1e4bf', weight: 1.8 }],
     path: [{ color: '#7a5c3c', weight: 1.6, dashArray: '3 5' }]
   };
@@ -92,9 +92,9 @@ WF.Carto = (() => {
       if (LAND[k]) {
         for (const s of list) if (s.g.length > 2) L.polygon(s.g, { ...LAND[k], renderer: svgR, pane: 'carto-land', interactive: false, smoothFactor: 1.5 }).addTo(layer);
       } else if (LINES[k]) {
-        for (const st of LINES[k]) for (const s of list) if (s.g.length > 1) L.polyline(s.g, { ...st, renderer: cvsR, pane: 'carto-lines', interactive: false, lineCap: 'round', lineJoin: 'round', opacity: 1, smoothFactor: 1.2 }).addTo(layer);
+        for (const st of LINES[k]) for (const s of list) if (s.g.length > 1) L.polyline(s.g, { ...st, renderer: cvsR, pane: 'carto-lines', interactive: false, lineCap: 'round', lineJoin: 'round', smoothFactor: 1.2, ...st, opacity: st.opacity ?? 1 }).addTo(layer);
       } else if (k === 'bld') {
-        for (const s of list) L.circleMarker(s.p, { renderer: cvsR, pane: 'carto-lines', radius: 2.6, stroke: true, color: '#5a4228', weight: .8, fillColor: '#a8855a', fillOpacity: 1, interactive: false }).addTo(layer);
+        for (const s of list) L.circleMarker(s.p, { renderer: cvsR, pane: 'carto-lines', radius: 3, stroke: true, color: '#3b2a1a', weight: 1, fillColor: '#b08a5a', fillOpacity: 1, interactive: false }).addTo(layer);
       }
     }
     return layer;
