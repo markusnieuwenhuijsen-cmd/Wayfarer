@@ -531,3 +531,14 @@ input{font:inherit;font-size:16px;width:100%;min-height:50px;border-radius:6px;b
 .mon-mk .fl.pk1{left:-30%;top:-10%}.mon-mk .fl.pk2{left:30%;top:-14%}
 .mon-mk .mini.flip .fl.pk{transform:scale(-.78,.78)}
 .mini b .px{margin-left:3px;font-size:10px;opacity:.85}
+/* loot reveal: items tumble in one after another; rare and better ones shine */
+#result .card{animation:res-in .35s ease-out}
+@keyframes res-in{from{transform:translateY(14px) scale(.96);opacity:0}}
+.loot button{opacity:0;animation:loot-in .4s cubic-bezier(.2,1.4,.5,1) forwards;position:relative;overflow:hidden}
+.loot button:nth-of-type(1){animation-delay:.25s}.loot button:nth-of-type(2){animation-delay:.45s}.loot button:nth-of-type(3){animation-delay:.65s}.loot button:nth-of-type(4){animation-delay:.85s}.loot button:nth-of-type(n+5){animation-delay:1s}
+@keyframes loot-in{0%{opacity:0;transform:translateY(-14px) scale(.8) rotate(-2deg)}100%{opacity:1;transform:none}}
+.loot button:has(.r-rare)::after,.loot button:has(.r-epic)::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 30%,#ffffff66 48%,transparent 66%);transform:translateX(-100%);animation:shine 1.6s ease-in-out 1s infinite}
+.loot button:has(.r-epic){box-shadow:0 0 0 1px #b77ff0,0 0 14px #b77ff088}
+.loot button:has(.r-rare){box-shadow:0 0 0 1px #5aa0f0,0 0 10px #5aa0f066}
+@keyframes shine{0%{transform:translateX(-100%)}60%,100%{transform:translateX(100%)}}
+@media (prefers-reduced-motion:reduce){.loot button{opacity:1;animation:none}}

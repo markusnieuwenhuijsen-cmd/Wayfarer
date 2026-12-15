@@ -40,6 +40,13 @@ WF.Sfx = (() => {
     chime: () => { tone(880, 0, .6, { vol: .15 }); tone(1318, .09, .6, { vol: .12 }); },
     win: () => { [392, 523, 659, 784].forEach((f, i) => tone(f, i * .09, .35, { type: 'triangle', vol: .22 })); },
     lose: () => { [392, 330, 262, 196].forEach((f, i) => tone(f, i * .14, .4, { type: 'triangle', vol: .2 })); },
+    /* creature voices */
+    growl: () => { noise(0, .7, { vol: .5, f: 260, to: 140, type: 'lowpass', q: 4 }); tone(70, 0, .7, { type: 'sawtooth', vol: .12, to: 55 }); },
+    screech: () => { tone(1800, 0, .35, { type: 'sawtooth', vol: .07, to: 2600 }); noise(0, .3, { vol: .25, f: 3000, type: 'bandpass', q: 3 }); },
+    wail: () => { const a = ac, o = a.createOscillator(), v = a.createOscillator(), vg = a.createGain(), g = a.createGain(), t = a.currentTime; o.type = 'sine'; o.frequency.setValueAtTime(420, t); o.frequency.linearRampToValueAtTime(300, t + 1); v.frequency.value = 6; vg.gain.value = 18; v.connect(vg); vg.connect(o.frequency); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.16, t + .2); g.gain.exponentialRampToValueAtTime(.001, t + 1.1); o.connect(g); g.connect(master); o.start(t); v.start(t); o.stop(t + 1.2); v.stop(t + 1.2); },
+    grunt: () => { tone(150, 0, .22, { type: 'sawtooth', vol: .14, to: 95 }); noise(0, .2, { vol: .25, f: 500, type: 'bandpass', q: 2 }); },
+    roar: () => { noise(0, 1.2, { vol: .7, f: 400, to: 120, type: 'lowpass', q: 6 }); tone(60, 0, 1.2, { type: 'sawtooth', vol: .18, to: 40 }); tone(90, .1, 1, { type: 'square', vol: .05, to: 60 }); },
+    hum: () => { [220, 277, 330].forEach((f, i) => tone(f, i * .05, .8, { type: 'sine', vol: .08 })); noise(0, .6, { vol: .12, f: 1500, type: 'bandpass', q: 8 }); },
     level: () => { [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, i * .1, i === 5 ? .7 : .25, { type: 'triangle', vol: .24 })); }
   };
   const BUZZ = { hurt: 35, crit: [20, 30, 20], level: [60, 60, 120], lose: [200], win: 30 };
@@ -58,5 +65,12 @@ WF.Sfx = (() => {
   }
   function set(v) { try { localStorage.setItem(KEY, v ? 'on' : 'off'); } catch (e) { } if (v) play('coin'); }
   function setBuzz(v) { try { localStorage.setItem(KEY + '_buzz', v ? 'on' : 'off'); } catch (e) { } }
-  return { play, ev, on, set, buzzOn, setBuzz };
+  /* the voice that fits a creature */
+  function voice(key) {
+    const M = WF.MONSTERS[key] || {}, tier = (M.tiers || [])[0];
+    if (tier === 'boss' || M.fam === 'large') return 'roar';
+    if (['bat', 'harpy'].includes(M.art)) return 'screech';
+    return { beast: 'growl', undead: 'wail', humanoid: 'grunt', magical: 'hum' }[M.fam] || 'growl';
+  }
+  return { play, ev, on, set, buzzOn, setBuzz, voice };
 })();

@@ -10,7 +10,7 @@ WF.BattleUI = (() => {
     WF.UI.closeSheet(); WF.UI.closeDlg();
     $('#battle').hidden = false; $('#result').hidden = true;
     render();
-    if (B().over) result(); else { coach(0); if (B().round === 1) herald(B().E); }
+    if (B().over) result(); else { coach(0); if (B().round === 1) { herald(B().E); setTimeout(() => WF.Sfx.play(WF.Sfx.voice(B().E.key)), 250); } }
   }
 
   /* first battles: three short tips, once per hero */
@@ -83,7 +83,7 @@ WF.BattleUI = (() => {
     const h = document.createElement('div'); h.className = 'herald ' + E.tier;
     h.innerHTML = E.rage ? `<small>The boss</small><b>is enraged!</b>` : `<small>${E.champ ? 'Champion' : WF.CONFIG.tiers[E.tier].label}</small><b>${esc(E.n)}</b>`;
     $('#stage').append(h); setTimeout(() => h.remove(), 2300);
-    if (E.tier === 'boss') WF.Sfx.play('lose');
+
   }
 
   function intentInfo(E) {
@@ -205,7 +205,7 @@ WF.BattleUI = (() => {
         const anim = (el, c) => { el.classList.remove(c); void el.offsetWidth; el.classList.add(c); };
         if ((e.v || e.dodge || e.miss) && e.to === 'P' && !e.dot && !e.h) { if (e.spell) { anim($('#eArt'), 'casting'); bolt(e.el); } else anim($('#eArt'), 'lunge'); }
         if (e.v && e.to === 'P' && e.el && !e.dot) impact(e.el);
-        if (e.enrage) { $('#battle').classList.add('enraged'); herald({ tier: 'boss', n: 'Enraged!', rage: 1 }); }
+        if (e.enrage) { $('#battle').classList.add('enraged'); herald({ tier: 'boss', n: 'Enraged!', rage: 1 }); WF.Sfx.play('roar'); }
         if (e.v && !e.dot) anim(e.to === 'E' ? $('#eArt') : $('#pBox'), 'hit');
         if (e.v && e.to === 'E' && !e.dot) sparks(e.crit);
         if (e.v && e.to === 'P' && !e.dot) { anim($('#battle'), 'hurt'); anim($('#pArt'), 'phit'); }
@@ -251,7 +251,7 @@ WF.BattleUI = (() => {
   $('#result').addEventListener('click', e => {
     const btn = e.target.closest('button'); if (!btn) return;
     if (btn.dataset.item) return WF.Screens.itemDlg(btn.dataset.item);
-    if (btn.dataset.r === 'next') { WF.Combat.nextFoe(B(), S()); $('#result').hidden = true; WF.UI.save(true); render(); return; }
+    if (btn.dataset.r === 'next') { WF.Combat.nextFoe(B(), S()); $('#result').hidden = true; WF.UI.save(true); render(); setTimeout(() => WF.Sfx.play(WF.Sfx.voice(B().E.key)), 200); return; }
     if (btn.dataset.r === 'close') finish();
   });
 

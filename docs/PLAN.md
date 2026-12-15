@@ -176,3 +176,8 @@ Browsertest (Playwright, 390×844 en 360×640): karakter maken, kaart, monster a
 - **Statuseffecten zichtbaar:** vlammen, gifbubbels, bloeddruppels, ijsblok, sterren, doelwit, schildbel en groene plusjes.
 - **Bosses worden woedend** onder 50% HP: +20% schade en een rode gloed.
 - **Bestiarium:** tik op een monster voor een pagina met verhaal, waar het leeft, zwaktes, aanvallen en varianten.
+- **Roedels:** wolven, goblins, bandieten, skeletten, vleermuizen, ash hounds, spinnen en padden lopen soms in groepjes van 2–3, elk 1 level lager. Je bevecht ze na elkaar, en elk laat eigen buit vallen.
+- **Jouw aanvallen per wapen:** pijlen bij bogen, bollen bij staf, toverstok en totem, een snijboog bij zwaarden en bijlen, een schokgolf bij hamers en knotsen.
+- **Nacht:** een warm lantaarnlicht rond je held.
+- **Geluid:** elk monster heeft een stem (grommen, krijsen, jammeren, grommen van mensachtigen, brullen, zoemen). Een boss brult als hij woedend wordt.
+- **Buit:** items vallen na elkaar binnen. Rare en epic gloeien en glinsteren.
