@@ -603,3 +603,6 @@ body.lowhp #bHp{animation:hpblink 1.6s ease-in-out infinite}
 /* ===== round 4: a real night on the map: blue dark with a pool of moonlight around you ===== */
 body.night #map,body[data-tod=night] #map{filter:brightness(.74) saturate(.6) contrast(1.08)}
 body.night #fog,body[data-tod=night] #fog{background:radial-gradient(ellipse 38% 26% at 50% 50%,rgba(200,220,255,.08),transparent 70%),radial-gradient(ellipse 75% 65% at 50% 50%,rgba(16,30,74,.58) 30%,rgba(4,8,22,.9) 100%)}
+/* night battles: figures cooled by moonlight, or reddened under a blood moon */
+#stage[data-night=moon] #pArt,#stage[data-night=moon] #eArt{filter:brightness(.84) saturate(.78) drop-shadow(-2px -3px 0 #b8ccff40)}
+#stage[data-night=blood] #pArt,#stage[data-night=blood] #eArt{filter:brightness(.86) saturate(.9) sepia(.15) drop-shadow(-2px -3px 0 #ff6a5a44)}
