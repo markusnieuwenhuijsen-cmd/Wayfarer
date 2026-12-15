@@ -103,6 +103,7 @@ WF.Biome = (() => {
       s.biomesSeen = s.biomesSeen || {};
       const isNew = !s.biomesSeen[b]; s.biomesSeen[b] = 1;
       if (!first || isNew) WF.UI.toast(`${isNew ? 'Discovered' : 'You enter'}: ${WF.BIOMES[b].n}.${isNew ? ' +' + (30 + 10 * s.lvl) + ' XP' : ''}`);
+      if ((!first || isNew) && WF.FX && WF.FX.land) WF.FX.land(isNew ? 'Discovered' : 'You enter', WF.BIOMES[b].n, WF.BIOMES[b].color);
       if (isNew) WF.UI.xp(30 + 10 * s.lvl, 'discover');
       document.body.dataset.biome = b;
     }

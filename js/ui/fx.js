@@ -87,6 +87,13 @@ WF.FX = (() => {
     o.innerHTML = `<i class="puff"></i>${Array.from({ length: 10 }, (_, i) => `<b style="--a:${i * 36}deg"></b>`).join('')}<div class="it">${html}</div>`;
     document.body.append(o); setTimeout(() => o.remove(), 1500);
   }
+  /* entering a land: its name rises in the middle of the screen, like a title card */
+  function land(label, name, col) {
+    if (WF.App && WF.App.S && WF.App.S.battle) return;
+    const o = document.createElement('div'); o.className = 'landcard'; o.style.setProperty('--c', col || '#c9a253'); o.setAttribute('aria-hidden', 'true');
+    o.innerHTML = `<small></small><b></b><i></i>`; o.querySelector('small').textContent = label; o.querySelector('b').textContent = name;
+    document.body.append(o); setTimeout(() => o.remove(), 3600);
+  }
   function init() {
     for (const id of ['bHp', 'eHp', 'pHp']) ghost(document.getElementById(id)); counter(document.getElementById('hGold'));
     tod(); setInterval(tod, 60000); clouds();
@@ -103,5 +110,5 @@ WF.FX = (() => {
     const sp = document.getElementById('splash'); if (sp) setTimeout(() => { sp.classList.add('gone'); setTimeout(() => sp.remove(), 700); }, calm ? 0 : 900);
   }
   if (typeof document !== 'undefined') document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', init) : init();
-  return { levelUp, ghost, steps, tod, rise, ribbon, restore, pop };
+  return { levelUp, ghost, steps, tod, rise, ribbon, restore, pop, land };
 })();

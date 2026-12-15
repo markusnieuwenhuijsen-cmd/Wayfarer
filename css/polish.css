@@ -705,3 +705,12 @@ body.night .clouds .cs,body[data-tod=night] .clouds .cs{display:none}
 @keyframes pop-puff{0%{opacity:0;transform:scale(.3)}30%{opacity:1}100%{opacity:0;transform:scale(1.5)}}
 @keyframes pop-b{0%{opacity:1;transform:rotate(var(--a)) translateY(0)}100%{opacity:0;transform:rotate(var(--a)) translateY(-70px) scale(.4)}}
 @media (prefers-reduced-motion:reduce){.popfx{display:none}}
+/* land title card */
+.landcard{position:fixed;left:0;right:0;top:34%;z-index:870;display:grid;justify-items:center;gap:4px;pointer-events:none;animation:land 3.5s ease-in-out forwards}
+.landcard small{font:800 12px/1 var(--sans,inherit);letter-spacing:.32em;text-transform:uppercase;color:#f3e6c4;text-shadow:0 1px 4px #000}
+.landcard b{font:700 34px/1.1 var(--serif);color:#fff4d8;text-shadow:0 2px 0 #1a120a,0 0 18px #000,0 0 30px var(--c);letter-spacing:.02em;text-align:center;padding:0 16px}
+.landcard i{width:min(260px,70vw);height:2px;background:linear-gradient(90deg,transparent,var(--c),#fff4d8,var(--c),transparent);box-shadow:0 0 8px var(--c);animation:land-line 3.5s ease-out forwards}
+.landcard::before{content:"";position:absolute;inset:-40px 0;background:radial-gradient(ellipse 60% 50% at 50% 50%,#000a,transparent 70%);z-index:-1}
+@keyframes land{0%{opacity:0;transform:translateY(10px)}15%{opacity:1;transform:none}75%{opacity:1}100%{opacity:0;transform:translateY(-8px)}}
+@keyframes land-line{from{transform:scaleX(0)}30%{transform:scaleX(1)}}
+@media (prefers-reduced-motion:reduce){.landcard,.landcard i{animation-duration:.01s}}
