@@ -553,3 +553,11 @@ body.lowhp #bHp{animation:hpblink 1.6s ease-in-out infinite}
 .seg button{min-height:40px;border-radius:9px!important;background:transparent!important;box-shadow:none!important;border:0!important;color:#c8b48a!important;transition:background .25s,color .25s}
 .seg button::before,.seg button::after{display:none!important}
 .seg button.gold{background:linear-gradient(#f0d88a,#c9a253)!important;color:#2a1d0e!important;box-shadow:0 2px 6px #0006,inset 0 1px 0 #fff8!important}
+
+/* ===== round 4: items shown on velvet in their rarity colour ===== */
+.dban.item{height:124px;background:radial-gradient(circle at 50% 58%,color-mix(in srgb,var(--rc) 55%,#2a1d0e),#120c08 72%)}
+.dban.item::before{display:none}
+.dban.item .rays{position:absolute;left:50%;top:55%;width:260px;height:260px;margin:-130px;background:conic-gradient(from 0deg,transparent 0 5%,color-mix(in srgb,var(--rc) 40%,transparent) 7%,transparent 9% 20%,color-mix(in srgb,var(--rc) 30%,transparent) 22%,transparent 24% 37%,color-mix(in srgb,var(--rc) 40%,transparent) 39%,transparent 41% 53%,color-mix(in srgb,var(--rc) 30%,transparent) 55%,transparent 57% 70%,color-mix(in srgb,var(--rc) 40%,transparent) 72%,transparent 74% 87%,color-mix(in srgb,var(--rc) 30%,transparent) 89%,transparent 91%);border-radius:50%;animation:rays 20s linear infinite;-webkit-mask:radial-gradient(closest-side,#000 20%,transparent);mask:radial-gradient(closest-side,#000 20%,transparent)}
+.dban.item .dart{bottom:auto;top:50%;transform:translate(-50%,-50%);animation:none}
+.dban.item .dart svg{width:92px!important;height:92px!important;filter:drop-shadow(0 6px 8px #000c) drop-shadow(0 0 10px color-mix(in srgb,var(--rc) 60%,transparent))!important;animation:bob 3s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.dban.item .rays,.dban.item .dart svg{animation:none!important}}

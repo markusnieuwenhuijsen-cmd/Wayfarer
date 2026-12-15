@@ -17,6 +17,13 @@ WF.UI = (() => {
     /* a place or creature gets a painted banner: its own landscape with the art standing in it */
     const card = $('#dlg .card'), art = /class="spr /.test(icon), big = (art || scene) && WF.SCENES && WF.Biome;
     card.classList.toggle('has-ban', !!big); const old = card.querySelector('.dban'); if (old) old.remove();
+    const gearArt = !big && /class="gear"/.test(icon);
+    if (gearArt) {
+      card.classList.add('has-ban');
+      const rc = (icon.match(/color:\s*(#[0-9a-fA-F]{3,8})/) || [])[1] || '#c9a253';
+      const ban = document.createElement('div'); ban.className = 'dban item'; ban.setAttribute('aria-hidden', 'true'); ban.style.setProperty('--rc', rc);
+      ban.innerHTML = `<i class="rays"></i><div class="dart">${icon}</div>`; card.prepend(ban);
+    }
     if (big) {
       const sk = scene || WF.Biome.current() || 'marches';
       const ban = document.createElement('div'); ban.className = 'dban'; ban.setAttribute('aria-hidden', 'true');
