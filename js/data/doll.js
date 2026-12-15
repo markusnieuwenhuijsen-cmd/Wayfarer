@@ -65,7 +65,7 @@ var WF = globalThis.WF = globalThis.WF || {};
   function torso(ch, look) {
     const skin = LOOKS.skin[look.skin] || LOOKS.skin[1];
     const belt = (c = BASE.belt, b = '#c9a253') => s('M74 118Q100 124 126 118V126Q100 132 74 126Z', c, 1.8) + s('M96 119H104V128H96Z', b, 1.2);
-    if (!ch) return s(TORSO, BASE.shirt) + f('M93 75L100 90L107 75Z', skin) + l('M96 80L104 84M96 86L104 82', '#7a6a50', 1) + l('M86 100Q100 106 114 100', shade(BASE.shirt, .82), 1.2) + belt();
+    if (!ch) return s(TORSO, BASE.shirt) + f('M93 75L100 90L107 75Z', skin) + l('M96 80L104 84M96 86L104 82', '#7a6a50', 1) + l('M86 100Q100 106 114 100M80 110Q84 124 80 136M120 110Q116 124 120 136', shade(BASE.shirt, .82), 1.2) + belt();
     if (ch.wt === 'cloth') {
       const c = dye(ch), t = trim(ch) || '#c9a253';
       return s('M70 76Q100 64 130 76L148 176Q100 186 52 176Z', c) + f('M93 80H107L112 178H88Z', shade(c, .8)) +
@@ -90,26 +90,26 @@ var WF = globalThis.WF = globalThis.WF || {};
   }
 
   /* ---------- arms ---------- */
-  const ARM = { l: 'M74 80Q54 90 48 118L58 122Q62 104 78 96Z', r: 'M126 80Q146 90 152 118L142 122Q138 104 122 96Z' };
-  const BELL = { l: 'M74 80Q52 92 44 126L62 126Q64 106 78 96Z', r: 'M126 80Q148 92 156 126L138 126Q136 106 122 96Z' };
+  const ARM = { l: 'M74 80Q58 92 54 120L64 124Q66 106 78 96Z', r: 'M126 80Q142 92 146 120L136 124Q134 106 122 96Z' };
+  const BELL = { l: 'M74 80Q54 92 48 128L68 128Q68 106 78 96Z', r: 'M126 80Q146 92 152 128L132 128Q132 106 122 96Z' };
   function arms(ch, hands) {
     let o = '';
     for (const side of ['l', 'r']) {
       if (!ch) o += s(ARM[side], BASE.shirt);
-      else if (ch.wt === 'cloth') o += s(BELL[side], dye(ch)) + (trim(ch) ? l(side === 'l' ? 'M45 124L61 124' : 'M139 124L155 124', trim(ch), 2) : '');
+      else if (ch.wt === 'cloth') o += s(BELL[side], dye(ch)) + (trim(ch) ? l(side === 'l' ? 'M49 126L67 126' : 'M133 126L151 126', trim(ch), 2) : '');
       else if (ch.wt === 'leather') o += s(ARM[side], BASE.shirt) + s(side === 'l' ? 'M62 76Q74 72 80 80L76 92Q66 88 60 86Z' : 'M138 76Q126 72 120 80L124 92Q134 88 140 86Z', leather(ch), 1.6);
-      else o += s(ARM[side], shade(metal(ch), .92)) + l(side === 'l' ? 'M52 106L62 110' : 'M148 106L138 110', shade(metal(ch), .6), 1.2) +
+      else o += s(ARM[side], shade(metal(ch), .92)) + l(side === 'l' ? 'M57 106L67 110' : 'M143 106L133 110', shade(metal(ch), .6), 1.2) +
         s(side === 'l' ? 'M56 74Q60 60 80 64L82 86L58 92Z' : 'M144 74Q140 60 120 64L118 86L142 92Z', metal(ch)) + (trim(ch) ? l(side === 'l' ? 'M60 88L80 82' : 'M140 88L120 82', trim(ch), 1.6) : '');
-      if (hands && hands.wt === 'leather') o += s(side === 'l' ? 'M47 106L60 110L58 121L46 117Z' : 'M153 106L140 110L142 121L154 117Z', leather(hands), 1.6);
+      if (hands && hands.wt === 'leather') o += s(side === 'l' ? 'M53 108L66 112L64 123L52 119Z' : 'M147 108L134 112L136 123L148 119Z', leather(hands), 1.6);
     }
     return o;
   }
   function hand(side, look, hands, ring) {
-    const x = side === 'l' ? 53 : 147, y = 122, skin = LOOKS.skin[look.skin] || LOOKS.skin[1];
+    const x = side === 'l' ? 59 : 141, y = 124, skin = LOOKS.skin[look.skin] || LOOKS.skin[1];
     let o;
     if (!hands || hands.wt === 'leather') o = circ(x, y, 6, skin, 1.4);
     else if (hands.wt === 'cloth') o = circ(x, y, 6.3, dye(hands), 1.4);
-    else o = s(side === 'l' ? 'M45 112L61 114L60 120L46 118Z' : 'M155 112L139 114L140 120L154 118Z', shade(metal(hands), 1.05), 1.4) + circ(x, y + 1, 7, metal(hands), 1.4);
+    else o = s(side === 'l' ? 'M51 114L67 116L66 122L52 120Z' : 'M149 114L133 116L134 122L148 120Z', shade(metal(hands), 1.05), 1.4) + circ(x, y + 1, 7, metal(hands), 1.4);
     if (ring && (!hands || hands.wt === 'leather')) o += circ(x + (side === 'l' ? 3 : -3), y + 3, 1.8, trim(ring) || '#c9a253', .8);
     return o;
   }
@@ -125,13 +125,14 @@ var WF = globalThis.WF = globalThis.WF || {};
     o += s('M94 62H106V78H94Z', skin, 1.6);
     if (!helm) {
       o += ell(82, 56, 3.4, 5, skin, 1.4) + ell(118, 56, 3.4, 5, skin, 1.4) + s(FACE, skin);
+      o += f('M87 61a4 2.4 0 1 0 8 0a4 2.4 0 1 0-8 0ZM105 61a4 2.4 0 1 0 8 0a4 2.4 0 1 0-8 0Z', '#e07a6a', .25) + f('M89.5 55a3.5 2.6 0 1 0 7 0a3.5 2.6 0 1 0-7 0ZM103.5 55a3.5 2.6 0 1 0 7 0a3.5 2.6 0 1 0-7 0Z', '#fff', .9) + l('M98 56Q100 61 102 59', shade(skin, .75), 1.2);
       o += circ(93, 55, 2, '#1b130c', .1) + circ(107, 55, 2, '#1b130c', .1) + f('M92.3 54.2a.8 .8 0 1 0 1.6 0a.8 .8 0 1 0-1.6 0ZM106.3 54.2a.8 .8 0 1 0 1.6 0a.8 .8 0 1 0-1.6 0Z', '#fff', .8);
       o += l('M89 50L96 49M104 49L111 50', shade(hair, .9), 1.8) + l('M96 64Q100 66 104 64', shade(skin, .6), 1.4);
       if (bd === 1) o += f('M85 58Q86 70 100 72Q114 70 115 58Q112 68 100 69Q88 68 85 58Z', hair, .55);
       if (bd === 2) o += s('M84 56Q86 84 100 86Q114 84 116 56Q112 66 100 66Q88 66 84 56Z', hair, 1.8) + f('M95 63Q100 61 105 63Q100 66 95 63Z', skin);
       if (!hood) {
         if (st === 3) o += f('M83 50Q82 36 100 35Q118 36 117 50Q112 42 100 42Q88 42 83 50Z', hair, .45);
-        else o += s('M82 52Q80 31 100 30Q120 31 118 52Q114 40 100 40Q86 40 82 52Z', hair) + (st === 2 ? circ(100, 28, 7, hair) : '');
+        else o += s('M82 52Q80 31 100 30Q120 31 118 52Q114 40 100 40Q86 40 82 52Z', hair) + l('M90 36Q100 32 110 36', shade(hair, 1.5), 1.6, .6) + (st === 2 ? circ(100, 28, 7, hair) : '');
       }
     }
     if (!hd) return o;
@@ -185,7 +186,7 @@ var WF = globalThis.WF = globalThis.WF || {};
   function doll(hero) {
     const e = hero.eq || {}, look = { ...WF.Char.LOOK, ...(hero.look || {}) }, two = e.main && WF.WEAPONS[e.main.base] && WF.WEAPONS[e.main.base].hands === 2;
     return ground(46) + cloak(e.back) + leg('l', e.legs, e.feet) + leg('r', e.legs, e.feet) + torso(e.chest, look) + amulet(e.amulet) + cloakFront(e.back) +
-      arms(e.chest, e.hands) + head(look, e.head) + offhand(two ? null : e.off) + weapon(e.main) +
+      arms(e.chest, e.hands) + head(look, e.head) + `<g transform="translate(6 2)">${offhand(two ? null : e.off)}</g><g transform="translate(-6 2)">${weapon(e.main)}</g>` +
       hand('l', look, e.hands, e.ring2) + hand('r', look, e.hands, e.ring1);
   }
   const key = hero => JSON.stringify([hero.look || {}, ...WF.SLOTS.map(sl => { const it = (hero.eq || {})[sl.id]; return it ? [it.base, it.wt, it.r, tier(it), it.named, it.el] : 0; })]);
