@@ -342,6 +342,8 @@ WF.BattleUI = (() => {
     if (a === 'back') { mode = 'main'; return render(); }
     if (a === 'wait') return act({ type: 'attack' });
     if (a === 'ability') { const ab = WF.ABILITIES[id]; infoText = ''; }
+    /* drinking: the bottle tips up above the hero */
+    if (a === 'item' && WF.ART.bottle) { const g = document.createElement('div'); g.className = 'gulp'; g.style.setProperty('--c', WF.CONSUMABLES[id].color); g.innerHTML = WF.ART.bottle(id, 46); $('#stage').append(g); setTimeout(() => g.remove(), 1200); }
     act({ type: a, id });
   });
   $('#stanceBtn').addEventListener('click', () => {
