@@ -683,3 +683,4 @@ body.night .clouds .cs,body[data-tod=night] .clouds .cs{display:none}
 #guide .gpips i.d{background:#5fa86a;box-shadow:none}
 #guide .gpips i.n{background:linear-gradient(135deg,#ffe08a,#c9a253);box-shadow:0 0 6px #e8c877;animation:aura 1.6s ease-in-out infinite}
 #guide .gbot button{white-space:nowrap}
+#stat::before{content:"";display:inline-block;width:9px;height:9px;margin-right:7px;border-radius:50%;vertical-align:0;background:var(--bc,#c9a253);box-shadow:0 0 0 1.5px #1a120a,0 0 6px var(--bc,#c9a253)}

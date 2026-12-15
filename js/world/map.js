@@ -20,7 +20,7 @@ WF.World = (() => {
 
   /* ---------- status line ---------- */
   function status(t) { statBase = t; stat(); }
-  function stat() { const b = WF.Biome.current(); $('#stat').textContent = (b ? WF.BIOMES[b].short + ' · ' : '') + statBase + (WF.Events && WF.Events.bloodMoon() ? ' · Blood Moon' : U.isNight() ? ' · Night' : ''); if (b) $('#stat').style.borderColor = WF.BIOMES[b].color; }
+  function stat() { const b = WF.Biome.current(); $('#stat').style.setProperty('--bc', b ? WF.BIOMES[b].color : '#c9a253'); $('#stat').textContent = (b ? WF.BIOMES[b].short + ' · ' : '') + statBase + (WF.Events && WF.Events.bloodMoon() ? ' · Blood Moon' : U.isNight() ? ' · Night' : ''); if (b) $('#stat').style.borderColor = WF.BIOMES[b].color; }
   function biomeInfo(b) {
     const B = WF.BIOMES[b], s = S();
     const top = Object.entries(B.spawns).sort((x, y) => y[1] - x[1]).slice(0, 6).map(([k]) => `<div title="${WF.MONSTERS[k].n}">${WF.SPRITES.monster(k, 48)}<small>${s.kills[k] ? WF.MONSTERS[k].n : '???'}</small></div>`).join('');
