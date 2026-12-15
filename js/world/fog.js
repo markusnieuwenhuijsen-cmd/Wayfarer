@@ -20,12 +20,18 @@ WF.Fog = (() => {
     gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(.62, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
     g.fillStyle = gr; g.fillRect(0, 0, 128, 128); return c;
   }
+  /* the unknown: dark ink washed in uneven layers, with faint cartographer's cloud curls */
   function makePattern() {
-    const c = document.createElement('canvas'); c.width = c.height = 28; const g = c.getContext('2d');
-    g.fillStyle = 'rgba(62,46,28,.74)'; g.fillRect(0, 0, 28, 28);
-    g.strokeStyle = 'rgba(28,18,8,.45)'; g.lineWidth = 1.2;
-    g.beginPath(); for (let i = -28; i < 56; i += 7) { g.moveTo(i, 28); g.lineTo(i + 28, 0); } g.stroke();
-    g.fillStyle = 'rgba(233,220,188,.10)'; g.fillRect(5, 9, 2, 2); g.fillRect(19, 21, 2, 2);
+    const T = 192, c = document.createElement('canvas'); c.width = c.height = T; const g = c.getContext('2d');
+    let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    g.fillStyle = 'rgba(50,36,22,.8)'; g.fillRect(0, 0, T, T);
+    const blob = (x, y, r, col) => { for (const dx of [-T, 0, T]) for (const dy of [-T, 0, T]) { const gr = g.createRadialGradient(x + dx, y + dy, 0, x + dx, y + dy, r); gr.addColorStop(0, col); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x + dx - r, y + dy - r, r * 2, r * 2); } };
+    for (let i = 0; i < 14; i++) blob(rnd() * T, rnd() * T, 30 + rnd() * 50, 'rgba(96,74,48,.28)');
+    for (let i = 0; i < 10; i++) blob(rnd() * T, rnd() * T, 24 + rnd() * 40, 'rgba(18,12,6,.32)');
+    g.strokeStyle = 'rgba(24,16,8,.22)'; g.lineWidth = 1; g.beginPath(); for (let i = -T; i < 2 * T; i += 8) { g.moveTo(i, T); g.lineTo(i + T, 0); } g.stroke();
+    g.strokeStyle = 'rgba(233,220,188,.09)'; g.lineWidth = 1.4;
+    for (let i = 0; i < 5; i++) { const x = rnd() * T, y = rnd() * T, r = 8 + rnd() * 8; g.beginPath(); g.arc(x, y, r, Math.PI * .9, Math.PI * 2.2); g.arc(x + r * 1.6, y + 2, r * .8, Math.PI, Math.PI * 2.3); g.stroke(); }
+    g.fillStyle = 'rgba(233,220,188,.12)'; for (let i = 0; i < 40; i++) g.fillRect(rnd() * T, rnd() * T, 1.4, 1.4);
     return ctx.createPattern(c, 'repeat');
   }
 
@@ -56,15 +62,17 @@ WF.Fog = (() => {
     if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); canvas.style.width = w + 'px'; canvas.style.height = h + 'px'; }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.globalCompositeOperation = 'source-over'; ctx.clearRect(0, 0, w, h);
-    if (pattern.setTransform && globalThis.DOMMatrix) pattern.setTransform(new DOMMatrix().translate(-(((tl.x % 28) + 28) % 28), -(((tl.y % 28) + 28) % 28)));
+    if (pattern.setTransform && globalThis.DOMMatrix) pattern.setTransform(new DOMMatrix().translate(-(((tl.x % 192) + 192) % 192), -(((tl.y % 192) + 192) % 192)));
     ctx.fillStyle = pattern; ctx.fillRect(0, 0, w, h);
     ctx.globalCompositeOperation = 'destination-out';
     const c = map.getCenter(), mpp = 156543.03392 * Math.cos(c.lat * Math.PI / 180) / Math.pow(2, map.getZoom());
     const rm = radius([c.lat, c.lng]), r = rm / mpp, padLat = rm / 111320 * 1.2, padLon = padLat / Math.cos(c.lat * Math.PI / 180);
     const s = bounds.getSouth() - padLat, n = bounds.getNorth() + padLat, wv = bounds.getWest() - padLon, ev = bounds.getEast() + padLon;
     const dot = (la, lo, rr = r) => { const p = map.latLngToLayerPoint([la, lo]); ctx.drawImage(stamp, p.x - tl.x - rr, p.y - tl.y - rr, rr * 2, rr * 2); };
-    for (const k in S().fog) { const [la, lo] = center(k); if (la < s || la > n || lo < wv || lo > ev) continue; dot(la, lo); }
-    if (pos) dot(pos[0], pos[1], r * 1.15);
+    /* a misty fringe first, then the clear ground: the edge of the known fades in two steps */
+    const cells = []; for (const k in S().fog) { const [la, lo] = center(k); if (la < s || la > n || lo < wv || lo > ev) continue; cells.push([la, lo]); }
+    ctx.globalAlpha = .35; for (const [la, lo] of cells) dot(la, lo, r * 1.3); if (pos) dot(pos[0], pos[1], r * 1.5);
+    ctx.globalAlpha = 1; for (const [la, lo] of cells) dot(la, lo); if (pos) dot(pos[0], pos[1], r * 1.15);
     ctx.globalCompositeOperation = 'source-over';
   }
   const redraw = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; draw(); }); };
