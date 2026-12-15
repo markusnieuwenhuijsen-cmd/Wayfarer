@@ -18,7 +18,7 @@ WF.Combat = (() => {
     const resist = [...F.resist, ...(M.resist || [])];
     const hp = Math.round(g(M.base.hp, 'hp') * T.hp);
     return {
-      key: spec.key, id: spec.id || null, n: M.n, fam: M.fam, tier: spec.tier, lvl: L, art: M.art, tint: M.tint || null,
+      key: spec.key, id: spec.id || null, n: spec.champ ? `${M.n} ${spec.champ}` : M.n, champ: spec.champ || null, fam: M.fam, tier: spec.tier, lvl: L, art: M.art, tint: M.tint || null,
       hp, max: hp, atk: Math.round(g(M.base.atk, 'atk') * T.dmg), def: Math.round(g(M.base.def, 'def')), mres: Math.round(g(M.base.mres, 'mres')),
       acc: Math.round(M.base.acc + G.acc * (L - 1)), eva: Math.round(M.base.eva + G.eva * (L - 1)),
       weak: [...F.weak, ...(M.weak || [])].filter(e => !resist.includes(e)), resist, immune: [...F.immune, ...(M.immune || [])],
@@ -265,7 +265,7 @@ WF.Combat = (() => {
     S.gold += r.gold; for (const k in r.mats) WF.Items.addInv(S, k, r.mats[k]);
     const kept = [], lost = [];
     for (const it of r.items) (WF.Items.addToBag(S, it) ? kept : lost).push(it);
-    S.kills[E.key] = (S.kills[E.key] || 0) + 1; if (E.tier !== 'normal') WF.Char.bump(S, E.tier === 'boss' ? 'bosses' : 'elites');
+    S.kills[E.key] = (S.kills[E.key] || 0) + 1; if (E.tier !== 'normal') WF.Char.bump(S, E.tier === 'boss' ? 'bosses' : 'elites'); if (E.fam === 'undead') WF.Char.bump(S, 'undead');
     sync(B, S);
     const lv = S.lvl, up = WF.Char.gainXp(S, r.xp, 'combat');
     if (up) { const st = WF.Char.stats(S); B.P.st = st; B.P.max = { hp: st.hp, sta: st.sta, mp: st.mp }; B.P.hp = st.hp; B.P.sta = st.sta; B.P.mp = st.mp; B.P.lvl = S.lvl; }

@@ -140,6 +140,8 @@ WF.Loot = {
     if (BI) for (const [k, ch, a, b] of BI.loot) if (u.chance(ch)) out.mats[k] = (out.mats[k] || 0) + u.ri(a, b);
     const n = WF.CONFIG.loot.itemCount[E.tier];
     for (let i = 0; i < n; i++) if (u.chance(WF.CONFIG.loot.itemChance[E.tier])) out.items.push(WF.Loot.item(S, E.lvl, E.tier));
+    if (E.champ) { const ord = WF.RARITY_ORDER; out.gold *= 2; if (!out.items.some(i => ord.indexOf(i.r) >= 2)) out.items.push(WF.Loot.item(S, E.lvl, 'elite', E.lvl >= 14 && u.chance(.25) ? 'epic' : 'rare')); }
+    if (WF.Events && WF.Events.bloodMoon()) { out.xp = Math.round(out.xp * 1.5); out.gold = Math.round(out.gold * 1.5); }
     if (E.tier === 'boss') {
       const floor = E.lvl >= 11 && u.chance(E.lvl >= 21 ? .35 : .2) ? 'epic' : E.lvl >= 6 ? 'rare' : 'uncommon';
       const ord = WF.RARITY_ORDER;

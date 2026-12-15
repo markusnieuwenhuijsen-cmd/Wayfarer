@@ -150,3 +150,9 @@ Browsertest (Playwright, 390×844 en 360×640): karakter maken, kaart, monster a
   - Salvage: geeft schroot, erts en soms edelstenen of arcane shards.
 - **Geluid en trillen** (`js/ui/sound.js`): zelf opgewekte geluidseffecten, aan of uit per apparaat.
 - **Daden** (`js/engine/deeds.js`): 32 doelen in 4 categorieën met beloningen; ze staan op het Hero-scherm, met een melding als er een klaar is.
+
+## Update: hoofdverhaal en wereldevents
+- **The Hollow Crown** (`js/engine/story.js`): 6 hoofdstukken. Ze voeren je langs schrijn, gevechten, ondoden, biomes, herberg, toren, schat, mijn, kerker, elites, bounties en bosses. Per hoofdstuk tellen alleen nieuwe daden. Beloningen: goud, edelstenen, een zeldzaam wapen van je klasse en tot slot de Crown of the Hollow King.
+- **Blood Moon** (`js/world/events.js`): elke zesde nacht. 3× zoveel ondoden, +50% XP en goud, rode kaart.
+- **Champions:** in ongeveer 60% van de halve uren loopt er per gebied van ~1 km een champion rond, bijvoorbeeld "Orc Warrior the Grim". Een elite van je level + 1, met een kroon op de kaart, dubbel goud en een gegarandeerd rare item (vanaf level 14 soms epic).
+- Quests-tab krijgt een stip als er iets te claimen is.

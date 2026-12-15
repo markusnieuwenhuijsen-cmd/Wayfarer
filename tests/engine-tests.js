@@ -1,7 +1,7 @@
 /* Rule tests for the combat engine, items and saving. Run: node tests/engine-tests.js */
 const fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('assert');
 const mem = {}; globalThis.localStorage = { getItem: k => k in mem ? mem[k] : null, setItem: (k, v) => { mem[k] = String(v); }, removeItem: k => { delete mem[k]; } };
-for (const f of ['core/ns', 'data/config', 'data/stats', 'data/items', 'data/classes', 'data/quests', 'data/monsters', 'engine/skills', 'engine/character', 'engine/items', 'engine/combat', 'engine/smith', 'engine/deeds', 'engine/save', 'data/biomes', 'world/places', 'world/treasure', 'world/delve'])
+for (const f of ['core/ns', 'data/config', 'data/stats', 'data/items', 'data/classes', 'data/quests', 'data/monsters', 'engine/skills', 'engine/character', 'engine/items', 'engine/combat', 'engine/smith', 'engine/deeds', 'engine/story', 'engine/save', 'data/biomes', 'world/places', 'world/treasure', 'world/delve'])
   vm.runInThisContext(fs.readFileSync(path.join(__dirname, '..', 'js', f + '.js'), 'utf8'), { filename: f });
 let n = 0; const t = (name, fn) => { fn(); n++; console.log('ok  ' + name); };
 const seq = vals => { let i = 0; WF.util._rng = () => vals[Math.min(i++, vals.length - 1)]; };
@@ -193,6 +193,15 @@ t('deeds: progress from the hero, rewards once', () => {
   const ids = WF.Deeds.ready(S).map(d => d.id); assert.ok(ids.includes('walk1') && ids.includes('kills1') && !ids.includes('walk2'));
   const g = S.gold; assert.ok(WF.Deeds.claim(S, 'walk1').ok); assert.strictEqual(S.gold, g + 40); assert.ok(!WF.Deeds.claim(S, 'walk1').ok); assert.ok(!WF.Deeds.claim(S, 'walk2').ok);
   for (const d of WF.Deeds.list) { assert.ok(typeof d.v(S) === 'number', d.id); for (const k in d.rw) assert.ok(k === 'gold' || WF.CONSUMABLES[k] || WF.MATS[k], k); }
+});
+
+t('main story: only new deeds count, chapters advance and pay out, the last one gives the crown', () => {
+  const S = WF.Char.create('N', {}); S.kills = { wolf: 50 }; S.stats = { use_shrine: 4 };
+  assert.ok(!WF.Main.ready(S)); assert.strictEqual(WF.Main.progress(S)[1].v, 0);
+  WF.Char.bump(S, 'use_shrine'); S.kills.wolf += 3; assert.ok(WF.Main.ready(S));
+  const g = S.gold; assert.ok(WF.Main.claim(S).ok); assert.strictEqual(S.gold, g + 60); assert.strictEqual(WF.Main.index(S), 1); assert.ok(!WF.Main.ready(S));
+  S.main.ch = 5; S.main.base = {}; S.lvl = 16; S.kills.mountain_giant = 1; S.kills.swamp_hydra = 1; S.kills.ancient_drake = 1;
+  const r = WF.Main.claim(S); assert.ok(r.ok && r.end); assert.strictEqual(r.it.named, 'crown_hollow_king'); assert.strictEqual(WF.Main.chapter(S), null);
 });
 
 console.log(`\n${n} tests passed`);

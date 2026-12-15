@@ -35,7 +35,11 @@ WF.UI = (() => {
     if (WF.Guide) WF.Guide.check();
     const rd = WF.Deeds ? WF.Deeds.ready(S) : [];
     S.deedSeen = S.deedSeen || {}; for (const d of rd) if (!S.deedSeen[d.id]) { S.deedSeen[d.id] = 1; setTimeout(() => { WF.Sfx.play('chime'); toast(`Deed complete: ${d.n}! Claim it on the Hero screen.`); }, 1200); }
+    const mr = WF.Main && WF.Main.ready(S); if (mr && S.mainSeen !== WF.Main.index(S)) { S.mainSeen = WF.Main.index(S); setTimeout(() => { WF.Sfx.play('chime'); toast(`Chapter ready: ${WF.Main.chapter(S).n}. Complete it in Quests.`); }, 2000); }
     const todo = S.free > 0 || S.sp > 0 || rd.length > 0;
+    const qd = $('#nav [data-t=quests]'); let q = qd.querySelector('.dot');
+    const qtodo = mr || (S.bounty && S.bounty.done) || WF.STORY.some(x => !S.story.done[x.id] && (S.story.p[x.id] || 0) >= x.goal);
+    if (qtodo && !q) { q = document.createElement('span'); q.className = 'dot'; qd.append(q); } else if (!qtodo && q) q.remove();
     if (todo && !d) { d = document.createElement('span'); d.className = 'dot'; dot.append(d); } else if (!todo && d) d.remove();
   }
 

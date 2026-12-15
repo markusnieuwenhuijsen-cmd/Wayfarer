@@ -20,7 +20,7 @@ WF.World = (() => {
 
   /* ---------- status line ---------- */
   function status(t) { statBase = t; stat(); }
-  function stat() { const b = WF.Biome.current(); $('#stat').textContent = (b ? WF.BIOMES[b].short + ' · ' : '') + statBase + (U.isNight() ? ' · Night' : ''); if (b) $('#stat').style.borderColor = WF.BIOMES[b].color; }
+  function stat() { const b = WF.Biome.current(); $('#stat').textContent = (b ? WF.BIOMES[b].short + ' · ' : '') + statBase + (WF.Events && WF.Events.bloodMoon() ? ' · Blood Moon' : U.isNight() ? ' · Night' : ''); if (b) $('#stat').style.borderColor = WF.BIOMES[b].color; }
   function biomeInfo(b) {
     const B = WF.BIOMES[b], s = S();
     const top = Object.entries(B.spawns).sort((x, y) => y[1] - x[1]).slice(0, 6).map(([k]) => `<div title="${WF.MONSTERS[k].n}">${WF.SPRITES.monster(k, 48)}<small>${s.kills[k] ? WF.MONSTERS[k].n : '???'}</small></div>`).join('');
@@ -205,6 +205,7 @@ WF.World = (() => {
       const M = WF.MONSTERS[id], sp = WF.SPAWNS.find(x => x.id === id) || {}, eliteOnly = (M.tiers || [])[0] === 'elite';
       let w = (b.spawns[id] || 0) + (night ? (sp.night || 0) * .6 : 0);
       if (M.night && !night && !b.undeadByDay) w = 0;
+      if (M.fam === 'undead' && WF.Events && WF.Events.bloodMoon()) w = w * 3 + 2;
       if (M.minL > s.lvl + 1) w = 0;
       if (eliteOnly && s.lvl < W().eliteMinLevel) w = 0;
       if ((M.tiers || [])[0] === 'boss') w = 0;
@@ -231,7 +232,11 @@ WF.World = (() => {
         addMon({ id, key, tier, lvl, lat, lon });
       }
     }
-    for (const [id, m] of mons) if (!keep.has(id) && !id.startsWith('nr_')) { monLayer.removeLayer(m.mk); mons.delete(id); }
+    for (const [id, m] of mons) if (!keep.has(id) && !id.startsWith('nr_') && !id.startsWith('ch_')) { monLayer.removeLayer(m.mk); mons.delete(id); }
+    /* a roaming champion, if this half hour has one */
+    const ch = WF.Events && WF.Events.champion(pos[0], pos[1], s.lvl, spawnPick);
+    if (ch && s.lvl >= 3 && !s.dead[ch.id] && !mons.has(ch.id)) addMon(ch);
+    for (const [id, m] of mons) if (id.startsWith('ch_') && (!ch || id !== ch.id)) { monLayer.removeLayer(m.mk); mons.delete(id); }
     practiceFoe(win);
     ranges();
   }
@@ -241,7 +246,7 @@ WF.World = (() => {
   const con = l => { const d = l - S().lvl; return d <= -3 ? 'c-grey' : d < 0 ? 'c-green' : d === 0 ? '' : d === 1 ? 'c-orange' : 'c-red'; };
   function addMon(m) {
     const M = WF.MONSTERS[m.key];
-    m.mk = L.marker([m.lat, m.lon], { icon: L.divIcon({ className: 'mon-mk', html: `<div class="mini ${m.tier}${U.seed(m.id) % 2 ? ' flip' : ''}" style="animation-delay:-${U.seed(m.id) % 2800}ms">${WF.SPRITES.monster(m.key)}<b class="${con(m.lvl)}">${m.lvl}</b></div>`, iconSize: [64, 64], iconAnchor: [32, 58] }) }).on('click', () => tapMon(m)).addTo(monLayer);
+    m.mk = L.marker([m.lat, m.lon], { zIndexOffset: m.champ ? 200 : 0, icon: L.divIcon({ className: 'mon-mk' + (m.champ ? ' champ' : ''), html: `${m.champ ? '<span class="crown">♛</span>' : ''}<div class="mini ${m.tier}${U.seed(m.id) % 2 ? ' flip' : ''}" style="animation-delay:-${U.seed(m.id) % 2800}ms">${WF.SPRITES.monster(m.key)}<b class="${con(m.lvl)}">${m.lvl}</b></div>`, iconSize: [64, 64], iconAnchor: [32, 58] }) }).on('click', () => tapMon(m)).addTo(monLayer);
     mons.set(m.id, m); return m;
   }
   /* Practice foe: keeps one creature within fighting range at all times (Menu → Practice foe). */
@@ -267,10 +272,10 @@ WF.World = (() => {
     const d = U.hav(pos[0], pos[1], m.lat, m.lon), M = WF.MONSTERS[m.key], F = WF.FAMILIES[M.fam];
     const tier = m.tier === 'normal' ? '' : ` <span class="tierb ${m.tier}">${WF.CONFIG.tiers[m.tier].label}</span>`;
     const weak = [...F.weak, ...(M.weak || [])].filter(e => !(M.resist || []).includes(e));
-    const h = `<p><b>Level ${m.lvl} ${F.n}</b>${tier} <small style="display:inline">· ${WF.BIOMES[WF.Biome.at(m.lat, m.lon)].short}</small></p><p>${M.d}</p>${S().kills[m.key] ? `<p class="note"><small>Weak to: ${weak.join(', ') || 'nothing known'}${[...F.immune, ...(M.immune || [])].length ? ' · Immune to ' + [...F.immune, ...(M.immune || [])].join(', ') : ''}</small></p>` : '<p class="note"><small>Defeat one to learn its weaknesses.</small></p>'}`;
+    const h = `${m.champ ? `<p class="champ-note"><b>Champion: ${M.n} ${m.champ}.</b> A roaming champion with a guaranteed rare prize. It will move on within the half hour.</p>` : ''}<p><b>Level ${m.lvl} ${F.n}</b>${tier} <small style="display:inline">· ${WF.BIOMES[WF.Biome.at(m.lat, m.lon)].short}</small></p><p>${M.d}</p>${S().kills[m.key] ? `<p class="note"><small>Weak to: ${weak.join(', ') || 'nothing known'}${[...F.immune, ...(M.immune || [])].length ? ' · Immune to ' + [...F.immune, ...(M.immune || [])].join(', ') : ''}</small></p>` : '<p class="note"><small>Defeat one to learn its weaknesses.</small></p>'}`;
     const art = WF.SPRITES.monster(m.key, 72);
     if (d > W().fightRange) dlg(M.n, h + `<p class="note">Walk another ${Math.round(d - W().fightRange)} m to engage.</p>`, [{ t: 'Close' }], art);
-    else dlg(M.n, h, [{ t: 'Fight', c: 'red', f: () => { closeDlg(); fight([{ key: m.key, lvl: m.lvl, tier: m.tier, id: m.id }], { biome: WF.Biome.at(m.lat, m.lon) }); } }, { t: 'Leave it' }], art);
+    else dlg(M.n, h, [{ t: 'Fight', c: 'red', f: () => { closeDlg(); fight([{ key: m.key, lvl: m.lvl, tier: m.tier, id: m.id, champ: m.champ }], { biome: WF.Biome.at(m.lat, m.lon) }); } }, { t: 'Leave it' }], art);
   }
   function fight(specs, opts) {
     const s = S(); WF.UI.closeSheet();
@@ -284,7 +289,7 @@ WF.World = (() => {
   }
 
   /* ---------- places ---------- */
-  function visit(p) { const s = S(); WF.UI.ensureQ(); WF.Char.bump(s, 'uses'); if (!s.q.v.includes(p.id)) { s.q.v.push(p.id); WF.UI.qAdd('visit', 1); } }
+  function visit(p) { const s = S(); WF.UI.ensureQ(); WF.Char.bump(s, 'uses'); WF.Char.bump(s, 'use_' + p.k); if (!s.q.v.includes(p.id)) { s.q.v.push(p.id); WF.UI.qAdd('visit', 1); } }
   function tapPlace(p) {
     if (S().battle) return;
     if (!p.shown) return dlg('Uncharted', '<p>Something lies hidden in the fog here. Walk closer to find out what it is.</p>', [{ t: 'Close' }]);
@@ -329,7 +334,7 @@ WF.World = (() => {
     init(); startGps();
     setInterval(demoTick, 100);
     setInterval(tick, 30000);
-    if (WF.Life) WF.Life.start(); if (WF.Delve) WF.Delve.resume();
+    if (WF.Life) WF.Life.start(); if (WF.Delve) WF.Delve.resume(); if (WF.Events) { WF.Events.tick(); setInterval(WF.Events.tick, 60000); }
     document.body.classList.toggle('night', U.isNight());
     document.addEventListener('visibilitychange', () => { if (document.hidden) WF.UI.save(true); else tick(); });
     window.addEventListener('pagehide', () => WF.UI.save(true));

@@ -349,3 +349,17 @@ input{font:inherit;font-size:16px;width:100%;min-height:50px;border-radius:6px;b
 .smrow{align-items:center;gap:10px;font:inherit}
 .smrow .grow{flex:1;display:block;min-width:0;text-align:left}
 .smrow .grow b,.smrow .grow small{display:block}
+/* main story card */
+.story-main{padding:12px;border-radius:8px;border:1px solid var(--bronze);background:linear-gradient(#fff6,#fff1)}
+.story-main>small{color:#8a6a3a;font-weight:800;letter-spacing:.03em}
+.story-main>b{display:block;font-family:var(--serif);font-size:19px;margin:2px 0 4px}
+.story-main p{margin:0 0 8px}
+.story-main .obj{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px dashed #8a6a3a44}
+.story-main .obj.ok span{color:#2f6a3a;font-weight:700}
+/* world events */
+.blood #fog{background:radial-gradient(ellipse 75% 65% at 50% 50%,rgba(90,8,8,.22) 40%,rgba(30,2,2,.85) 100%)}
+.blood #map{filter:brightness(.7) saturate(.7) sepia(.35) hue-rotate(-25deg)}
+.blood #stat{border-color:#a8321f!important;color:#ffb0a0}
+.mon-mk.champ .mini{filter:drop-shadow(0 0 7px #ffd36a) drop-shadow(0 2px 1px #0006)}
+.mon-mk.champ .crown{position:absolute;left:50%;top:-14px;transform:translateX(-50%);color:#ffd36a;font-size:20px;text-shadow:0 0 4px #000,0 1px 0 #000;z-index:2;animation:bob 2s ease-in-out infinite}
+.champ-note{padding:8px 10px;border-radius:6px;background:#f4d9862e;border-left:3px solid #c9a253}
