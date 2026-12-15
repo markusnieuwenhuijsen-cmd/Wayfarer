@@ -606,3 +606,9 @@ body.night #fog,body[data-tod=night] #fog{background:radial-gradient(ellipse 38%
 /* night battles: figures cooled by moonlight, or reddened under a blood moon */
 #stage[data-night=moon] #pArt,#stage[data-night=moon] #eArt{filter:brightness(.84) saturate(.78) drop-shadow(-2px -3px 0 #b8ccff40)}
 #stage[data-night=blood] #pArt,#stage[data-night=blood] #eArt{filter:brightness(.86) saturate(.9) sepia(.15) drop-shadow(-2px -3px 0 #ff6a5a44)}
+/* a shower of gold after an elite or boss */
+.result .coins{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.result .coins i{position:absolute;top:-20px;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff6c8,#e8c877 45%,#a87a1a);box-shadow:inset 0 0 0 1.5px #8a6010;animation:coin var(--d) cubic-bezier(.4,.1,.8,.6) var(--dl) forwards;opacity:0}
+@keyframes coin{0%{opacity:1;transform:translateY(0) rotateY(0) rotate(0)}100%{opacity:.9;transform:translateY(105vh) rotateY(1080deg) rotate(var(--r))}}
+.result .card{z-index:1}
+@media (prefers-reduced-motion:reduce){.result .coins{display:none}}

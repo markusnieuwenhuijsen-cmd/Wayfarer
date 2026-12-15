@@ -290,6 +290,7 @@ WF.BattleUI = (() => {
         <button type="button" class="gold" data-r="${more ? 'next' : 'close'}" style="width:100%">${more ? 'Face the next foe' : 'Return to the map'}</button></div>`;
       /* rewards count up */
       R.querySelectorAll('.chip b[data-n]').forEach(el => { const n = +el.dataset.n, t0 = performance.now() + 350; const st = t => { const k = U.clamp((t - t0) / 700, 0, 1); el.textContent = '+' + Math.round(n * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(st); }; requestAnimationFrame(st); });
+      if (boss || b.E.tier === 'elite') { const c = document.createElement('div'); c.className = 'coins'; c.setAttribute('aria-hidden', 'true'); c.innerHTML = Array.from({ length: boss ? 30 : 14 }, () => `<i style="left:${U.ri(2, 98)}%;--d:${U.ri(14, 26) / 10}s;--dl:${U.ri(0, 120) / 100}s;--r:${U.ri(-540, 540)}deg"></i>`).join(''); R.prepend(c); }
       R.querySelectorAll('.lc').forEach((el, i) => setTimeout(() => { el.classList.add('open'); if (/rare|epic/.test(el.className)) WF.Sfx.play('coin'); }, 700 + i * 260));
     }
   }
