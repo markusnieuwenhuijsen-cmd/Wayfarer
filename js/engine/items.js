@@ -50,13 +50,11 @@ WF.Items = {
   },
   slotsFor(S, it) {
     if (it.slot === 'ring') return ['ring1', 'ring2'];
-    if (it.slot === 'main' && WF.WEAPONS[it.base].offOk && WF.WEAPONS[it.base].hands === 1 && WF.CLASSES[S.cls].weapons.includes(it.base) && ['rogue', 'ranger'].includes(S.cls)) return ['main', 'off'];
+    if (it.slot === 'main' && WF.WEAPONS[it.base].offOk) return ['main', 'off'];
     return [it.slot];
   },
   canEquip(S, it) {
-    const c = WF.CLASSES[S.cls], I = WF.Items.info(it.base);
-    if (I.kind === 'weapon' || I.kind === 'shield') { if (!c.weapons.includes(it.base)) return { ok: false, why: `${c.n}s cannot use a ${I.w.n.toLowerCase()}.` }; }
-    if (I.kind === 'armour' && !c.armour.includes(it.wt)) return { ok: false, why: `${c.n}s cannot wear ${it.wt} armour.` };
+    /* anyone may wear anything: the weapon decides your calling */
     if (it.ilvl > S.lvl + 2) return { ok: false, why: `Requires level ${it.ilvl - 2}.` };
     return { ok: true };
   },
@@ -72,12 +70,12 @@ WF.Items = {
     if (slot === 'off' && S.eq.main && WF.WEAPONS[S.eq.main.base]?.hands === 2) { back.push(S.eq.main); S.eq.main = null; }
     if (S.bag.length - 1 + back.length > WF.CONFIG.loot.bagSize) return { ok: false, why: 'Your pack is too full.' };
     S.bag.splice(i, 1); S.eq[slot] = it; S.bag.push(...back);
-    WF.Char.clampRes(S); return { ok: true };
+    WF.Char.calling(S); WF.Char.clampRes(S); return { ok: true };
   },
   unequip(S, slot) {
     if (!S.eq[slot]) return { ok: false };
     if (S.bag.length >= WF.CONFIG.loot.bagSize) return { ok: false, why: 'Your pack is full.' };
-    S.bag.push(S.eq[slot]); S.eq[slot] = null; WF.Char.clampRes(S); return { ok: true };
+    S.bag.push(S.eq[slot]); S.eq[slot] = null; WF.Char.calling(S); WF.Char.clampRes(S); return { ok: true };
   },
   addToBag(S, it) { if (S.bag.length >= WF.CONFIG.loot.bagSize) return false; S.bag.push(it); return true; },
   addInv(S, k, n = 1) { S.inv[k] = (S.inv[k] || 0) + n; if (S.inv[k] <= 0) delete S.inv[k]; },

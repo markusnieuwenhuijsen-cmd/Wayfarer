@@ -11,16 +11,15 @@ WF.Screens = (() => {
 
   /* ---------- creation ---------- */
   function creation(onDone) {
-    let pick = 'guardian';
-    const list = $('#clsList'), info = $('#clsInfo');
-    list.innerHTML = Object.entries(WF.CLASSES).map(([k, c]) => `<button type="button" data-c="${k}" aria-pressed="${k === pick}">${WF.SPRITES.hero(k, 64)}${c.n}</button>`).join('');
-    const show = () => {
-      const c = WF.CLASSES[pick];
-      info.innerHTML = `<b>${c.n}</b><p>${c.tag}</p><p class="pros">Strong: ${c.strong}.</p><p class="cons">Weak: ${c.weak}.</p><small style="color:var(--parch2)">Abilities: ${c.abilities.map(id => WF.ABILITIES[id].n).join(', ')}. Momentum finisher: ${WF.ABILITIES[c.finisher].n}.</small>`;
+    const look = { ...WF.Char.LOOK }, LK = WF.SPRITES.LOOKS, prev = $('#lookPrev'), opts = $('#lookOpts');
+    const rows = [['skin', 'Skin'], ['hair', 'Hair'], ['style', 'Hair style'], ['beard', 'Beard']];
+    const draw = () => {
+      prev.innerHTML = WF.SPRITES.dollFit({ look, eq: {} }, 170);
+      opts.innerHTML = rows.map(([k, n]) => `<div class="lkrow"><small>${n}</small><div>${LK[k].map((v, i) => `<button type="button" data-k="${k}" data-i="${i}" aria-pressed="${look[k] === i}" aria-label="${n} ${v.startsWith('#') ? i + 1 : v}" ${v.startsWith('#') ? `class="sw" style="background:${v}"` : ''}>${v.startsWith('#') ? '' : v}</button>`).join('')}</div></div>`).join('');
     };
-    show();
-    list.onclick = e => { const b = e.target.closest('button'); if (!b) return; pick = b.dataset.c; for (const x of list.children) x.setAttribute('aria-pressed', x === b); show(); };
-    $('#startForm').onsubmit = e => { e.preventDefault(); onDone(($('#nm').value.trim() || 'Wanderer').slice(0, 18), pick); };
+    draw();
+    opts.onclick = e => { const b = e.target.closest('button'); if (!b) return; look[b.dataset.k] = +b.dataset.i; draw(); };
+    $('#startForm').onsubmit = e => { e.preventDefault(); onDone(($('#nm').value.trim() || 'Wanderer').slice(0, 18), look); };
     $('#intro').hidden = false;
   }
 
@@ -38,12 +37,14 @@ WF.Screens = (() => {
     }).join('');
     const book = Object.entries(WF.MONSTERS).map(([k, M]) => { const n = s.kills[k] || 0; return `<div class="${n ? '' : 'unk'}" title="${n ? esc(M.d) : ''}">${WF.SPRITES.monster(k, 64)}<b>${n ? M.n : '???'}</b><small>${n ? n + ' defeated' : (M.tiers || ['normal'])[0] === 'normal' ? 'Unknown' : 'Rare foe'}</small></div>`; }).join('');
     return [esc(s.name), `
-      <div class="heroc"><div class="em">${WF.SPRITES.bust(s.cls, 64)}</div><div><b style="font-family:var(--serif);color:var(--gold2)">${c.n} · level ${s.lvl}</b><small>${need}</small><small>${c.tag}</small></div></div>
+      <div class="heroc"><div class="em">${WF.SPRITES.dollBust(s, 64)}</div><div><b style="font-family:var(--serif);color:var(--gold2)">${c.n} · level ${s.lvl}</b><small>${need}</small><small>${c.tag}</small></div></div>
       <h4>Attributes${s.free ? ` · <span style="color:#a8321f">${s.free} point${s.free > 1 ? 's' : ''} to spend</span>` : ''}</h4><div class="attrs">${attrs}</div>
       <h4>Statistics</h4><div class="stats">${stats}</div>
       <p class="note"><small>Walked ${U.fmtM(s.walked)} · ${s.fogN || 0} areas charted · ${Object.keys(s.seen).length} places discovered · Strong: ${c.strong}. Weak: ${c.weak}.</small></p>
       <h4>Biomes · ${Object.keys(s.biomesSeen || {}).length}/${WF.BIOME_ORDER.length}</h4><p class="note">${WF.BIOME_ORDER.map(b => `<span class="chip" style="${s.biomesSeen && s.biomesSeen[b] ? `background:${WF.BIOMES[b].color};color:#fff` : 'opacity:.5'}">${s.biomesSeen && s.biomesSeen[b] ? WF.BIOMES[b].short : '???'}</span>`).join(' ')}</p>
-      <h4>Abilities</h4>${abil}
+      <h4>Abilities · ${c.n}</h4>${abil}
+      <h4>Callings</h4><p class="note">Your calling follows the weapon in your hand. Swap weapons in your pack to change it; the points you spent always stay yours.</p>
+      <div class="calls">${Object.entries(WF.CLASSES).map(([k, C]) => `<div class="${k === s.cls ? 'on' : ''}"><b style="color:${C.color}">${C.n}</b><small>${k === 'wanderer' ? 'No weapon' : C.from[0].toUpperCase() + C.from.slice(1)}</small></div>`).join('')}</div>
       <h4>Bestiary · ${Object.keys(s.kills).length}/${Object.keys(WF.MONSTERS).length}</h4><div class="book">${book}</div>`];
   }
 
@@ -58,7 +59,9 @@ WF.Screens = (() => {
     const bag = s.bag.length ? s.bag.map(it => slotBtn(it, '', `data-bag="${it.uid}"`)).join('') : '<p class="note">Your pack is empty. Defeat creatures and explore to find equipment.</p>';
     const cons = Object.keys(WF.CONSUMABLES).filter(k => s.inv[k]).map(k => { const C = WF.CONSUMABLES[k]; return `<div class="row"><span style="color:${C.color}">${WF.ART.icon(C.icon, 22)}</span><div class="grow"><b>${C.n} ×${s.inv[k]}</b><small>${C.d}</small></div>${C.battleOnly ? '' : `<button type="button" data-use="${k}">Use</button>`}</div>`; }).join('') || '<p class="note">No potions.</p>';
     const mats = Object.keys(WF.MATS).filter(k => s.inv[k]).map(k => `<div class="row"><div class="grow"><b>${WF.MATS[k].n} ×${s.inv[k]}</b><small>${WF.MATS[k].d}</small></div></div>`).join('') || '<p class="note">No materials yet.</p>';
-    return ['Pack', `<h4>Equipped</h4><div class="doll">${doll}</div>
+    const C = WF.CLASSES[s.cls], src = s.eq.main || (s.eq.off && WF.CALLING[s.eq.off.base] ? s.eq.off : null);
+    return ['Pack', `<div class="packhero"><span class="ph">${WF.SPRITES.dollFit(s, 120)}</span><div><b style="color:${C.color}">${C.n}</b><small>${src ? 'Calling from your ' + esc(src.n) : 'No weapon in hand. Equip one to take up a calling.'}</small></div></div>
+      <h4>Equipped</h4><div class="doll">${doll}</div>
       <h4>Bag <span class="cap">${s.bag.length}/${WF.CONFIG.loot.bagSize}</span></h4><div class="bag">${bag}</div>
       <h4>Potions</h4>${cons}<h4>Materials</h4>${mats}`];
   }
@@ -75,10 +78,11 @@ WF.Screens = (() => {
     const s = S(), before = WF.Char.stats(s), T = U.clone(s);
     const i = T.bag.findIndex(x => x.uid === it.uid); if (i < 0) return '';
     T.bag[i] = it; const r = WF.Items.equip(T, it.uid, slot); if (!r.ok) return '';
+    const callNote = T.cls !== s.cls ? `<p class="note cmp"><b style="color:${WF.CLASSES[T.cls].color}">You become a ${WF.CLASSES[T.cls].n}</b>: ${WF.CLASSES[T.cls].tag}</p>` : '';
     const after = WF.Char.stats(T), keys = ['hp', 'sta', 'mp', 'pPow', 'sPow', 'def', 'mres', 'crit', 'critDmg', 'acc', 'eva', 'str', 'dex', 'int', 'vit'];
     const d = keys.map(k => [k, after[k] - before[k]]).filter(x => x[1]);
-    if (!d.length) return '<p class="note cmp">No change to your statistics.</p>';
-    return `<p class="note cmp">If equipped${s.eq[slot] ? ` instead of ${esc(s.eq[slot].n)}` : ''}: ${d.map(([k, v]) => `<span class="${v > 0 ? 'up' : 'down'}">${v > 0 ? '+' : ''}${v}${WF.STATS.find(x => x.id === k)?.pct ? '%' : ''} ${statName(k)}</span>`).join(', ')}</p>`;
+    if (!d.length) return callNote + '<p class="note cmp">No change to your statistics.</p>';
+    return callNote + `<p class="note cmp">If equipped${s.eq[slot] ? ` instead of ${esc(s.eq[slot].n)}` : ''}: ${d.map(([k, v]) => `<span class="${v > 0 ? 'up' : 'down'}">${v > 0 ? '+' : ''}${v}${WF.STATS.find(x => x.id === k)?.pct ? '%' : ''} ${statName(k)}</span>`).join(', ')}</p>`;
   }
   function itemHtml(it, extra = '') {
     const P = it.passive && WF.PASSIVES[it.passive];
@@ -87,13 +91,14 @@ WF.Screens = (() => {
       ${WF.Items.weaponTraits(it).map(t => `<p class="trait">${t}</p>`).join('')}
       ${P ? `<div class="passive"><b class="r-epic">${P.n}</b><br>${P.d}</div>` : ''}${extra}`;
   }
+  function callToast(was) { const s = S(); if (s.cls !== was) toast(s.cls === 'wanderer' ? 'Empty-handed: you are a Wanderer again.' : `You take up the calling of the ${WF.CLASSES[s.cls].n}. New abilities await in battle.`); }
   function itemDlg(uid, eqSlot) {
     const s = S(), it = eqSlot ? s.eq[eqSlot] : s.bag.find(x => x.uid === uid); if (!it) return;
     const ic = `<span style="color:${rcol(it.r)}">${WF.ART.icon(itemIcon(it), 36)}</span>`;
-    if (eqSlot) return dlg('Equipped', itemHtml(it), [{ t: 'Unequip', f: () => { const r = WF.Items.unequip(s, eqSlot); if (!r.ok) toast(r.why || 'Cannot unequip.'); closeDlg(); WF.UI.refresh(); } }, { t: 'Close' }], ic);
+    if (eqSlot) return dlg('Equipped', itemHtml(it), [{ t: 'Unequip', f: () => { const was = s.cls, r = WF.Items.unequip(s, eqSlot); if (!r.ok) toast(r.why || 'Cannot unequip.'); else callToast(was); closeDlg(); WF.UI.refresh(); } }, { t: 'Close' }], ic);
     const chk = WF.Items.canEquip(s, it), slots = WF.Items.slotsFor(s, it);
     const cmp = chk.ok ? slots.map(sl => compare(it, sl)).join('') : `<p class="note" style="color:#a8321f">${chk.why}</p>`;
-    const btns = chk.ok ? slots.map(sl => ({ t: slots.length > 1 ? 'Equip: ' + WF.SLOTS.find(x => x.id === sl).n : 'Equip', c: 'gold', f: () => { const r = WF.Items.equip(s, it.uid, sl); if (!r.ok) toast(r.why); closeDlg(); WF.UI.refresh(); } })) : [];
+    const btns = chk.ok ? slots.map(sl => ({ t: slots.length > 1 ? 'Equip: ' + WF.SLOTS.find(x => x.id === sl).n : 'Equip', c: 'gold', f: () => { const was = s.cls, r = WF.Items.equip(s, it.uid, sl); if (!r.ok) toast(r.why); else callToast(was); closeDlg(); WF.UI.refresh(); } })) : [];
     btns.push({ t: 'Discard', f: () => dlg('Discard item?', `<p>${esc(it.n)} will be gone for good.</p>`, [{ t: 'Discard', c: 'red', f: () => { s.bag = s.bag.filter(x => x.uid !== it.uid); closeDlg(); WF.UI.refresh(); } }, { t: 'Keep it' }]) });
     btns.push({ t: 'Close' });
     dlg('Item', itemHtml(it, cmp), btns, ic);

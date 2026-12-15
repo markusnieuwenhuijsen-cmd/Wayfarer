@@ -376,6 +376,7 @@ WF.SPRITES = (() => {
     hero: (cls, size, c2) => svg(H[cls](), size, c2),
     bust: (cls, size) => `<svg viewBox="54 0 92 92" ${size ? `width="${size}" height="${size}"` : ''} class="spr bust" aria-hidden="true">${H[cls]()}</svg>`,
     place: (k, size) => svg(P[k](), size, 'place'),
-    has: k => !!MON[k], keys: () => Object.keys(MON)
+    has: k => !!MON[k], keys: () => Object.keys(MON),
+    _h: { s, f, l, e, ground, ell, circ, svg, O }
   };
 })();

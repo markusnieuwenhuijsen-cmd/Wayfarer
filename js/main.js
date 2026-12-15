@@ -9,9 +9,10 @@
     if (S.battle) WF.BattleUI.open();
     if (S._restored === 'backup') toast('Your last save was damaged, so the backup was loaded.');
     if (S._restored === 'v1') toast(`Welcome back, ${S.name}. Your hero has been carried over to the new realm.`);
-    delete S._restored; WF.UI.save(true);
+    if (S._totem) toast('Classes now follow your weapon. As a Warden you received an Oak Totem: equip it from your pack.');
+    delete S._restored; delete S._totem; WF.UI.save(true);
   }
   const S = WF.Save.read();
   if (S) { WF.App.S = S; start(); }
-  else WF.Screens.creation((name, cls) => { WF.App.S = WF.Char.create(name, cls); $('#intro').hidden = true; WF.UI.save(true); start(); });
+  else WF.Screens.creation((name, look) => { WF.App.S = WF.Char.create(name, look); $('#intro').hidden = true; WF.UI.save(true); start(); });
 })();

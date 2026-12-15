@@ -10,7 +10,7 @@ WF.Save = {
     if (!raw) return null;
     try { const o = JSON.parse(raw); if (WF.util.seed(o.body) !== o.sum) return null; const S = JSON.parse(o.body); return WF.Save.valid(S) ? S : null; } catch (e) { return null; }
   },
-  valid: S => !!(S && S.v && S.name && WF.CLASSES[S.cls] && S.eq && Array.isArray(S.bag)),
+  valid: S => !!(S && S.v && S.name && S.eq && Array.isArray(S.bag)),
 
   write(S) {
     if (!WF.Save.store || !S) return false;
@@ -47,6 +47,12 @@ WF.Save = {
   upgrade(S) {
     S.seen = S.seen || {}; S.acc = S.acc || { hp: 0, mp: 0, xp: 0 }; S.alloc = S.alloc || { str: 0, dex: 0, int: 0, vit: 0 };
     for (const s of WF.SLOTS) if (!(s.id in S.eq)) S.eq[s.id] = null;
+    if (S.v < 3) {
+      /* v3: no chosen class. Wardens keep their calling with a totem; everyone gets a look. */
+      if (S.cls === 'warden' && !S.bag.some(i => i.base === 'totem') && S.bag.length < WF.CONFIG.loot.bagSize) { S.bag.push(WF.Items.named('oak_totem', S.lvl)); S._totem = 1; }
+    }
+    S.look = { ...WF.Char.LOOK, ...(S.look || {}) };
+    WF.Char.calling(S);
     S.v = WF.Char.SAVE_VERSION;
   },
   wipe() { if (!WF.Save.store) return; WF.Save.store.removeItem(WF.Save.KEY); WF.Save.store.removeItem(WF.Save.BAK); WF.Save.store.removeItem(WF.Save.V1); }

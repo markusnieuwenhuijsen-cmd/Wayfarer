@@ -1,25 +1,34 @@
 /* Character: creation, attributes, derived statistics, levelling. No DOM. */
 var WF = globalThis.WF = globalThis.WF || {};
 WF.Char = {
-  SAVE_VERSION: 2,
+  SAVE_VERSION: 3,
+  LOOK: { skin: 1, hair: 1, style: 0, beard: 0 },
 
-  create(name, cls) {
+  /* look: {skin, hair, style, beard}. Tests and the simulator may pass a class key to start with that class kit. */
+  create(name, look) {
+    const kitOf = typeof look === 'string' ? look : null; look = kitOf ? { ...WF.Char.LOOK } : { ...WF.Char.LOOK, ...(look || {}) };
+    const cls = 'wanderer';
     const S = {
-      v: WF.Char.SAVE_VERSION, id: WF.util.uid(), name, cls, subclass: null, lvl: 1, xp: 0, free: 0,
+      v: WF.Char.SAVE_VERSION, id: WF.util.uid(), name, cls, look, subclass: null, lvl: 1, xp: 0, free: 0,
       alloc: { str: 0, dex: 0, int: 0, vit: 0 }, gold: 30,
       eq: {}, bag: [], inv: { potion: 3, tonic: 1, draught: 1 },
       walked: 0, kills: {}, dead: {}, cd: {}, seen: {}, q: { day: '', p: {}, c: {}, v: [] }, pos: null,
       acc: { hp: 0, mp: 0, xp: 0 }, battle: null, created: Date.now()
     };
     for (const s of WF.SLOTS) S.eq[s.id] = null;
-    for (const k of WF.CLASSES[cls].kit) {
+    if (!kitOf) for (const id of ['worn_sword', 'hunting_bow', 'oak_staff', 'kitchen_knife', 'oak_totem', 'wooden_shield']) S.bag.push(WF.Items.named(id, 1));
+    for (const k of kitOf ? WF.CLASSES[kitOf].kit : []) {
       const it = k[0] === 'named' ? WF.Items.named(k[1], 1) : k[0] === 'base' ? WF.Items.make(k[1], 'common', 1) : WF.Items.make(k[1] + ':' + k[2], 'common', 1);
       const slot = k[0] === 'base' && k[2] === 'off' ? 'off' : WF.Items.defaultSlot(S, it);
       S.eq[slot] = it;
     }
+    WF.Char.calling(S);
     const st = WF.Char.stats(S); S.hp = st.hp; S.sta = st.sta; S.mp = st.mp;
     return S;
   },
+
+  /* your class follows your weapon; call after any change of equipment */
+  calling(S) { S.cls = WF.callingFor(S.eq); return S.cls; },
 
   gear(S) {
     const g = {};

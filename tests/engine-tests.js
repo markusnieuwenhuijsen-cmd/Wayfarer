@@ -64,10 +64,18 @@ t('undead are immune to bleeding and poison', () => {
   force(B, 'guard'); seq([.01, .5, .99, .5, .01, .5]); WF.Combat.act(B, S, { type: 'ability', id: 'lacerate' }); WF.util._rng = null;
   assert.ok(!B.E.status.bleeding);
 });
-t('two-handed weapons empty the off hand; class rules are enforced', () => {
+t('two-handed weapons empty the off hand; the weapon decides the class', () => {
   const S = fresh('guardian', 5); const hammer = WF.Items.make('warhammer', 'common', 5); S.bag.push(hammer);
   assert.ok(WF.Items.equip(S, hammer.uid).ok); assert.strictEqual(S.eq.off, null); assert.ok(S.bag.some(i => i.base === 'shield'));
-  const staff = WF.Items.make('staff', 'common', 5); S.bag.push(staff); assert.strictEqual(WF.Items.equip(S, staff.uid).ok, false);
+  const staff = WF.Items.make('staff', 'common', 5); S.bag.push(staff); assert.ok(WF.Items.equip(S, staff.uid).ok); assert.strictEqual(S.cls, 'arcanist');
+  const bow = WF.Items.make('bow', 'common', 5); S.bag.push(bow); WF.Items.equip(S, bow.uid); assert.strictEqual(S.cls, 'ranger');
+  const tot = WF.Items.make('totem', 'common', 5); S.bag.push(tot); WF.Items.equip(S, tot.uid); assert.strictEqual(S.cls, 'warden');
+  WF.Items.unequip(S, 'main'); assert.strictEqual(S.cls, 'wanderer');
+  const d = WF.Items.make('dagger', 'common', 5); S.bag.push(d); WF.Items.equip(S, d.uid); assert.strictEqual(S.cls, 'rogue');
+});
+t('a new hero starts as a Wanderer in plain clothes with starter weapons in the pack', () => {
+  const S = WF.Char.create('N', { skin: 2 }); assert.strictEqual(S.cls, 'wanderer'); assert.ok(Object.values(S.eq).every(x => !x));
+  assert.strictEqual(S.look.skin, 2); assert.ok(S.bag.length >= 5); assert.ok(WF.Char.abilities(S).length === 5);
 });
 t('rarity adds the right number of bonus attributes; epics get a passive', () => {
   for (const [r, R] of Object.entries(WF.RARITY)) { const it = WF.Items.make('sword1', r, 10); assert.strictEqual(it.aff.length, R.affixes); if (R.passive) assert.ok(it.passive); }

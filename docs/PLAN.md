@@ -101,3 +101,11 @@ Balanssimulatie (`node tests/sim.js 40`), met een simpele AI-speler en uitrustin
 Regeltests (`node tests/engine-tests.js`): 18/18, onder meer Momentum voor blocks, dodges en interrupts, Quick Attacks eerst, guards breken, cooldowns, Resolve, immuniteiten, two-handed wapens, rarities, geen epics vóór level 11, opslag met backup na corruptie, migratie van v1, en een gevecht dat een herstart overleeft.
 
 Browsertest (Playwright, 390×844 en 360×640): karakter maken, kaart, monster aantikken, gevecht met stances, info-modus, herladen midden in een gevecht, overwinning, inventory, vergelijken, hero-scherm, trader, kerker met boss, verlies. Geen JavaScript-fouten.
+
+
+## Update: klasse volgt uit je wapen (paper doll)
+- Geen klassenkeuze meer bij de start. Je begint als **Wanderer** in shirt en broek, met uiterlijk (huid, haar, kapsel, baard).
+- Je klasse volgt uit het wapen in je hand (`WF.CALLING` in `js/data/classes.js`): zwaard/bijl/knots/hamer/schild → Guardian, boog/kruisboog → Ranger, staf/toverstok → Arcanist, dolk → Rogue, totem (nieuw) → Warden, geen wapen → Wanderer.
+- Iedereen mag alles dragen; de attributen van de klasse gelden zolang je dat wapen draagt, je eigen punten blijven.
+- `js/data/doll.js`: gelaagd model met een eigen look voor elk harnastype × slot, mantel, amulet, kroon, alle 13 wapentypes, schilden per niveau, randkleur per zeldzaamheid en gloed per element.
+- Save v3: oude Wardens krijgen een Oak Totem.

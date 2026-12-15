@@ -272,3 +272,21 @@ input{font:inherit;font-size:16px;width:100%;min-height:50px;border-radius:6px;b
 .me-mk.walking .lg.r{animation-delay:-.32s}
 @keyframes leg{0%,100%{transform:rotate(9deg)}50%{transform:rotate(-9deg)}}
 .me-mk.walking .halo{animation:none;opacity:.7}
+/* creation: looks */
+.lookbox{display:grid;grid-template-columns:118px 1fr;gap:12px;align-items:center;padding:10px;border-radius:6px;background:#0c0a08;border:1px solid #8a6a3a77}
+#lookPrev{display:grid;place-items:center}#lookPrev .spr{display:block}
+.lkrow{margin:4px 0}.lkrow small{display:block;color:var(--parch2);font-size:12px;margin-bottom:3px}
+.lkrow>div{display:flex;flex-wrap:wrap;gap:5px}
+.lkrow button{min-height:32px;padding:3px 8px;font-size:13px}
+.lkrow button.sw{width:28px;min-height:28px;padding:0;border-radius:50%}
+.lkrow button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--gold2),0 0 0 2px var(--gold2)}
+.intro-note{margin-top:10px;color:var(--parch2)}
+
+/* pack hero and callings */
+.packhero{display:flex;align-items:center;gap:12px;padding:6px 10px;border-radius:8px;background:radial-gradient(circle at 25% 60%,#5a4a3255,transparent 60%)}
+.packhero .ph{flex:none;width:110px;display:grid;place-items:center;padding:4px 0 2px}
+.packhero b{font-family:var(--serif);font-size:20px;display:block}
+.calls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.calls div{padding:6px 8px;border-radius:6px;border:1px solid #8a6a3a55}
+.calls div.on{box-shadow:inset 0 0 0 2px var(--gold2)}
+.calls small{display:block;font-size:11px}

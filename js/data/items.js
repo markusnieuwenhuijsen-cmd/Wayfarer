@@ -34,6 +34,7 @@ WF.WEAPONS = {
   crossbow: { n: 'Crossbow', noun: 'Crossbow', mat: 'wood', hands: 2, dmg: 13, scale: 'dex', el: 'pierce', pen: .25, crit: 3, acc: 3, icon: 'crossbow' },
   staff: { n: 'Staff', noun: 'Staff', mat: 'wood', hands: 2, dmg: 5, scale: 'str', el: 'blunt', spell: 10, mp: 15, icon: 'staff' },
   wand: { n: 'Wand', noun: 'Wand', mat: 'wood', hands: 1, dmg: 3, scale: 'int', el: 'arcane', spell: 7, crit: 3, icon: 'wand' },
+  totem: { n: 'Totem', noun: 'Totem', mat: 'wood', hands: 1, dmg: 4, scale: 'int', el: 'nature', spell: 8, mp: 10, icon: 'wand' },
   shield: { n: 'Shield', noun: 'Shield', mat: 'shield', off: 1, def: 6, block: .15, icon: 'shield' }
 };
 
@@ -93,6 +94,10 @@ WF.PASSIVES = {
 WF.NAMED = [
   { id: 'iron_longsword', n: 'Iron Longsword', r: 'common', base: 'sword1', minL: 1 },
   { id: 'oak_staff', n: 'Oak Staff', r: 'common', base: 'staff', minL: 1 },
+  { id: 'oak_totem', n: 'Oak Totem', r: 'common', base: 'totem', minL: 1 },
+  { id: 'worn_sword', n: 'Worn Shortsword', r: 'common', base: 'sword1', minL: 1 },
+  { id: 'hunting_bow', n: 'Hunting Bow', r: 'common', base: 'bow', minL: 1 },
+  { id: 'kitchen_knife', n: 'Sharp Knife', r: 'common', base: 'dagger', minL: 1 },
   { id: 'leather_boots', n: 'Leather Boots', r: 'common', base: 'leather:feet', minL: 1 },
   { id: 'wooden_shield', n: 'Wooden Shield', r: 'common', base: 'shield', minL: 1 },
   { id: 'ironbark_bow', n: 'Ironbark Bow', r: 'uncommon', base: 'bow', minL: 4, aff: [['dex', 3]] },

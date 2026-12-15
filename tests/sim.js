@@ -6,7 +6,7 @@ for (const f of ['core/ns', 'data/config', 'data/stats', 'data/items', 'data/cla
   vm.runInThisContext(fs.readFileSync(path.join(root, 'js', f + '.js'), 'utf8'), { filename: f });
 
 const N = +process.argv[2] || 60;
-const PRIMARY = { guardian: ['str', 'vit'], ranger: ['dex'], arcanist: ['int'], rogue: ['dex'], warden: ['int', 'vit'] };
+const PRIMARY = { guardian: ['str', 'vit'], ranger: ['dex'], arcanist: ['int'], rogue: ['dex'], warden: ['int', 'vit'], wanderer: ['str', 'vit'] };
 
 function hero(cls, lvl) {
   const S = WF.Char.create('Sim', cls);
@@ -15,14 +15,14 @@ function hero(cls, lvl) {
   const r = lvl <= 5 ? 'common' : lvl <= 10 ? 'uncommon' : lvl <= 20 ? 'rare' : 'rare';
   // regear everything at the right level with class-appropriate bases
   const C = WF.CLASSES[cls], wt = C.armour[C.armour.length - 1];
-  const mainBase = { guardian: 'sword1', ranger: 'bow', arcanist: 'staff', rogue: 'dagger', warden: 'staff' }[cls];
-  const gear = { main: WF.Items.make(mainBase, r, lvl) };
+  const mainBase = { guardian: 'sword1', ranger: 'bow', arcanist: 'staff', rogue: 'dagger', warden: 'totem' }[cls];
+  const gear = mainBase ? { main: WF.Items.make(mainBase, r, lvl) } : {};
   if (cls === 'guardian') gear.off = WF.Items.make('shield', r, lvl);
   if (cls === 'rogue') gear.off = WF.Items.make('dagger', r, lvl);
   for (const s of ['head', 'chest', 'legs', 'hands', 'feet']) gear[s] = WF.Items.make(wt + ':' + s, r, lvl);
   gear.back = WF.Items.make('back', r, lvl); gear.amulet = WF.Items.make('amulet', r, lvl);
   gear.ring1 = WF.Items.make('ring', r, lvl); gear.ring2 = WF.Items.make('ring', r, lvl);
-  S.eq = gear;
+  S.eq = gear; for (const sl of WF.SLOTS) if (!(sl.id in S.eq)) S.eq[sl.id] = null; WF.Char.calling(S);
   const st = WF.Char.stats(S); S.hp = st.hp; S.sta = st.sta; S.mp = st.mp;
   S.inv = { potion: 2, tonic: 1, draught: 1 };
   return S;

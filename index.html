@@ -31,9 +31,9 @@
     <form id="startForm">
       <label for="nm">Name your hero</label>
       <input id="nm" maxlength="18" autocomplete="off" placeholder="For example Aldric">
-      <p class="lbl">Choose your class</p>
-      <div class="clsgrid" id="clsList"></div>
-      <div id="clsInfo" aria-live="polite"></div>
+      <p class="lbl">Your looks</p>
+      <div class="lookbox"><div id="lookPrev" aria-hidden="true"></div><div id="lookOpts"></div></div>
+      <p class="note intro-note">You set out as an ordinary traveller in shirt and trousers. There is no class to choose: <b>the weapon you carry decides your calling</b>. A bow makes you a Ranger, a staff an Arcanist, a dagger a Rogue, a totem a Warden, and a sword, axe, hammer or shield a Guardian. Everything you wear shows on your hero.</p>
       <button class="gold go" type="submit">Begin the journey</button>
     </form>
     <p class="foot">Best played on your phone, outdoors. No GPS? Demo mode lets you walk by tapping the map.</p>
@@ -110,6 +110,7 @@
 <script src="js/data/biomes.js"></script>
 <script src="js/data/art.js"></script>
 <script src="js/data/sprites.js"></script>
+<script src="js/data/doll.js"></script>
 <script src="js/engine/character.js"></script>
 <script src="js/engine/items.js"></script>
 <script src="js/engine/combat.js"></script>

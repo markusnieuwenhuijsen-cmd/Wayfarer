@@ -42,7 +42,14 @@ WF.World = (() => {
     $('#center').onclick = () => { follow = true; $('#center').classList.remove('show'); if (pos) map.setView(pos, Math.max(map.getZoom(), 17)); };
     $('#stat').onclick = () => biomeInfo(WF.Biome.current() || WF.Biome.at(pos ? pos[0] : DEF[0], pos ? pos[1] : DEF[1]));
   }
-  function heroIcon() { return L.divIcon({ className: 'me-mk', html: `<div class="halo"></div><div class="mini hero">${WF.SPRITES.hero(S().cls)}</div>`, iconSize: [70, 70], iconAnchor: [35, 62] }); }
+  let heroK = '';
+  function heroIcon() { heroK = WF.SPRITES.dollKey(S()); return L.divIcon({ className: 'me-mk', html: `<div class="halo"></div><div class="mini hero">${WF.SPRITES.doll(S())}</div>`, iconSize: [70, 70], iconAnchor: [35, 62] }); }
+  /* redraw the hero after a change of equipment, keeping walk state and facing */
+  function refreshHero() {
+    if (!me || heroK === WF.SPRITES.dollKey(S())) return;
+    const el = me.getElement(), west = el && el.classList.contains('west');
+    me.setIcon(heroIcon()); if (west) me.getElement().classList.add('west');
+  }
 
   /* ---------- position and walking ---------- */
   let walkT = 0;
@@ -326,5 +333,5 @@ WF.World = (() => {
   function setFog(v) { WF.Fog.setOn(v); for (const p of places) if (p.mk) p.mk.setIcon(placeIcon(p)); ranges(); WF.UI.save(); }
   function setPractice(on) { S().practice = on; if (!on) for (const [id, m] of mons) if (id.startsWith('nr_')) { monLayer.removeLayer(m.mk); mons.delete(id); } spawn(); WF.UI.save(); }
   function setMapStyle(st) { S().mapStyle = st; WF.Carto.setStyle(st, pos); WF.UI.save(); }
-  return { boot, startGps, startDemo, isDemo: () => demo, onBattleEnd, fight, PT, setMapStyle, setPractice, setFog };
+  return { boot, startGps, startDemo, isDemo: () => demo, onBattleEnd, fight, PT, setMapStyle, setPractice, setFog, refreshHero };
 })();

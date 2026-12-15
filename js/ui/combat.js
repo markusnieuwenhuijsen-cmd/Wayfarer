@@ -38,7 +38,8 @@ WF.BattleUI = (() => {
     const it = intentInfo(E);
     $('#intent').style.borderColor = it.color; $('#intent').style.color = it.color; $('#intent').dataset.k = E.intent.shown;
     $('#intent').innerHTML = `${WF.ART.iicon(E.intent.shown === 'stunned' ? 'stun' : E.intent.shown)}<span><b>${it.label}${it.mv ? ': ' + esc(it.mv.n) : ''}</b><span>${it.hint}</span></span>`;
-    if ($('#pEm').dataset.c !== s.cls) { $('#pEm').dataset.c = s.cls; $('#pEm').innerHTML = WF.SPRITES.bust(s.cls, 42); }
+    const dk = WF.SPRITES.dollKey(WF.App.S);
+    if ($('#pEm').dataset.c !== dk) { $('#pEm').dataset.c = dk; $('#pEm').innerHTML = WF.SPRITES.dollBust(WF.App.S, 42); }
     const bar = (id, v, m, lab) => { $('#p' + id).style.width = 100 * v / m + '%'; $('#p' + id + 'T').textContent = `${Math.round(v)}/${m} ${lab}`; };
     bar('Hp', P.hp, P.max.hp, 'HP'); bar('Sta', P.sta, P.max.sta, 'ST'); bar('Mp', P.mp, P.max.mp, 'MP');
     $('#pips').innerHTML = Array.from({ length: C().momentumMax }, (_, i) => `<i class="pip ${i < P.mom ? 'on' : ''}"></i>`).join('');

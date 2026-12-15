@@ -9,9 +9,21 @@ var WF = globalThis.WF = globalThis.WF || {};
    momentum{n}     cleanse{on}
    Flags: interrupt, breaker (breaks Defensive Stance), defend:{type:'block'|'dodge', mult, bonus, counter},
    cost:{sta|mp}, cd (rounds), unlock (level), finisher (costs Momentum). */
+/* There is no class choice: your calling follows the weapon in your main hand (WF.callingFor).
+   attrs/growth/base of the calling apply while you carry that weapon; your own spent points always stay. */
 WF.CLASSES = {
+  wanderer: {
+    n: 'Wanderer', color: '#a08a6a', emblem: 'guardian', from: 'bare hands',
+    tag: 'An ordinary traveller. Fists, grit and a quick kick. Equip a weapon to take up a calling.',
+    strong: 'Balanced, no weaknesses', weak: 'No real strengths either: find a weapon',
+    attrs: { str: 7, dex: 7, int: 6, vit: 9 }, growth: { str: 1.3, dex: 1.3, int: 1.1, vit: 1.7 },
+    base: { def: 2, mres: 2 },
+    weapons: ['sword1', 'sword2', 'axe', 'greataxe', 'mace', 'warhammer', 'dagger', 'bow', 'crossbow', 'staff', 'wand', 'totem', 'shield'], armour: ['cloth', 'leather', 'plate'],
+    kit: [],
+    abilities: ['jab', 'brace', 'low_kick', 'second_wind', 'grapple'], finisher: 'haymaker'
+  },
   guardian: {
-    n: 'Guardian', color: '#b08d57', emblem: 'guardian',
+    n: 'Guardian', color: '#b08d57', emblem: 'guardian', from: 'swords, axes, maces, hammers and shields',
     tag: 'Heavy armour and shields. Blocks, counters and outlasts.',
     strong: 'Highest defence, strong blocks, counterattacks', weak: 'Low damage, poor evasion, little mana',
     attrs: { str: 10, dex: 5, int: 3, vit: 12 }, growth: { str: 2, dex: .8, int: .3, vit: 2.2 },
@@ -21,7 +33,7 @@ WF.CLASSES = {
     abilities: ['shield_bash', 'shield_wall', 'sunder', 'roar', 'vengeful_strike'], finisher: 'shield_breaker'
   },
   ranger: {
-    n: 'Ranger', color: '#6f9a4a', emblem: 'ranger',
+    n: 'Ranger', color: '#6f9a4a', emblem: 'ranger', from: 'bows and crossbows',
     tag: 'Bows and precision. Critical hits, poison and evasion.',
     strong: 'High critical chance, poison, good dodges', weak: 'Lower health, struggles against guards',
     attrs: { str: 6, dex: 12, int: 4, vit: 9 }, growth: { str: .9, dex: 2.2, int: .5, vit: 1.8 },
@@ -31,7 +43,7 @@ WF.CLASSES = {
     abilities: ['aimed_shot', 'poison_arrow', 'concussive_shot', 'evasive_roll', 'hunters_mark'], finisher: 'piercing_volley'
   },
   arcanist: {
-    n: 'Arcanist', color: '#5a7fc8', emblem: 'arcanist',
+    n: 'Arcanist', color: '#5a7fc8', emblem: 'arcanist', from: 'staves and wands',
     tag: 'Elemental magic, wards and control.',
     strong: 'Huge spell damage, shields, freezes and interrupts', weak: 'Fragile, hungry for mana',
     attrs: { str: 3, dex: 5, int: 13, vit: 7 }, growth: { str: .3, dex: .8, int: 2.5, vit: 1.3 },
@@ -41,7 +53,7 @@ WF.CLASSES = {
     abilities: ['firebolt', 'arcane_ward', 'counterspell', 'frost_lance', 'storm_surge'], finisher: 'arcane_collapse'
   },
   rogue: {
-    n: 'Rogue', color: '#8a6aa8', emblem: 'rogue',
+    n: 'Rogue', color: '#8a6aa8', emblem: 'rogue', from: 'daggers',
     tag: 'Daggers and shadows. Fast strikes, bleeding and stealth.',
     strong: 'Fast multi-hits, bleeding, stealth and executions', weak: 'Low defence, little room for error',
     attrs: { str: 6, dex: 12, int: 4, vit: 8 }, growth: { str: 1, dex: 2.4, int: .4, vit: 1.7 },
@@ -51,18 +63,29 @@ WF.CLASSES = {
     abilities: ['twin_strike', 'lacerate', 'vanish', 'low_blow', 'dirty_trick'], finisher: 'shadow_execution'
   },
   warden: {
-    n: 'Warden', color: '#4f8a6a', emblem: 'warden',
+    n: 'Warden', color: '#4f8a6a', emblem: 'warden', from: 'totems',
     tag: 'Nature magic. Heals, buffs and endures long fights.',
     strong: 'Healing, regeneration, damage reduction', weak: 'Slow to kill, little burst damage',
     attrs: { str: 6, dex: 5, int: 10, vit: 10 }, growth: { str: .9, dex: .8, int: 2.1, vit: 1.8 },
     base: { def: 3, mres: 3 },
-    weapons: ['staff', 'mace', 'axe', 'wand', 'shield'], armour: ['cloth', 'leather'],
-    kit: [['named', 'oak_staff'], ['armour', 'leather', 'chest'], ['named', 'leather_boots']],
+    weapons: ['totem', 'staff', 'mace', 'axe', 'shield'], armour: ['cloth', 'leather'],
+    kit: [['named', 'oak_totem'], ['armour', 'leather', 'chest'], ['named', 'leather_boots']],
     abilities: ['thorn_lash', 'mending', 'entangle', 'barkskin', 'rejuvenation'], finisher: 'natures_renewal'
   }
 };
 
+WF.CALLING = { sword1: 'guardian', sword2: 'guardian', axe: 'guardian', greataxe: 'guardian', mace: 'guardian', warhammer: 'guardian', shield: 'guardian',
+  bow: 'ranger', crossbow: 'ranger', staff: 'arcanist', wand: 'arcanist', dagger: 'rogue', totem: 'warden' };
+WF.callingFor = eq => (eq.main && WF.CALLING[eq.main.base]) || (eq.off && WF.CALLING[eq.off.base]) || 'wanderer';
+
 WF.ABILITIES = {
+  /* Wanderer (no weapon) */
+  jab: { n: 'Quick Jabs', cost: { sta: 8 }, cd: 0, unlock: 1, d: 'Two fast punches.', fx: [{ t: 'dmg', m: .6, hits: 2, el: 'blunt' }] },
+  brace: { n: 'Brace', cost: { sta: 8 }, cd: 3, unlock: 1, defend: { type: 'block', mult: .75 }, d: 'Block 75% of physical damage this round.', fx: [{ t: 'momentum', n: 1 }] },
+  low_kick: { n: 'Low Kick', cost: { sta: 10 }, cd: 3, unlock: 3, interrupt: 1, d: 'Interrupts spells, heals and wind-ups and weakens the foe for 1 round.', fx: [{ t: 'dmg', m: .7, el: 'blunt' }, { t: 'status', id: 'weakened', dur: 1 }] },
+  second_wind: { n: 'Second Wind', cost: { sta: 6 }, cd: 4, unlock: 5, d: 'Catch your breath: heal 18% of your health and gain 1 Momentum.', fx: [{ t: 'heal', pct: .18 }, { t: 'momentum', n: 1 }] },
+  grapple: { n: 'Grapple', cost: { sta: 14 }, cd: 3, unlock: 8, d: 'Wrestle the foe: 40% chance to stun.', fx: [{ t: 'dmg', m: .9, el: 'blunt' }, { t: 'status', id: 'stunned', dur: 1, ch: .4 }] },
+  haymaker: { n: 'Haymaker', finisher: 1, breaker: 1, d: 'A wild swing that breaks guards and stuns.', fx: [{ t: 'dmg', m: 2.2, el: 'blunt' }, { t: 'status', id: 'stunned', dur: 1 }] },
   /* Guardian */
   shield_bash: { n: 'Shield Bash', cost: { sta: 12 }, cd: 2, unlock: 1, interrupt: 1, d: 'Light blunt hit that interrupts spells, heals and wind-ups. 30% chance to stun.', fx: [{ t: 'dmg', m: .8, el: 'blunt' }, { t: 'status', id: 'stunned', dur: 1, ch: .3 }] },
   shield_wall: { n: 'Shield Wall', cost: { sta: 10 }, cd: 3, unlock: 1, defend: { type: 'block', mult: .9, counter: .7 }, d: 'Block 90% of physical damage this round and counter the attacker.', fx: [] },
