@@ -47,6 +47,14 @@ WF.Sfx = (() => {
     grunt: () => { tone(150, 0, .22, { type: 'sawtooth', vol: .14, to: 95 }); noise(0, .2, { vol: .25, f: 500, type: 'bandpass', q: 2 }); },
     roar: () => { noise(0, 1.2, { vol: .7, f: 400, to: 120, type: 'lowpass', q: 6 }); tone(60, 0, 1.2, { type: 'sawtooth', vol: .18, to: 40 }); tone(90, .1, 1, { type: 'square', vol: .05, to: 60 }); },
     hum: () => { [220, 277, 330].forEach((f, i) => tone(f, i * .05, .8, { type: 'sine', vol: .08 })); noise(0, .6, { vol: .12, f: 1500, type: 'bandpass', q: 8 }); },
+    /* moments outside battle */
+    brew: () => { for (let i = 0; i < 6; i++) tone(300 + Math.random() * 500, i * .06, .09, { vol: .1, to: 600 + Math.random() * 600 }); },
+    forge: () => { [0, .22].forEach(t => { tone(1900, t, .35, { type: 'triangle', vol: .14, to: 1700 }); tone(2900, t, .25, { vol: .06 }); noise(t, .08, { vol: .35, f: 5000, type: 'highpass' }); }); },
+    equip: () => { noise(0, .14, { vol: .3, f: 1400, to: 500, type: 'bandpass', q: 1.2 }); tone(760, .05, .14, { type: 'triangle', vol: .1, to: 980 }); },
+    restore: () => { [392, 494, 587, 784].forEach((f, i) => tone(f, i * .12, .9, { vol: .1 })); },
+    fanfare: () => { [523, 659, 784].forEach((f, i) => tone(f, i * .08, .3, { type: 'triangle', vol: .16 })); tone(1047, .26, .6, { type: 'triangle', vol: .18 }); },
+    horn: () => { tone(196, 0, 1.1, { type: 'sawtooth', vol: .05, at: .2 }); tone(294, .05, 1.1, { type: 'triangle', vol: .09, at: .25 }); tone(392, .1, 1, { type: 'triangle', vol: .07, at: .25 }); },
+    drop: () => { tone(220, 0, .1, { type: 'triangle', vol: .2, to: 90 }); tone(1568, .14, .12, { type: 'square', vol: .06 }); tone(2093, .2, .18, { type: 'square', vol: .06 }); },
     level: () => { [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, i * .1, i === 5 ? .7 : .25, { type: 'triangle', vol: .24 })); }
   };
   const BUZZ = { hurt: 35, crit: [20, 30, 20], level: [60, 60, 120], lose: [200], win: 30 };

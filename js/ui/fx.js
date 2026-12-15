@@ -65,6 +65,7 @@ WF.FX = (() => {
     box.innerHTML = lines.map((t, i) => `<b class="${/XP/.test(t) ? 'xp' : 'gp'}" style="animation-delay:${i * 180}ms">${t}</b>`).join('');
     document.body.append(box); setTimeout(() => box.remove(), 2600);
   }
+const snd = k => { try { WF.Sfx && WF.Sfx.play(k); } catch (e) { } };
   /* a banner unfurls from the top for the big moments */
   let rq = Promise.resolve();
   function ribbon(label, name) {
@@ -72,27 +73,27 @@ WF.FX = (() => {
       if (WF.App && WF.App.S && WF.App.S.battle) return done();
       const r = document.createElement('div'); r.className = 'ribbon'; r.setAttribute('role', 'status');
       r.innerHTML = `<i class="tl"></i><i class="tr"></i><small>${label}</small><b></b><span class="sp"></span>`; r.querySelector('b').textContent = name;
-      document.body.append(r); setTimeout(() => r.classList.add('out'), 2600); setTimeout(() => { r.remove(); done(); }, 3100);
+      document.body.append(r); snd('fanfare'); setTimeout(() => r.classList.add('out'), 2600); setTimeout(() => { r.remove(); done(); }, 3100);
     }));
   }
   /* restoring: warm firelight at an inn, a column of light at a shrine */
   function restore(kind) {
     const o = document.createElement('div'); o.className = 'restore ' + kind; o.setAttribute('aria-hidden', 'true');
     o.innerHTML = '<i class="glow"></i>' + Array.from({ length: 16 }, (_, i) => `<b style="left:${30 + Math.random() * 40}%;animation-delay:${(i * .08).toFixed(2)}s"></b>`).join('');
-    document.body.append(o); setTimeout(() => o.remove(), 2200);
+    document.body.append(o); snd('restore'); setTimeout(() => o.remove(), 2200);
   }
   /* something made: it pops up in the middle of the screen in a puff of its colour */
   function pop(html, col = '#e8c877', kind = '') {
     const o = document.createElement('div'); o.className = 'popfx ' + kind; o.style.setProperty('--c', col); o.setAttribute('aria-hidden', 'true');
     o.innerHTML = `<i class="puff"></i>${Array.from({ length: 10 }, (_, i) => `<b style="--a:${i * 36}deg"></b>`).join('')}<div class="it">${html}</div>`;
-    document.body.append(o); setTimeout(() => o.remove(), 1500);
+    document.body.append(o); snd(kind === 'forge' ? 'forge' : /class="btl"/.test(html) ? 'brew' : 'coin'); setTimeout(() => o.remove(), 1500);
   }
   /* entering a land: its name rises in the middle of the screen, like a title card */
   function land(label, name, col) {
     if (WF.App && WF.App.S && WF.App.S.battle) return;
     const o = document.createElement('div'); o.className = 'landcard'; o.style.setProperty('--c', col || '#c9a253'); o.setAttribute('aria-hidden', 'true');
     o.innerHTML = `<small></small><b></b><i></i>`; o.querySelector('small').textContent = label; o.querySelector('b').textContent = name;
-    document.body.append(o); setTimeout(() => o.remove(), 3600);
+    document.body.append(o); snd('horn'); setTimeout(() => o.remove(), 3600);
   }
   const ART = {
     coins: '<svg viewBox="0 0 80 80" width="84" height="84"><ellipse cx="40" cy="70" rx="24" ry="5" fill="#0004"/><g stroke="#5a3d16" stroke-width="2"><ellipse cx="30" cy="58" rx="16" ry="6" fill="#c9a253"/><rect x="14" y="50" width="32" height="8" fill="#c9a253"/><ellipse cx="30" cy="50" rx="16" ry="6" fill="#e8c877"/><ellipse cx="50" cy="52" rx="16" ry="6" fill="#c9a253"/><rect x="34" y="40" width="32" height="12" fill="#c9a253"/><ellipse cx="50" cy="40" rx="16" ry="6" fill="#f0d88a"/><ellipse cx="40" cy="26" rx="14" ry="14" fill="#f0d88a"/></g><circle cx="40" cy="26" r="9" fill="none" stroke="#a87a1a" stroke-width="2"/><path d="M36 20q4-3 8 0M44 32q-4 3-8 0" stroke="#fff8" stroke-width="2" fill="none"/></svg>',
