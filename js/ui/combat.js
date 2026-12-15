@@ -300,7 +300,7 @@ WF.BattleUI = (() => {
 
   function result() {
     const b = B(), s = S(), R = $('#result'); R.hidden = false;
-    if (b.over === 'fled') { finish(); toast('You escaped.'); return; }
+    if (b.over === 'fled') { $('#pArt').classList.add('flee'); setTimeout(() => { $('#pArt').classList.remove('flee'); finish(); toast('You escaped.'); }, 450); return; }
     WF.Sfx.play(b.over === 'lose' ? 'lose' : 'win');
     if (b.over === 'lose') {
       R.innerHTML = `<div class="card parch frame lose"><div class="crest">${CREST.lose}</div><h2>You fall…</h2><div class="sub">${esc(b.E.n)} stands over you</div><p>You wake by the roadside${b.lostGold ? `, <b>${b.lostGold} gold</b> lighter` : ''}. Rest, walk a while, or visit a shrine to recover.</p><button type="button" class="gold" data-r="close" style="width:100%">Return to the map</button></div>`;
