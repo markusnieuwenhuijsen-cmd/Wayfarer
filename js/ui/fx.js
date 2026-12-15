@@ -82,8 +82,8 @@ WF.FX = (() => {
     document.body.append(o); setTimeout(() => o.remove(), 2200);
   }
   /* something made: it pops up in the middle of the screen in a puff of its colour */
-  function pop(html, col = '#e8c877') {
-    const o = document.createElement('div'); o.className = 'popfx'; o.style.setProperty('--c', col); o.setAttribute('aria-hidden', 'true');
+  function pop(html, col = '#e8c877', kind = '') {
+    const o = document.createElement('div'); o.className = 'popfx ' + kind; o.style.setProperty('--c', col); o.setAttribute('aria-hidden', 'true');
     o.innerHTML = `<i class="puff"></i>${Array.from({ length: 10 }, (_, i) => `<b style="--a:${i * 36}deg"></b>`).join('')}<div class="it">${html}</div>`;
     document.body.append(o); setTimeout(() => o.remove(), 1500);
   }

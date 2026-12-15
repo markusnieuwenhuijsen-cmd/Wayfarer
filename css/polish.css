@@ -725,3 +725,8 @@ body.night .clouds .cs,body[data-tod=night] .clouds .cs{display:none}
 .attrs .lit .aic{animation:lit .9s ease-out}
 @keyframes lit{0%{box-shadow:0 0 0 2px #fff4c0,0 0 0 2px #ffe9a0;filter:brightness(2)}60%{box-shadow:0 0 0 2px #ffe9a0,0 0 0 14px #ffe9a000}100%{filter:none}}
 @keyframes litnum{0%{transform:scale(1.6);color:#8a6010}100%{transform:none}}
+/* the forge: sparks fly as the hammer falls */
+.popfx.forge b{width:4px;height:10px;border-radius:2px;background:#ffd36a;box-shadow:0 0 6px #ff7a2a;animation-duration:.6s}
+.popfx.forge b:nth-child(odd){animation-delay:.25s}
+.popfx.forge .it{animation:pop-forge 1.4s ease-out forwards}
+@keyframes pop-forge{0%{opacity:0;transform:scale(.5)}15%{opacity:1;transform:scale(1)}20%{transform:scale(.92) translateY(4px);filter:brightness(2)}28%{transform:scale(1)}40%{transform:scale(.94) translateY(3px);filter:brightness(1.8)}50%{transform:scale(1);filter:none}80%{opacity:1}100%{opacity:0;transform:translateY(-40px)}}

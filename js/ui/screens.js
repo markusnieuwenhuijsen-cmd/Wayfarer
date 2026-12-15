@@ -275,8 +275,8 @@ WF.Screens = (() => {
       (it.r !== 'common' && !it.named ? `<h4>${hi('anvil')}Reforge</h4><p class="note">New random bonus attributes. Cost: ${costText(WF.Smith.reforgeCost(it))}.${rf.ok ? '' : `<br><span style="color:#a8321f">${rf.why}</span>`}</p>` : '') +
       (inBag ? `<h4>${hi('anvil')}Salvage</h4><p class="note">Gives ${costText(y.out)}${y.shard ? `, ${y.shard} ${WF.MATS.shard.n}` : ''}${y.gem ? `, ${Math.round(y.gem * 100)}% chance of a gem` : ''}. The item is gone.</p>` : '');
     const done = msg => { toast(msg); WF.UI.hud(); WF.UI.save(); WF.World.refreshHero && WF.World.refreshHero(); };
-    const btns = [{ t: 'Upgrade', c: 'gold', dis: !up.ok, f: () => { const r = WF.Smith.upgrade(s, it); done(r.ok ? `${it.n} is now item level ${it.ilvl}.` : r.why); smithItem(uid, place); } }];
-    if (it.r !== 'common' && !it.named) btns.push({ t: 'Reforge', dis: !rf.ok, f: () => { const r = WF.Smith.reforge(s, it); done(r.ok ? 'New bonuses forged.' : r.why); smithItem(uid, place); } });
+    const btns = [{ t: 'Upgrade', c: 'gold', dis: !up.ok, f: () => { const r = WF.Smith.upgrade(s, it); done(r.ok ? `${it.n} is now item level ${it.ilvl}.` : r.why); smithItem(uid, place); if (r.ok) WF.FX.pop(WF.ART.gear(it, 84), '#ff9a3a', 'forge'); } }];
+    if (it.r !== 'common' && !it.named) btns.push({ t: 'Reforge', dis: !rf.ok, f: () => { const r = WF.Smith.reforge(s, it); done(r.ok ? 'New bonuses forged.' : r.why); smithItem(uid, place); if (r.ok) WF.FX.pop(WF.ART.gear(it, 84), '#c48aff', 'forge'); } });
     if (inBag) btns.push({ t: 'Salvage', c: 'red', f: () => { const r = WF.Smith.salvage(s, uid); done(r.ok ? `Salvaged: ${costText(r.got)}.` : r.why); smithy(place); } });
     btns.push({ t: 'Back', f: () => smithy(place) });
     dlg('Smithy', html, btns, `<span style="color:${rcol(it.r)}">${WF.ART.gear(it, 46)}</span>`);
