@@ -586,3 +586,6 @@ body.lowhp #bHp{animation:hpblink 1.6s ease-in-out infinite}
 @keyframes spin360{to{transform:rotate(360deg)}}
 @keyframes myst{50%{box-shadow:0 0 0 2px #c9a253,0 0 14px #e8c87788,inset 0 0 0 3px #3a2a1a}}
 @media (prefers-reduced-motion:reduce){.plc .mystery,.plc .mystery::after{animation:none}}
+#bXp{overflow:hidden}
+#bXp.shine::before{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 20%,#fff9 50%,transparent 80%);background-size:200% 100%;animation:xpshine .9s ease-out}
+@keyframes xpshine{from{background-position:150% 0}to{background-position:-60% 0}}

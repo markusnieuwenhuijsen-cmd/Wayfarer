@@ -68,6 +68,9 @@ WF.FX = (() => {
   function init() {
     for (const id of ['bHp', 'eHp', 'pHp']) ghost(document.getElementById(id)); counter(document.getElementById('hGold'));
     tod(); setInterval(tod, 60000); clouds();
+    /* experience gained: a shimmer runs along the bar */
+    const xb = document.getElementById('bXp');
+    if (xb) { let last = parseFloat(xb.style.width) || 0; new MutationObserver(() => { const w = parseFloat(xb.style.width) || 0; if (w > last + .1) { xb.classList.remove('shine'); void xb.offsetWidth; xb.classList.add('shine'); } last = w; }).observe(xb, { attributes: true, attributeFilter: ['style'] }); }
     /* a soft ink ripple wherever you tap the map */
     const mp = document.getElementById('map');
     if (mp) mp.addEventListener('click', e => {
