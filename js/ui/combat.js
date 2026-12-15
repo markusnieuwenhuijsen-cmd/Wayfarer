@@ -10,7 +10,24 @@ WF.BattleUI = (() => {
     WF.UI.closeSheet(); WF.UI.closeDlg();
     $('#battle').hidden = false; $('#result').hidden = true;
     render();
-    if (B().over) result();
+    if (B().over) result(); else coach(0);
+  }
+
+  /* first battles: three short tips, once per hero */
+  const TIPS = [
+    { at: '#intent', t: 'Read the intent', d: 'This is what your foe will do this round. A heavy attack: block or dodge it. A spell or heal: interrupt it with a skill. A guard: break it, or recover.' },
+    { at: '#acts', t: 'Choose one action', d: 'Attack is free. Block and Dodge answer attacks. Skills cost stamina or mana. Good answers build Momentum ◆.' },
+    { at: '.mom', t: 'Momentum and stance', d: 'Collect 3 Momentum ◆ and spend it on your finisher (learn it at level 3). Tap the stance button to switch between Balanced, Defensive and Aggressive.' }
+  ];
+  function coach(i) {
+    const s = S(), c = $('#coach');
+    if (s.coach === undefined && Object.values(s.kills || {}).reduce((a, b) => a + b, 0) > 10) s.coach = TIPS.length;
+    if ((s.coach || 0) > i || i >= TIPS.length) { c.hidden = true; return; }
+    const T = TIPS[i], el = $(T.at); document.querySelectorAll('.coached').forEach(x => x.classList.remove('coached'));
+    if (el) el.classList.add('coached');
+    c.innerHTML = `<small>Tip ${i + 1} of ${TIPS.length}</small><b>${T.t}</b><p>${T.d}</p><div><button type="button" data-c="skip">Skip tips</button><button type="button" class="gold" data-c="next">${i + 1 < TIPS.length ? 'Next' : 'Got it'}</button></div>`;
+    c.dataset.pos = T.at === '#intent' ? 'top' : 'bottom'; c.hidden = false;
+    c.onclick = e => { const b = e.target.closest('button'); if (!b) return; s.coach = b.dataset.c === 'skip' ? TIPS.length : i + 1; WF.UI.save(); if (el) el.classList.remove('coached'); coach(s.coach); };
   }
 
   function intentInfo(E) {
@@ -39,7 +56,7 @@ WF.BattleUI = (() => {
     $('#intent').style.borderColor = it.color; $('#intent').style.color = it.color; $('#intent').dataset.k = E.intent.shown;
     $('#intent').innerHTML = `${WF.ART.iicon(E.intent.shown === 'stunned' ? 'stun' : E.intent.shown)}<span><b>${it.label}${it.mv ? ': ' + esc(it.mv.n) : ''}</b><span>${it.hint}</span></span>`;
     const dk = WF.SPRITES.dollKey(WF.App.S);
-    if ($('#pEm').dataset.c !== dk) { $('#pEm').dataset.c = dk; $('#pEm').innerHTML = WF.SPRITES.dollBust(WF.App.S, 42); }
+    if ($('#pEm').dataset.c !== dk) { $('#pEm').dataset.c = dk; $('#pEm').innerHTML = WF.SPRITES.dollBust(WF.App.S, 42); $('#pArt').innerHTML = WF.SPRITES.doll(WF.App.S); }
     const bar = (id, v, m, lab) => { $('#p' + id).style.width = 100 * v / m + '%'; $('#p' + id + 'T').textContent = `${Math.round(v)}/${m} ${lab}`; };
     bar('Hp', P.hp, P.max.hp, 'HP'); bar('Sta', P.sta, P.max.sta, 'ST'); bar('Mp', P.mp, P.max.mp, 'MP');
     $('#pips').innerHTML = Array.from({ length: C().momentumMax }, (_, i) => `<i class="pip ${i < P.mom ? 'on' : ''}"></i>`).join('');
@@ -127,7 +144,9 @@ WF.BattleUI = (() => {
         const anim = (el, c) => { el.classList.remove(c); void el.offsetWidth; el.classList.add(c); };
         if ((e.v || e.dodge || e.miss) && e.to === 'P' && !e.dot) anim($('#eArt'), 'lunge');
         if (e.v && !e.dot) anim(e.to === 'E' ? $('#eArt') : $('#pBox'), 'hit');
-        if (e.v && e.to === 'P' && !e.dot) anim($('#battle'), 'hurt');
+        if (e.v && e.to === 'P' && !e.dot) { anim($('#battle'), 'hurt'); anim($('#pArt'), 'phit'); }
+        if ((e.v || e.miss) && e.to === 'E' && !e.dot) anim($('#pArt'), 'strike');
+        if (e.dodge) anim($('#pArt'), 'pdodge');
         if (e.crit) anim($('#battle'), 'shake');
       }, t);
       t += 170;

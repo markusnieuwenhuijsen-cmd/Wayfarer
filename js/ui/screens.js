@@ -77,6 +77,15 @@ WF.Screens = (() => {
   }
 
   /* ---------- pack ---------- */
+  /* is this pack item an upgrade over what you wear in that slot? Weapons only for your current calling. */
+  const power = it => WF.ilvlMult(it.ilvl) * WF.RARITY[it.r].mult + .06 * it.aff.length + (it.passive ? .3 : 0);
+  function better(s, it) {
+    if (WF.Items.info(it.base).kind === 'weapon' && WF.CALLING[it.base] !== s.cls && s.cls !== 'wanderer') return false;
+    if (!WF.Items.canEquip(s, it).ok) return false;
+    const slots = WF.Items.slotsFor(s, it), cur = slots.map(sl => s.eq[sl]);
+    if (cur.some(x => !x)) return it.slot !== 'off' || !s.eq.main || WF.WEAPONS[s.eq.main.base]?.hands !== 2;
+    return cur.some(x => power(it) > power(x) * 1.04 && (it.wt || null) === (x.wt || null));
+  }
   function slotBtn(it, label, data) {
     if (!it) return `<button type="button" class="slot" ${data} aria-label="${label}: empty">${WF.ART.icon({ Head: 'helm', Chest: 'chest', Legs: 'legs', Hands: 'glove', Feet: 'boot', Back: 'cloak', 'Main Hand': 'sword', 'Off Hand': 'shield', Amulet: 'amulet', 'Ring 1': 'ring', 'Ring 2': 'ring' }[label] || 'pouch', 24)}<small>${label}</small></button>`;
     return `<button type="button" class="slot has" ${data} style="border-color:${rcol(it.r)};color:${rcol(it.r)}" aria-label="${label}: ${esc(it.n)}">${WF.ART.icon(itemIcon(it), 28)}<small>${label || 'Lv ' + it.ilvl}</small></button>`;
@@ -84,7 +93,7 @@ WF.Screens = (() => {
   function pack() {
     const s = S();
     const doll = WF.SLOTS.map(sl => slotBtn(s.eq[sl.id], sl.n, `data-eq="${sl.id}"`)).join('');
-    const bag = s.bag.length ? s.bag.map(it => slotBtn(it, '', `data-bag="${it.uid}"`)).join('') : '<p class="note">Your pack is empty. Defeat creatures and explore to find equipment.</p>';
+    const bag = s.bag.length ? s.bag.map(it => slotBtn(it, '', `data-bag="${it.uid}"`).replace('<small>', better(s, it) ? '<span class="upg" title="Better than what you wear">▲</span><small>' : '<small>')).join('') : '<p class="note">Your pack is empty. Defeat creatures and explore to find equipment.</p>';
     const cons = Object.keys(WF.CONSUMABLES).filter(k => s.inv[k]).map(k => { const C = WF.CONSUMABLES[k]; return `<div class="row"><span style="color:${C.color}">${WF.ART.icon(C.icon, 22)}</span><div class="grow"><b>${C.n} ×${s.inv[k]}</b><small>${C.d}</small></div>${C.battleOnly ? '' : `<button type="button" data-use="${k}">Use</button>`}</div>`; }).join('') || '<p class="note">No potions.</p>';
     const mats = Object.keys(WF.MATS).filter(k => s.inv[k]).map(k => `<div class="row"><div class="grow"><b>${WF.MATS[k].n} ×${s.inv[k]}</b><small>${WF.MATS[k].d}</small></div></div>`).join('') || '<p class="note">No materials yet.</p>';
     const C = WF.CLASSES[s.cls], src = s.eq.main || (s.eq.off && WF.CALLING[s.eq.off.base] ? s.eq.off : null);
@@ -197,7 +206,8 @@ WF.Screens = (() => {
     const price = it => WF.Items.value(it) * 3;
     const supplies = WF.SHOP_STOCK.map(k => { const C = WF.CONSUMABLES[k], p = C.value + s.lvl; return `<div class="row"><span style="color:${C.color}">${WF.ART.icon(C.icon, 22)}</span><div class="grow"><b>${C.n}</b><small>${C.d}</small></div><button type="button" class="gold" data-buyc="${k}" ${s.gold < p ? 'disabled' : ''}>${p} g</button></div>`; }).join('');
     const gear = stock.map(it => `<div class="row"><span style="color:${rcol(it.r)}">${WF.ART.icon(itemIcon(it), 22)}</span><div class="grow"><b class="r-${it.r}">${esc(it.n)}</b><small>${typeName(it)} · Lv ${it.ilvl}${WF.Items.canEquip(s, it).ok ? '' : ' · not for your class'}</small></div><button type="button" data-look="${it.uid}">View</button><button type="button" class="gold" data-buyg="${it.uid}" ${s.gold < price(it) || s.bag.length >= WF.CONFIG.loot.bagSize ? 'disabled' : ''}>${price(it)} g</button></div>`).join('') || '<p class="note">Sold out for today.</p>';
-    const sellG = s.bag.map(it => `<div class="row"><div class="grow"><b class="r-${it.r}">${esc(it.n)}</b><small>Lv ${it.ilvl}</small></div><button type="button" data-sellg="${it.uid}">+${WF.Items.value(it)} g</button></div>`).join('') || '<p class="note">No spare equipment.</p>';
+    const junk = s.bag.filter(it => it.r === 'common' && !it.named), junkV = junk.reduce((a, it) => a + WF.Items.value(it), 0);
+    const sellG = (junk.length > 1 ? `<div class="row"><div class="grow"><b>All common items (${junk.length})</b><small>Plain gear you probably don’t need.</small></div><button type="button" class="gold" data-selljunk="1">+${junkV} g</button></div>` : '') + s.bag.map(it => `<div class="row"><div class="grow"><b class="r-${it.r}">${esc(it.n)}</b><small>Lv ${it.ilvl}</small></div><button type="button" data-sellg="${it.uid}">+${WF.Items.value(it)} g</button></div>`).join('') || '<p class="note">No spare equipment.</p>';
     const sellM = Object.keys(WF.MATS).filter(k => s.inv[k]).map(k => `<div class="row"><div class="grow"><b>${WF.MATS[k].n} ×${s.inv[k]}</b></div><button type="button" data-sellm="${k}">+${WF.MATS[k].value} g</button></div>`).join('') || '<p class="note">No materials.</p>';
     dlg(opt.title || 'Dwarven Trader', `<p><b>${s.gold} gold.</b> ${opt.rare ? 'Rare goods from distant lands, today only.' : 'Rest here costs nothing: your health is restored.'}</p><h4>Supplies</h4>${supplies}<h4>Wares of the day</h4>${gear}<h4>Sell equipment</h4>${sellG}<h4>Sell materials</h4>${sellM}`, [...(opt.rare ? [] : [{ t: 'Smithy', f: () => smithy(place) }]), { t: 'Leave' }], WF.SPRITES.place(opt.art || 'trader', 64));
     $('#dbody').onclick = e => {
@@ -206,6 +216,7 @@ WF.Screens = (() => {
       if (d.buyg) { const it = stock.find(x => x.uid === d.buyg); if (it && s.gold >= price(it) && s.bag.length < WF.CONFIG.loot.bagSize) { s.gold -= price(it); s.bought[it.uid] = 1; const c = U.clone(it); c.uid = U.uid(); s.bag.push(c); toast(`Bought ${it.n}.`); } }
       if (d.look) { const it = stock.find(x => x.uid === d.look); return dlg('Wares', itemHtml(it), [{ t: 'Back', f: () => trader(place, opt) }], `<span style="color:${rcol(it.r)}">${WF.ART.icon(itemIcon(it), 36)}</span>`); }
       if (d.sellg) { const i = s.bag.findIndex(x => x.uid === d.sellg); if (i >= 0) { s.gold += WF.Items.value(s.bag[i]); s.bag.splice(i, 1); } }
+      if (d.selljunk) { for (const it of junk) { const i = s.bag.indexOf(it); if (i >= 0) { s.gold += WF.Items.value(it); s.bag.splice(i, 1); } } toast(`Sold ${junk.length} items for ${junkV} gold.`); WF.Sfx.play('coin'); }
       if (d.sellm) { if (s.inv[d.sellm]) { WF.Items.addInv(s, d.sellm, -1); s.gold += WF.MATS[d.sellm].value; } }
       WF.UI.hud(); WF.UI.save(); trader(place, opt);
     };

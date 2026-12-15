@@ -156,3 +156,9 @@ Browsertest (Playwright, 390×844 en 360×640): karakter maken, kaart, monster a
 - **Blood Moon** (`js/world/events.js`): elke zesde nacht. 3× zoveel ondoden, +50% XP en goud, rode kaart.
 - **Champions:** in ongeveer 60% van de halve uren loopt er per gebied van ~1 km een champion rond, bijvoorbeeld "Orc Warrior the Grim". Een elite van je level + 1, met een kroon op de kaart, dubbel goud en een gegarandeerd rare item (vanaf level 14 soms epic).
 - Quests-tab krijgt een stip als er iets te claimen is.
+
+## Update: gevoel en gemak
+- Je held staat in gevechten op het toneel, met al zijn gear. Bij een aanval stapt hij naar voren, bij een treffer flitst hij en bij een ontwijking springt hij weg.
+- Rugzak: ▲ bij items die beter zijn dan wat je draagt. Wapens alleen voor je huidige klasse.
+- Trader: "All common items" in één keer verkopen.
+- Eerste gevecht: 3 tips (intent, acties, momentum en stance). Ervaren helden met meer dan 10 overwinningen slaan ze over.
