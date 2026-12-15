@@ -307,7 +307,7 @@ WF.Screens = (() => {
   /* ---------- sheet routing ---------- */
   function render(t) {
     const [title, html] = { hero, pack, craft, quests, menu }[t]();
-    $('#sTitle').textContent = title; $('#sbody').innerHTML = html;
+    $('#sTitle').textContent = title; $('#sbody').innerHTML = html; $('#sheet').dataset.t = t;
   }
   $('#sbody').addEventListener('click', e => {
     const b = e.target.closest('button,[data-beast]'); if (!b) return; const d = b.dataset, s = S();
