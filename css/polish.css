@@ -640,3 +640,9 @@ body.night #fog,body[data-tod=night] #fog{background:radial-gradient(ellipse 38%
 @keyframes cs{to{transform:translateX(calc(100vw + 420px)) translateY(40px)}}
 body.night .clouds .cs,body[data-tod=night] .clouds .cs{display:none}
 @media (prefers-reduced-motion:reduce){.clouds .cs{display:none}}
+/* an XP ring around the portrait on the Hero screen */
+.heroc .xpr{position:relative;width:76px;height:76px;flex:none;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#ecd38a var(--p),#3a2c1c var(--p));box-shadow:0 0 12px #e8c87744;animation:xpr-in .9s ease-out}
+.heroc .xpr .em{box-shadow:0 0 0 3px #17120d}
+@keyframes xpr-in{from{filter:brightness(1.6)}}
+/* keep phones cool: far-away places stay still */
+.plc.far .spr.place .lgl,.plc.far .spr.place .smk{animation:none}

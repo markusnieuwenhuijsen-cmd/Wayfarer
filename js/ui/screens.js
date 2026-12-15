@@ -33,7 +33,7 @@ WF.Screens = (() => {
     const tree = skillTree(s);
     const book = Object.entries(WF.MONSTERS).map(([k, M]) => { const n = s.kills[k] || 0; return `<div class="${n ? '' : 'unk'}" data-beast="${k}" role="button" tabindex="0">${WF.SPRITES.monster(k, 64)}<b>${n ? M.n : '???'}</b><small>${n ? n + ' defeated' : (M.tiers || ['normal'])[0] === 'normal' ? 'Unknown' : 'Rare foe'}</small></div>`; }).join('');
     return [esc(s.name), `
-      <div class="heroc"><div class="em">${WF.SPRITES.dollBust(s, 64)}</div><div><b style="font-family:var(--serif);color:var(--gold2)">${c.n} · level ${s.lvl}</b><small>${need}</small><small>${c.tag}</small></div></div>
+      <div class="heroc"><div class="xpr" style="--p:${s.lvl >= WF.CONFIG.maxLevel ? 100 : Math.min(100, 100 * s.xp / WF.Char.need(s.lvl)).toFixed(1)}%"><div class="em">${WF.SPRITES.dollBust(s, 64)}</div></div><div><b style="font-family:var(--serif);color:var(--gold2)">${c.n} · level ${s.lvl}</b><small>${need}</small><small>${c.tag}</small></div></div>
       <h4>Attributes${s.free ? ` · <span style="color:#a8321f">${s.free} point${s.free > 1 ? 's' : ''} to spend</span>` : ''}</h4>
       <p class="note">${WF.CONFIG.attrPointsPerLevel} points per level. Where you put them shapes your class: Strength for blades and hammers, Dexterity for bows and daggers, Intelligence for spells, Vitality for health.</p><div class="attrs">${attrs}</div>
       <h4>Statistics</h4><div class="stats">${stats}</div>
