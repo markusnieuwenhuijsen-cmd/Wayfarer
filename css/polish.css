@@ -739,3 +739,8 @@ body.night .clouds .cs,body[data-tod=night] .clouds .cs{display:none}
 .night .leaflet-control-attribution{background:#1a2030c0!important;color:#b8c0d0!important}
 .spr .lgl{transform-box:fill-box;transform-origin:center;animation:lgl 2.8s ease-in-out infinite}
 .far .lgl{animation-play-state:paused}
+/* a closed dialog folds away; it no longer takes clicks */
+#dlg.closing{pointer-events:none;animation:dlgbg-out .17s ease-in forwards}
+#dlg.closing .card{animation:dlg-out .17s ease-in forwards!important}
+@keyframes dlgbg-out{to{background:transparent;backdrop-filter:none}}
+@keyframes dlg-out{to{opacity:0;transform:translateY(10px) scale(.95)}}

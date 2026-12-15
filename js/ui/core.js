@@ -33,9 +33,14 @@ WF.UI = (() => {
     const b = $('#dbody'); b.onclick = null; b.innerHTML = html;
     const bb = $('#dbtns'); bb.innerHTML = '';
     for (const x of btns) { const e = document.createElement('button'); e.type = 'button'; e.textContent = x.t; if (x.c) e.className = x.c; if (x.dis) e.disabled = true; e.onclick = () => x.f ? x.f() : closeDlg(); bb.append(e); }
-    $('#dlg').hidden = false;
+    clearTimeout(tDlg); $('#dlg').classList.remove('closing'); $('#dlg').hidden = false;
   }
-  function closeDlg() { $('#dlg').hidden = true; }
+  /* dialogs fold away instead of vanishing: clicks pass through at once, the card fades for a moment */
+  let tDlg = 0;
+  function closeDlg() {
+    const d = $('#dlg'); if (d.hidden) return;
+    d.classList.add('closing'); clearTimeout(tDlg); tDlg = setTimeout(() => { d.hidden = true; d.classList.remove('closing'); }, 170);
+  }
   $('#dlg').addEventListener('click', e => { if (e.target.id === 'dlg') closeDlg(); });
 
   function hud() {
