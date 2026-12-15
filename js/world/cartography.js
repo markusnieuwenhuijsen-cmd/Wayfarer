@@ -152,7 +152,15 @@ WF.Carto = (() => {
       } else if (LINES[k]) {
         for (const st of LINES[k]) for (const s of list) if (s.g.length > 1) L.polyline(s.g, { ...st, renderer: cvsR, pane: 'carto-lines', interactive: false, lineCap: 'round', lineJoin: 'round', smoothFactor: 1.2, ...st, opacity: st.opacity ?? 1 }).addTo(layer);
       } else if (k === 'bld') {
-        for (const s of list) L.circleMarker(s.p, { renderer: cvsR, pane: 'carto-lines', radius: 3, stroke: true, color: '#3b2a1a', weight: 1, fillColor: '#b08a5a', fillOpacity: 1, interactive: false }).addTo(layer);
+        /* little houses: a wall and a pitched roof, roofs in a few village colours */
+        const ROOF = ['#a8483a', '#8e3a2a', '#7a5a3a', '#6a6e74', '#9a6a3a'];
+        list.slice(0, 2500).forEach(s => {
+          if (!stR) return L.circleMarker(s.p, { renderer: cvsR, pane: 'carto-lines', radius: 3, color: '#3b2a1a', weight: 1, fillColor: '#b08a5a', fillOpacity: 1, interactive: false }).addTo(layer);
+          const [la, lo] = s.p, my = 1 / 111320, mx = 1 / (111320 * Math.cos(la * Math.PI / 180)), r = hash(la, lo), w = 3 + r * 1.6;
+          const P = pts => pts.map(([x, y]) => [la + y * my, lo + x * mx]);
+          L.polygon(P([[-w, -2], [w, -2], [w, 2.2], [-w, 2.2]]), { renderer: stR, pane: 'carto-stamps', color: '#3b2a1a', weight: 1, fillColor: '#e0c89a', fillOpacity: 1, interactive: false }).addTo(layer);
+          L.polygon(P([[-w - .8, 2], [w + .8, 2], [0, 2 + w * .9]]), { renderer: stR, pane: 'carto-stamps', color: '#3b2a1a', weight: 1, fillColor: ROOF[Math.floor(r * ROOF.length)], fillOpacity: 1, interactive: false }).addTo(layer);
+        });
       }
     }
     return layer;
