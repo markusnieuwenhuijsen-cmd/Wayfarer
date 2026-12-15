@@ -509,3 +509,5 @@ h4 .hi{width:22px;height:22px;flex:none;padding:3px;border-radius:50%;color:#f3e
 .rise b{font:900 18px var(--serif);text-shadow:0 2px 0 #1a120a,0 0 8px #000a,0 0 2px #000;opacity:0;animation:rise 2s ease-out forwards}
 .rise .xp{color:#9fd0ff}.rise .gp{color:#ffd36a}
 @keyframes rise{0%{opacity:0;transform:translateY(10px) scale(.7)}15%{opacity:1;transform:translateY(0) scale(1.1)}25%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:translateY(-44px)}}
+.dban::before{content:"";position:absolute;left:0;right:0;bottom:0;height:34%;z-index:0;background:linear-gradient(transparent,#6b5a4288 55%,#4a3a2aaa);pointer-events:none}
+.dban .dart{z-index:1}

@@ -15,12 +15,13 @@ WF.UI = (() => {
   function dlg(title, html, btns = [{ t: 'Close' }], icon = '', scene = '') {
     $('#dTitle').textContent = title; $('#dIco').innerHTML = icon;
     /* a place or creature gets a painted banner: its own landscape with the art standing in it */
-    const card = $('#dlg .card'), big = /class="spr /.test(icon) && WF.SCENES && WF.Biome;
+    const card = $('#dlg .card'), art = /class="spr /.test(icon), big = (art || scene) && WF.SCENES && WF.Biome;
     card.classList.toggle('has-ban', !!big); const old = card.querySelector('.dban'); if (old) old.remove();
     if (big) {
       const sk = scene || WF.Biome.current() || 'marches';
       const ban = document.createElement('div'); ban.className = 'dban'; ban.setAttribute('aria-hidden', 'true');
-      ban.innerHTML = WF.SCENES.html(sk, WF.util.isNight()) + `<div class="dart">${icon}</div>`; card.prepend(ban);
+      ban.innerHTML = WF.SCENES.html(sk, WF.util.isNight()) + (art ? `<div class="dart">${icon}</div>` : ''); card.prepend(ban);
+      const sv = ban.querySelector('svg.scene'); if (sv) { sv.setAttribute('viewBox', '0 36 400 150'); sv.setAttribute('preserveAspectRatio', 'xMidYMid slice'); }
     }
     const b = $('#dbody'); b.onclick = null; b.innerHTML = html;
     const bb = $('#dbtns'); bb.innerHTML = '';

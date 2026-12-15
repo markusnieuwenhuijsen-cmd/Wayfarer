@@ -29,7 +29,7 @@ WF.World = (() => {
     dlg(B.n, `<p>${B.d}</p><h4>Creatures</h4><div class="bcre">${top}</div><h4>Resources</h4><p class="note">${mats}. ${B.places}</p>
       <h4>Dungeon boss</h4><div class="row">${WF.SPRITES.monster(B.boss, 52)}<div class="grow"><b>${s.kills[B.boss] ? WF.MONSTERS[B.boss].n : 'Unknown'}</b><small>Waits beneath the ruins of this land.</small></div></div>
       <p class="note"><small>Biomes discovered: ${seen}/${WF.BIOME_ORDER.length}. The land is read from real woods, water, fields and industry; where it is unclear, the realm decides.</small></p>`,
-      [{ t: 'Menu', f: () => { closeDlg(); WF.UI.openSheet('menu'); } }, { t: 'Close' }], `<span class="bdot" style="background:${B.color}"></span>`);
+      [{ t: 'Menu', f: () => { closeDlg(); WF.UI.openSheet('menu'); } }, { t: 'Close' }], `<span class="bdot" style="background:${B.color}"></span>`, b);
   }
 
   /* ---------- map ---------- */
