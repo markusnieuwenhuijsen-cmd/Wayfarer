@@ -787,3 +787,5 @@ body[data-tod=dawn] #scene::after{background:linear-gradient(#ffb6a088,#fff0d044
 #battle.foeweak #eArt .ew{animation:weak 2.4s ease-in-out infinite}
 @keyframes weak{0%,100%{transform:none}40%{transform:translateY(3px) rotate(-2deg)}48%{transform:translateY(5px) rotate(1deg)}60%{transform:translateY(2px)}}
 #battle.foeweak #eHp{animation:hpblink 1.2s ease-in-out infinite}
+#battle #stage #eArt.hit .ew{animation:e-hit .42s cubic-bezier(.2,.8,.3,1)}
+#battle #stage #eArt.dying .ew{animation:none}
