@@ -665,3 +665,9 @@ body.night .clouds .cs,body[data-tod=night] .clouds .cs{display:none}
 .spr .cnp{transform-box:fill-box;transform-origin:50% 100%;animation:nk 4.6s ease-in-out infinite}
 .far .nk,.far .wg2,.far .flk,.far .orb,.far .cnp,.far .mote{animation-play-state:paused}
 @media (prefers-reduced-motion:reduce){.spr .nk,.spr .wg2,.spr .flk,.spr .orb,.spr .cnp{animation:none}}
+
+/* ===== round 6: little crests on the HUD bars ===== */
+#hud .bar span::before{content:"";display:inline-block;width:10px;height:10px;margin-right:4px;vertical-align:-1px;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
+#tHp{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-2.5A4.5 4.5 0 0 1 20 10c0 6-8 11-8 11z'/%3E%3C/svg%3E")}
+#tSta{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M13 2L5 13h6l-1 9 8-11h-6z'/%3E%3C/svg%3E")}
+#tMp{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2l2.6 7.4L22 12l-7.4 2.6L12 22l-2.6-7.4L2 12l7.4-2.6z'/%3E%3C/svg%3E")}
