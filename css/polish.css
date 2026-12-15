@@ -619,3 +619,5 @@ body.night #fog,body[data-tod=night] #fog{background:radial-gradient(ellipse 38%
 .hfx.slash svg{width:100%;height:100%;display:block}
 @keyframes slash2{0%{opacity:0;transform:rotate(calc(var(--r) - 50deg)) scale(.55)}25%{opacity:1}100%{opacity:0;transform:rotate(calc(var(--r) + 12deg)) scale(1.1)}}
 .hfx.smash::after{content:"";position:absolute;inset:-26px;border-radius:50%;border:2px solid #fff8;animation:h-smash .5s ease-out .05s forwards}
+#lookPrev .spr,#hAv .spr{transform-origin:50% 92%;animation:p-idle 3.2s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){#lookPrev .spr,#hAv .spr{animation:none}}
