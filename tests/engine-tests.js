@@ -1,7 +1,7 @@
 /* Rule tests for the combat engine, items and saving. Run: node tests/engine-tests.js */
 const fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('assert');
 const mem = {}; globalThis.localStorage = { getItem: k => k in mem ? mem[k] : null, setItem: (k, v) => { mem[k] = String(v); }, removeItem: k => { delete mem[k]; } };
-for (const f of ['core/ns', 'data/config', 'data/stats', 'data/items', 'data/classes', 'data/quests', 'data/monsters', 'engine/character', 'engine/items', 'engine/combat', 'engine/save', 'data/biomes', 'world/places', 'world/treasure', 'world/delve'])
+for (const f of ['core/ns', 'data/config', 'data/stats', 'data/items', 'data/classes', 'data/quests', 'data/monsters', 'engine/skills', 'engine/character', 'engine/items', 'engine/combat', 'engine/save', 'data/biomes', 'world/places', 'world/treasure', 'world/delve'])
   vm.runInThisContext(fs.readFileSync(path.join(__dirname, '..', 'js', f + '.js'), 'utf8'), { filename: f });
 let n = 0; const t = (name, fn) => { fn(); n++; console.log('ok  ' + name); };
 const seq = vals => { let i = 0; WF.util._rng = () => vals[Math.min(i++, vals.length - 1)]; };
@@ -147,6 +147,23 @@ t('delve rooms: shrines heal, traps hurt but never kill, chests pay out', () => 
 t('treasure caches are deterministic per day and place', () => {
   const a = WF.Treasure.around([52.09, 5.12]), b = WF.Treasure.around([52.09, 5.12]);
   assert.deepStrictEqual(a, b); assert.ok(a.length > 3 && a.length < 25);
+});
+
+t('skill ranks: one point each, open fast, max 5, stronger at every rank', () => {
+  const S = WF.Char.create('N', {}); S.sp = 20;
+  assert.ok(WF.Char.learn(S, 'shield_bash').ok); assert.match(WF.Char.canLearn(S, 'shield_bash').why, /level 2/);
+  S.lvl = 7; for (let r = 2; r <= 5; r++) assert.strictEqual(WF.Char.learn(S, 'shield_bash').rank, r);
+  assert.strictEqual(WF.Char.canLearn(S, 'shield_bash').why, 'Mastered.'); assert.strictEqual(S.sp, 15);
+  const r1 = WF.Skills.ranked('shield_bash', 1), r5 = WF.Skills.get(S, 'shield_bash');
+  assert.ok(Math.abs(r5.fx[0].m - r1.fx[0].m * 1.6) < .01); assert.ok(r5.fx[1].ch > r1.fx[1].ch); assert.strictEqual(r5.cd, r1.cd - 1); assert.ok(r5.cost.sta < r1.cost.sta);
+  assert.strictEqual(WF.ABILITIES.shield_bash.fx[0].m, .8);
+  const fb = WF.Skills.ranked('firebolt', 3); assert.strictEqual(fb.cd, 0); assert.ok(fb.cost.mp < WF.ABILITIES.firebolt.cost.mp);
+  assert.strictEqual(WF.Skills.ranked('lacerate', 5).fx[1].dur, 4); assert.strictEqual(WF.Skills.ranked('low_blow', 5).fx[1].dur, 1);
+  assert.strictEqual(WF.Skills.levelFor('meteor', 5), 24);
+});
+t('a mastered skill hits harder in battle than rank 1', () => {
+  const dmg = r => { const S = fresh('guardian', 10); S.skills.sunder = r; const B = WF.Combat.start(S, [{ key: 'bear', lvl: 10, tier: 'normal' }]); force(B, 'maul'); seq([.5]); const h = B.E.hp; WF.Combat.act(B, S, { type: 'ability', id: 'sunder', stance: 'balanced' }); WF.util._rng = null; return h - B.E.hp; };
+  assert.ok(dmg(5) > dmg(1) * 1.3);
 });
 
 console.log(`\n${n} tests passed`);

@@ -136,7 +136,7 @@ WF.Combat = (() => {
   }
 
   function canUse(B, S, id) {
-    const ab = WF.ABILITIES[id], P = B.P;
+    const ab = WF.ABILITIES[id] && WF.Skills.get(S, id), P = B.P;
     if (!ab) return { ok: false, why: 'Unknown ability.' };
     if (S.skills && !S.skills[id]) return { ok: false, why: 'You have not learned this skill.' };
     if ((ab.unlock || 1) > S.lvl) return { ok: false, why: `Unlocks at level ${ab.unlock}.` };
@@ -288,7 +288,7 @@ WF.Combat = (() => {
       if (ps.includes('elderheart')) B.P.status.regeneration = { dur: 3, val: 0 };
       if (ps.includes('hollowcrown')) B.P.mom = 1;
       if (ps.includes('vigil')) addShield(B.P, B.P.max.hp * .1, 99);
-      log(B, opts.dungeon ? `The dungeon’s first guardian: ${B.E.n}.` : `${B.E.tier === 'normal' ? 'A' : 'An ' + WF.CONFIG.tiers[B.E.tier].label.toLowerCase()} ${B.E.n} blocks your path!`);
+      log(B, opts.dungeon ? `The dungeon’s first guardian: ${B.E.n}.` : `${B.E.tier === 'normal' ? (/^[AEIOU]/.test(B.E.n) ? 'An' : 'A') : 'An ' + WF.CONFIG.tiers[B.E.tier].label.toLowerCase()} ${B.E.n} blocks your path!`);
       plan(B); return B;
     },
     nextFoe(B, S) {
@@ -306,7 +306,7 @@ WF.Combat = (() => {
       if (a.stance && C().stance[a.stance]) P.stance = a.stance;
       let ab = null, def = null;
       if (!pCC) {
-        if (a.type === 'ability') { const chk = canUse(B, S, a.id); if (!chk.ok) return chk; ab = { id: a.id, ...WF.ABILITIES[a.id] }; if (ab.defend) def = { ...ab.defend }; }
+        if (a.type === 'ability') { const chk = canUse(B, S, a.id); if (!chk.ok) return chk; ab = { id: a.id, ...WF.Skills.get(S, a.id) }; if (ab.defend) def = { ...ab.defend }; }
         if (a.type === 'item' && !(S.inv[a.id] > 0)) return { ok: false, why: 'You have none left.' };
         if (a.type === 'block') def = { type: 'block' };
         if (a.type === 'dodge') def = { type: 'dodge' };

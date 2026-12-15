@@ -127,3 +127,9 @@ Browsertest (Playwright, 390×844 en 360×640): karakter maken, kaart, monster a
 - **Verborgen schatten** (`js/world/treasure.js`): elke dag nieuwe caches, alleen in gebied dat nog in de fog of war ligt. Ze glinsteren als je dichtbij komt; 12% kans op een bewaker.
 - **Leven op de kaart** (`js/world/life.js`): monsters zwerven rond hun hol; jagers (beesten, mensachtigen, ondoden, elites) komen op je af binnen 70 m ("!"). Een rondreizende karavaan met zeldzame waren in ongeveer de helft van de halve uren. Sfeerdeeltjes per biome en dag/nacht; uit bij "minder beweging".
 - **Kerkertochten** (`js/world/delve.js`): ruïnes hebben 4 kamers met elk 2 deuren (gevecht, elite, schat of mimic, val, schrijn) en dan de boss. Je kunt tussen kamers vertrekken; na herladen ga je verder waar je was.
+
+## Update: skill ranks
+- Every skill goes up to rank 5 (mastery), 1 skill point per rank (`js/engine/skills.js`).
+- Rank 2: +15% power. Rank 3: +30% power and cooldown −1 (or −25% cost). Rank 4: +45% power and −15% cost. Rank 5: +60% power, and effects last 1 round longer and land more often.
+- Ranks open soon after the skill: unlock level +1, +2, +4 and +6. A level-1 skill can be mastered by level 7.
+- Balance (sim): "focus" (master your main attack first) wins normal fights 15–50% faster around level 5. "Flat" (many skills at rank 1) is safer against early bosses. From level 10 both builds win 95–100% of boss fights.

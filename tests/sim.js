@@ -2,7 +2,7 @@
    Run: node tests/sim.js [fights per matchup]   Uses only the engine and data files. */
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const root = path.join(__dirname, '..');
-for (const f of ['core/ns', 'data/config', 'data/stats', 'data/items', 'data/classes', 'data/quests', 'data/monsters', 'engine/character', 'engine/items', 'engine/combat'])
+for (const f of ['core/ns', 'data/config', 'data/stats', 'data/items', 'data/classes', 'data/quests', 'data/monsters', 'engine/skills', 'engine/character', 'engine/items', 'engine/combat'])
   vm.runInThisContext(fs.readFileSync(path.join(root, 'js', f + '.js'), 'utf8'), { filename: f });
 
 const N = +process.argv[2] || 60;
@@ -23,11 +23,24 @@ function hero(cls, lvl) {
   gear.back = WF.Items.make('back', r, lvl); gear.amulet = WF.Items.make('amulet', r, lvl);
   gear.ring1 = WF.Items.make('ring', r, lvl); gear.ring2 = WF.Items.make('ring', r, lvl);
   S.eq = gear; for (const sl of WF.SLOTS) if (!(sl.id in S.eq)) S.eq[sl.id] = null; WF.Char.calling(S);
+  build(S, process.argv.includes('--flat') ? 'flat' : 'focus');
   const st = WF.Char.stats(S); S.hp = st.hp; S.sta = st.sta; S.mp = st.mp;
   S.inv = { potion: 2, tonic: 1, draught: 1 };
   return S;
 }
 
+/* spend skill points like a player: 'focus' masters the best attack, takes the finisher, masters a second
+   skill, then learns the rest; 'flat' learns as many skills as possible at rank 1 first */
+function build(S, how) {
+  const c = WF.CLASSES[S.cls]; S.skills = {}; S.sp = WF.CONFIG.hero.startSkills + (S.lvl - 1) * WF.CONFIG.hero.skillsPerLevel;
+  const pw = id => Math.max(0, ...WF.ABILITIES[id].fx.filter(f => f.t === 'dmg').map(f => f.m * (f.hits || 1)));
+  const open = c.abilities.filter(id => (WF.ABILITIES[id].unlock || 1) <= S.lvl);
+  const atk = open.filter(OFFENSIVE).sort((a, b) => pw(b) - pw(a));
+  const plan = how === 'flat' ? [...open, c.finisher] : [atk[0], atk[0], c.finisher, atk[0], atk[0], atk[0], ...open.filter(id => id !== atk[0])];
+  const tryL = id => id && S.sp > 0 && WF.Char.learn(S, id).ok;
+  for (const id of plan) tryL(id);
+  for (let k = 0; k < 6 && S.sp > 0; k++) for (const id of how === 'flat' ? [...open, c.finisher] : [atk[1], ...open, c.finisher]) for (let i = 0; i < 5; i++) tryL(id);
+}
 const OFFENSIVE = id => { const a = WF.ABILITIES[id]; return a.fx.some(f => f.t === 'dmg') && !a.defend; };
 function policy(B, S) {
   const P = B.P, E = B.E, sh = E.intent.shown, can = id => WF.Combat.canUse(B, S, id).ok, A = WF.CLASSES[S.cls];

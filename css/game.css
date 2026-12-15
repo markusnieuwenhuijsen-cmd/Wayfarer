@@ -323,3 +323,12 @@ input{font:inherit;font-size:16px;width:100%;min-height:50px;border-radius:6px;b
 .doors{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
 .door{display:grid;gap:6px;align-content:start;text-align:left;min-height:130px;padding:12px;border-radius:40px 40px 6px 6px;background:linear-gradient(#4a3524,#2a1d14);color:#efe3c6;border:2px solid #8a6a3a;font-size:14px;line-height:1.35}
 .door .dn{font-family:var(--serif);font-weight:900;color:var(--gold2);text-align:center;font-size:15px}
+/* skill ranks */
+.ab .pips{display:inline-flex;gap:3px;margin-left:6px;vertical-align:middle}
+.ab .pips i{width:9px;height:9px;border-radius:50%;border:1.5px solid #8a6a3a;background:transparent}
+.ab .pips i.on{background:var(--gold);border-color:#6b4a1e}
+.ab .nx{display:block;color:#6b4a1e;font-weight:600;margin-top:2px}
+.ab .nx.mast,.ab.mastered .k{color:#b07a10}
+.ab.mastered .k{background:linear-gradient(#e8c877,#b08d57);color:#2a1d0e}
+.ab.mastered .ok{color:#b07a10}
+.acts .rk,#acts .rk{font-family:var(--serif);color:var(--gold2);font-size:12px}

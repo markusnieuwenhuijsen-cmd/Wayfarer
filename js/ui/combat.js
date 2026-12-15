@@ -68,11 +68,11 @@ WF.BattleUI = (() => {
       const ids = WF.Char.known(s);
       if (!ids.length) { el.innerHTML = back('Skills') + `<p class="note">You know no ${cls.n} skills yet. Learn them with skill points on the Hero screen.</p>`; return; }
       el.innerHTML = back('Skills') + ids.map(id => {
-        const A = WF.ABILITIES[id], chk = WF.Combat.canUse(b, s, id);
+        const A = WF.Skills.get(s, id), chk = WF.Combat.canUse(b, s, id);
         const cost = A.finisher ? `${Math.min(P.mom, C().finisherCost)}/${C().finisherCost} Momentum` : P.cds[id] ? `ready in ${P.cds[id]}` : A.cost.sta ? `${A.cost.sta} ST` : `${A.cost.mp} MP`;
         const tag = A.interrupt ? 'Interrupt' : A.breaker ? 'Breaks guard' : A.defend ? (A.defend.type === 'block' ? 'Blocks' : 'Dodges') : A.fx.some(f => f.t === 'heal') ? 'Heals' : A.fx.some(f => f.t === 'shield') ? 'Shield' : '';
         const klass = A.finisher ? 'fin' : A.interrupt && interruptible ? 'int' : '';
-        return `<button type="button" class="${klass}" data-a="ability" data-id="${id}" ${chk.ok ? '' : 'disabled'}>${A.n}<small>${tag ? tag + ' · ' : ''}${cost}</small></button>`;
+        return `<button type="button" class="${klass}" data-a="ability" data-id="${id}" ${chk.ok ? '' : 'disabled'}>${A.n}${A.rank > 1 ? ` <span class="rk">${['', 'I', 'II', 'III', 'IV', 'V'][A.rank]}</span>` : ''}<small>${tag ? tag + ' · ' : ''}${cost}</small></button>`;
       }).join('');
       return;
     }
@@ -108,9 +108,9 @@ WF.BattleUI = (() => {
     defensive: () => 'Defensive: −25% damage dealt, −20% damage taken, +1 Momentum on every successful block or dodge.'
   };
   function abilityDesc(id) {
-    const A = WF.ABILITIES[id];
+    const A = WF.Skills.get(S(), id);
     const cost = A.finisher ? `Costs ${C().finisherCost} Momentum.` : `Costs ${A.cost.sta ? A.cost.sta + ' stamina' : A.cost.mp + ' mana'}${A.cd ? `, cooldown ${A.cd} rounds` : ''}.`;
-    return `<b>${A.n}</b>: ${A.d} ${cost}${A.interrupt ? ' Interrupts spells, healing and wind-ups.' : ''}${A.breaker ? ' Breaks a Defensive Stance.' : ''}`;
+    return `<b>${A.n}${A.rank > 1 ? ' (rank ' + A.rank + ')' : ''}</b>: ${A.d}${A.rank > 1 ? ` +${Math.round(15 * (A.rank - 1))}% power.` : ''} ${cost}${A.interrupt ? ' Interrupts spells, healing and wind-ups.' : ''}${A.breaker ? ' Breaks a Defensive Stance.' : ''}`;
   }
 
   /* floating numbers */

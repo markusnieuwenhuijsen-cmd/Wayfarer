@@ -84,16 +84,18 @@ WF.Char = {
   /* learned skills usable with your current weapon: finisher first */
   known(S) { const c = WF.CLASSES[S.cls]; return [c.finisher, ...c.abilities].filter(id => WF.Char.knows(S, id)); },
   schoolOf: id => Object.keys(WF.CLASSES).find(k => WF.CLASSES[k].finisher === id || WF.CLASSES[k].abilities.includes(id)),
+  /* learn a skill (rank 1) or raise its rank, one skill point each */
   canLearn(S, id) {
-    const A = WF.ABILITIES[id], k = WF.Char.schoolOf(id);
+    const A = WF.ABILITIES[id], k = WF.Char.schoolOf(id), r = WF.Skills.rank(S, id);
     if (!A || !k) return { ok: false, why: 'Unknown skill.' };
-    if (WF.Char.knows(S, id)) return { ok: false, why: 'Already learned.' };
+    if (r >= WF.Skills.MAX) return { ok: false, why: 'Mastered.' };
     if (!S.calls[k]) { const q = WF.STORY.find(x => x.calling === k); return { ok: false, why: `Finish the quest “${q ? q.n : '?'}” first.` }; }
-    if ((A.unlock || 1) > S.lvl) return { ok: false, why: `Requires level ${A.unlock}.` };
+    const need = WF.Skills.levelFor(id, r + 1);
+    if (need > S.lvl) return { ok: false, why: `${r ? 'Rank ' + (r + 1) : 'Learning it'} requires level ${need}.`, lvl: need };
     if (!(S.sp > 0)) return { ok: false, why: 'No skill points left.' };
-    return { ok: true };
+    return { ok: true, rank: r + 1 };
   },
-  learn(S, id) { const c = WF.Char.canLearn(S, id); if (!c.ok) return c; S.skills[id] = 1; S.sp--; return { ok: true }; },
+  learn(S, id) { const c = WF.Char.canLearn(S, id); if (!c.ok) return c; S.skills[id] = c.rank; S.sp--; return { ok: true, rank: c.rank }; },
   /* can weapons of this base drop for you yet? */
   canFind: (S, base) => { const k = WF.CALLING[base]; return !k || !S.calls || !!S.calls[k]; },
   retrainCost: S => WF.CONFIG.hero.retrainGold * S.lvl,
