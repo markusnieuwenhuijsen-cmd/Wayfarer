@@ -676,3 +676,10 @@ body.night .clouds .cs,body[data-tod=night] .clouds .cs{display:none}
 #eName .epor svg{width:48px!important;height:48px!important;margin-top:6px;animation:none!important}
 #battle.elite #eName .epor{box-shadow:0 0 0 2px #e8c877,0 0 8px #e8c877}
 #battle.boss #eName .epor{box-shadow:0 0 0 2px #c8584a,0 0 10px #c8584a}
+/* First Steps progress pips */
+#guide .gtop{display:flex;align-items:center;gap:8px}
+#guide .gpips{display:flex;gap:4px;margin-left:auto;margin-right:6px}
+#guide .gpips i{width:7px;height:7px;transform:rotate(45deg);background:#8a6a3a44;box-shadow:inset 0 0 0 1px #8a6a3a}
+#guide .gpips i.d{background:#5fa86a;box-shadow:none}
+#guide .gpips i.n{background:linear-gradient(135deg,#ffe08a,#c9a253);box-shadow:0 0 6px #e8c877;animation:aura 1.6s ease-in-out infinite}
+#guide .gbot button{white-space:nowrap}

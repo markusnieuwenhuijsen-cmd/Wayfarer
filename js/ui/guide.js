@@ -36,7 +36,7 @@ WF.Guide = (() => {
     if (g.done || s.battle) { el.hidden = true; return; }
     const St = STEPS[g.i];
     el.hidden = false;
-    el.innerHTML = `<div class="gtop"><small>First Steps · ${g.i + 1}/${STEPS.length}</small><button type="button" class="gx" data-g="skip" aria-label="Skip the guide">✕</button></div><b>${St.t}</b><p>${St.h}</p><div class="gbot"><small>Reward: ${rwText(St.rw)}</small>${St.go ? `<button type="button" data-g="go">Show me</button>` : ''}</div>`;
+    el.innerHTML = `<div class="gtop"><small>First Steps · ${g.i + 1}/${STEPS.length}</small><span class="gpips">${STEPS.map((_, i) => `<i class="${i < g.i ? 'd' : i === g.i ? 'n' : ''}"></i>`).join('')}</span><button type="button" class="gx" data-g="skip" aria-label="Skip the guide">✕</button></div><b>${St.t}</b><p>${St.h}</p><div class="gbot"><small>Reward: ${rwText(St.rw)}</small>${St.go ? `<button type="button" data-g="go">Show me</button>` : ''}</div>`;
   }
   function init() {
     const el = document.getElementById('guide'); if (!el) return;
