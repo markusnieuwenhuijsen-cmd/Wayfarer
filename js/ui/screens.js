@@ -54,12 +54,13 @@ WF.Screens = (() => {
     const list = a => a && a.length ? a.join(', ') : 'none';
     const weak = [...new Set([...(M.weak || []), ...(F.weak || [])])], res = [...new Set([...(M.resist || []), ...(F.resist || [])])], imm = [...new Set([...(M.immune || []), ...(F.immune || [])])];
     const moves = M.moves.filter(m => m.w > 0 || n >= 3).map(m => `<li><b>${m.n}</b> <small>· ${WF.INTENTS[m.intent].n}${m.src === 'spell' ? ' · spell' : ''}${m.el ? ' · ' + m.el : ''}</small></li>`).join('');
-    const html = `<div class="beast-hero">${WF.SPRITES.monster(k, 170)}</div>
+    const home = WF.BIOME_ORDER.find(b => WF.BIOMES[b].spawns[k] || WF.BIOMES[b].boss === k);
+    const html = `${n ? '' : `<div class="beast-hero">${WF.SPRITES.monster(k, 170)}</div>`}
       <p class="note">${esc(M.d)}</p>
       <div class="row"><div class="grow"><b>${F.n}${tier !== 'normal' ? ' · ' + WF.CONFIG.tiers[tier].label : ''}</b><small>${lands.length ? 'Lives in: ' + lands.join(', ') : 'Wanders where it will'}${M.night ? ' · comes out at night' : ''}</small></div><b>${n}×</b></div>` +
       (n ? `<h4>Weaknesses</h4><p class="note"><span style="color:#2f8a46">Weak to: ${list(weak)}</span><br>Resists: ${list(res)}<br>Immune to: ${list(imm)}</p><h4>Moves${n < 3 ? ' (defeat 3 to learn its rarer tricks)' : ''}</h4><ul class="moves">${moves}</ul>` : '<p class="note">Defeat one to learn its weaknesses and moves.</p>') +
       (vars.length ? `<h4>Seen in other lands</h4><div class="vars">${vars.map(b => `<div>${WF.SPRITES.monster(k, 72, '', b)}<small>${WF.BIOMES[b].short}</small></div>`).join('')}</div>` : '');
-    dlg(n ? M.n : '???', html, [{ t: 'Close' }]);
+    dlg(n ? M.n : '???', html, [{ t: 'Close' }], n ? WF.SPRITES.monster(k, 72, '', home) : '', home);
   }
 
   /* ---------- deeds: claimable first, then the next goal of each line, then the done ones ---------- */
@@ -111,7 +112,7 @@ WF.Screens = (() => {
     const s = S();
     const doll = WF.SLOTS.map(sl => slotBtn(s.eq[sl.id], sl.n, `data-eq="${sl.id}"`)).join('');
     const bag = s.bag.length ? s.bag.map(it => slotBtn(it, '', `data-bag="${it.uid}"`).replace('<small>', better(s, it) ? '<span class="upg" title="Better than what you wear">▲</span><small>' : '<small>')).join('') : '<p class="note">Your pack is empty. Defeat creatures and explore to find equipment.</p>';
-    const cons = Object.keys(WF.CONSUMABLES).filter(k => s.inv[k]).map(k => { const C = WF.CONSUMABLES[k]; return `<div class="row"><span style="color:${C.color}">${WF.ART.icon(C.icon, 22)}</span><div class="grow"><b>${C.n} ×${s.inv[k]}</b><small>${C.d}</small></div>${C.battleOnly ? '' : `<button type="button" data-use="${k}">Use</button>`}</div>`; }).join('') || '<p class="note">No potions.</p>';
+    const cons = Object.keys(WF.CONSUMABLES).filter(k => s.inv[k]).map(k => { const C = WF.CONSUMABLES[k]; return `<div class="row brew"><span class="btlw" style="--c:${C.color}">${WF.ART.bottle(k, 40)}</span><div class="grow"><b>${C.n} ×${s.inv[k]}</b><small>${C.d}</small></div>${C.battleOnly ? '' : `<button type="button" data-use="${k}">Use</button>`}</div>`; }).join('') || '<p class="note">No potions.</p>';
     const mats = Object.keys(WF.MATS).filter(k => s.inv[k]).map(k => `<div class="row"><div class="grow"><b>${WF.MATS[k].n} ×${s.inv[k]}</b><small>${WF.MATS[k].d}</small></div></div>`).join('') || '<p class="note">No materials yet.</p>';
     const C = WF.CLASSES[s.cls], src = s.eq.main || (s.eq.off && WF.CALLING[s.eq.off.base] ? s.eq.off : null);
     return ['Pack', `<div class="packhero"><i class="mote2" style="left:20%;top:70%"></i><i class="mote2" style="left:34%;top:60%;animation-delay:-2s"></i><i class="mote2" style="left:12%;top:50%;animation-delay:-3.6s"></i><span class="ph">${WF.SPRITES.dollFit(s, 120)}</span><div><b style="color:${C.color}">${C.n}</b><small>${src ? 'Calling from your ' + esc(src.n) : 'No weapon in hand. Equip one to take up a calling.'}</small></div></div>
@@ -233,7 +234,7 @@ WF.Screens = (() => {
     for (const k in s.bought) if (!k.includes(day)) delete s.bought[k];
     const stock = wares(place, opt.rare).filter(it => !s.bought[it.uid]);
     const price = it => WF.Items.value(it) * 3;
-    const supplies = WF.SHOP_STOCK.map(k => { const C = WF.CONSUMABLES[k], p = C.value + s.lvl; return `<div class="row"><span style="color:${C.color}">${WF.ART.icon(C.icon, 22)}</span><div class="grow"><b>${C.n}</b><small>${C.d}</small></div><button type="button" class="gold" data-buyc="${k}" ${s.gold < p ? 'disabled' : ''}>${p} g</button></div>`; }).join('');
+    const supplies = WF.SHOP_STOCK.map(k => { const C = WF.CONSUMABLES[k], p = C.value + s.lvl; return `<div class="row brew"><span class="btlw" style="--c:${C.color}">${WF.ART.bottle(k, 40)}</span><div class="grow"><b>${C.n}</b><small>${C.d}</small></div><button type="button" class="gold" data-buyc="${k}" ${s.gold < p ? 'disabled' : ''}>${p} g</button></div>`; }).join('');
     const gear = stock.map(it => `<div class="row"><span style="color:${rcol(it.r)}">${WF.ART.gear(it, 32)}</span><div class="grow"><b class="r-${it.r}">${esc(it.n)}</b><small>${typeName(it)} · Lv ${it.ilvl}${WF.Items.canEquip(s, it).ok ? '' : ' · not for your class'}</small></div><button type="button" data-look="${it.uid}">View</button><button type="button" class="gold" data-buyg="${it.uid}" ${s.gold < price(it) || s.bag.length >= WF.CONFIG.loot.bagSize ? 'disabled' : ''}>${price(it)} g</button></div>`).join('') || '<p class="note">Sold out for today.</p>';
     const junk = s.bag.filter(it => it.r === 'common' && !it.named), junkV = junk.reduce((a, it) => a + WF.Items.value(it), 0);
     const sellG = (junk.length > 1 ? `<div class="row"><div class="grow"><b>All common items (${junk.length})</b><small>Plain gear you probably don’t need.</small></div><button type="button" class="gold" data-selljunk="1">+${junkV} g</button></div>` : '') + s.bag.map(it => `<div class="row"><div class="grow"><b class="r-${it.r}">${esc(it.n)}</b><small>Lv ${it.ilvl}</small></div><button type="button" data-sellg="${it.uid}">+${WF.Items.value(it)} g</button></div>`).join('') || '<p class="note">No spare equipment.</p>';

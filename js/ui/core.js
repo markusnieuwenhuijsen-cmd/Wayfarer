@@ -12,13 +12,13 @@ WF.UI = (() => {
   }
   function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(tT); tT = setTimeout(() => el.classList.remove('on'), 3400); }
 
-  function dlg(title, html, btns = [{ t: 'Close' }], icon = '') {
+  function dlg(title, html, btns = [{ t: 'Close' }], icon = '', scene = '') {
     $('#dTitle').textContent = title; $('#dIco').innerHTML = icon;
     /* a place or creature gets a painted banner: its own landscape with the art standing in it */
     const card = $('#dlg .card'), big = /class="spr /.test(icon) && WF.SCENES && WF.Biome;
     card.classList.toggle('has-ban', !!big); const old = card.querySelector('.dban'); if (old) old.remove();
     if (big) {
-      const sk = WF.Biome.current() || 'marches';
+      const sk = scene || WF.Biome.current() || 'marches';
       const ban = document.createElement('div'); ban.className = 'dban'; ban.setAttribute('aria-hidden', 'true');
       ban.innerHTML = WF.SCENES.html(sk, WF.util.isNight()) + `<div class="dart">${icon}</div>`; card.prepend(ban);
     }
