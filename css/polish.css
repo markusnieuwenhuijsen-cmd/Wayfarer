@@ -747,3 +747,6 @@ body.night .clouds .cs,body[data-tod=night] .clouds .cs{display:none}
 /* creatures and places fade into view as they appear on the map */
 .mon-mk,.plc,.tre-mk{animation:mk-in .7s ease-out}
 @keyframes mk-in{from{opacity:0}}
+/* loot drops and bounces where the foe fell */
+#stage .drop{position:absolute;left:52%;top:40%;z-index:6;pointer-events:none;animation:drop 1.3s cubic-bezier(.3,0,.6,1) forwards;filter:drop-shadow(0 0 10px #ffe9a0) drop-shadow(0 4px 4px #0008)}
+@keyframes drop{0%{opacity:0;transform:translateY(-40px) rotate(-20deg)}15%{opacity:1}40%{transform:translateY(60px) rotate(8deg)}55%{transform:translateY(40px)}70%{transform:translateY(60px) rotate(0)}85%{opacity:1}100%{opacity:0;transform:translateY(60px) scale(.8)}}
