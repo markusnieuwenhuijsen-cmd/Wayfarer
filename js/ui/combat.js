@@ -72,6 +72,8 @@ WF.BattleUI = (() => {
   }
   function weather(kind, night) {
     foreground(kind);
+    let c = $('#stage .skyc'); if (!c) { c = document.createElement('div'); c.className = 'skyc'; c.setAttribute('aria-hidden', 'true'); c.innerHTML = '<i></i><i></i><i></i>'; $('#scene').after(c); }
+    c.hidden = kind === 'dungeon'; c.dataset.k = night ? 'night' : kind;
     let w = $('#stage .wx'); if (!w) { w = document.createElement('div'); w.className = 'wx'; w.setAttribute('aria-hidden', 'true'); $('#stage').prepend(w); }
     const [k, n] = night && kind === 'marches' ? ['fly', 12] : (WX[kind] || WX.marches);
     w.dataset.k = k;

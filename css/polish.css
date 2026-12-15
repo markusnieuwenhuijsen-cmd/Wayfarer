@@ -760,3 +760,15 @@ body.night .clouds,body[data-tod=night] .clouds{--cl:#1c2434;--cs:#0e1420}
 body[data-tod=dusk] #scene::after,body[data-tod=dawn] #scene::after{content:"";position:absolute;inset:0;pointer-events:none;mix-blend-mode:soft-light}
 body[data-tod=dusk] #scene::after{background:linear-gradient(#ff7a2a88,#8a3a5a66 60%,#3a1a3a55)}
 body[data-tod=dawn] #scene::after{background:linear-gradient(#ffb6a088,#fff0d044 60%,transparent)}
+/* slow clouds drift across the battle sky */
+#stage .skyc{position:absolute;left:0;right:0;top:0;height:42%;z-index:0;overflow:hidden;pointer-events:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+#stage .skyc i{position:absolute;width:150px;height:34px;border-radius:50%;background:radial-gradient(closest-side,#fffaf0cc,#fffaf000);filter:blur(1px);animation:skyc 70s linear infinite}
+#stage .skyc i::before{content:"";position:absolute;left:22%;top:-40%;width:56%;height:100%;border-radius:50%;background:radial-gradient(closest-side,#fffaf0bb,#fffaf000)}
+#stage .skyc i:nth-child(1){top:16%;animation-delay:-10s}
+#stage .skyc i:nth-child(2){top:34%;width:110px;height:26px;animation-duration:95s;animation-delay:-50s;opacity:.8}
+#stage .skyc i:nth-child(3){top:8%;width:190px;height:40px;animation-duration:120s;animation-delay:-85s;opacity:.7}
+#stage .skyc[data-k=night] i{background:radial-gradient(closest-side,#8090b055,#8090b000);opacity:.5}
+#stage .skyc[data-k=ashen] i{background:radial-gradient(closest-side,#5a504a99,#5a504a00)}
+#stage .skyc[data-k=ashen] i::before{background:radial-gradient(closest-side,#4a423c88,#4a423c00)}
+@keyframes skyc{from{transform:translateX(-220px)}to{transform:translateX(calc(100vw + 40px))}}
+@media (prefers-reduced-motion:reduce){#stage .skyc{display:none}}
