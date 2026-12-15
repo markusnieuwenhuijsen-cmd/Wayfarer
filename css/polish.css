@@ -398,3 +398,52 @@ h4 .hi{width:22px;height:22px;flex:none;padding:3px;border-radius:50%;color:#f3e
 @keyframes qready{50%{box-shadow:0 0 0 2px #fff1b0,0 0 14px #e8c877}}
 @media (prefers-reduced-motion:reduce){.row.daily.ready .qi,.ck.on path{animation:none}}
 #sheet .bar{background:linear-gradient(#5a442855,#3b2a1638);box-shadow:inset 0 1px 2px #0004,0 1px 0 #fff8}
+
+/* ===== round 4: painted banners on place and creature cards ===== */
+#dlg .card.has-ban{padding-top:0;overflow:hidden auto}
+#dlg .card.has-ban #dIco{display:none}
+.dban{position:relative;height:132px;margin:0 -18px 6px;overflow:hidden;border-bottom:3px solid #8a6a3a;box-shadow:inset 0 -14px 20px -10px #0007;background:#2a2218}
+.dban .scene{position:absolute;inset:0;width:100%;height:100%;display:block}
+.dban::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 90%,transparent 40%,#0006),linear-gradient(transparent 60%,#0004);pointer-events:none}
+.dban .dart{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);animation:dart-in .5s cubic-bezier(.2,1.4,.4,1) .05s both}
+.dban .dart svg{width:128px!important;height:128px!important;filter:drop-shadow(0 6px 6px #000a)}
+.dban .dart .spr{animation:bob 3s ease-in-out infinite}
+@keyframes dart-in{from{opacity:0;transform:translate(-50%,16px) scale(.85)}}
+#dlg .card.has-ban .dh{margin-top:2px}
+#dlg .card.has-ban .dh h3{font-size:24px;text-align:center;width:100%}
+#dlg .card.has-ban .dh{justify-content:center}
+@media (prefers-reduced-motion:reduce){.dban .dart,.dban .dart .spr{animation:none}}
+
+/* ===== round 4: the hero on a lit pedestal in the pack ===== */
+.packhero{position:relative;overflow:hidden;min-height:150px;padding:8px 14px 8px 6px;border-radius:10px;border:1px solid #8a6a3a;
+  background:radial-gradient(ellipse 60% 80% at 20% 30%,#5a442888,transparent 70%),linear-gradient(160deg,#2e2214,#1a120a 70%);box-shadow:inset 0 0 30px #000a,0 3px 8px #0003}
+.packhero::before{content:"";position:absolute;left:-10px;top:-20px;width:150px;height:200px;background:conic-gradient(from 180deg at 50% 0%,transparent 160deg,#ffe9a024 172deg,#ffe9a038 180deg,#ffe9a024 188deg,transparent 200deg);pointer-events:none;animation:shaft 6s ease-in-out infinite}
+@keyframes shaft{50%{opacity:.6}}
+.packhero .ph{position:relative;z-index:1}
+.packhero .ph::after{content:"";position:absolute;left:12%;right:12%;bottom:0;height:16px;border-radius:50%;background:radial-gradient(closest-side,#c9a25366,#6b4a2b55 60%,transparent);box-shadow:0 -1px 0 #e8c87733;z-index:-1}
+.packhero .ph .spr{transform-origin:50% 92%;animation:p-idle 3.2s ease-in-out infinite}
+.packhero>div{position:relative;z-index:1}
+.packhero small{color:#d8c8a4}
+.packhero b{text-shadow:0 1px 2px #000a}
+.packhero i.mote2{position:absolute;width:3px;height:3px;border-radius:50%;background:#ffe9a0;opacity:0;animation:mote2 5s linear infinite}
+@keyframes mote2{0%{opacity:0;transform:translateY(0)}30%{opacity:.8}100%{opacity:0;transform:translate(10px,-60px)}}
+@media (prefers-reduced-motion:reduce){.packhero::before,.packhero .ph .spr,.packhero i.mote2{animation:none}}
+
+/* ===== round 4: battle weather ===== */
+#stage .wx{position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none;-webkit-mask-image:radial-gradient(ellipse 80% 80% at 50% 50%,#000 50%,transparent);mask-image:radial-gradient(ellipse 80% 80% at 50% 50%,#000 50%,transparent)}
+#stage .wx i{position:absolute;display:block;animation:var(--d) linear var(--dl) infinite;transform:scale(var(--s))}
+.wx[data-k=snow] i{width:5px;height:5px;border-radius:50%;background:#fff;box-shadow:0 0 4px #fff;opacity:.85;animation-name:wx-fall}
+.wx[data-k=leaf] i{width:9px;height:6px;border-radius:0 80% 0 80%;background:linear-gradient(135deg,#d8a03a,#a85a1a);animation-name:wx-leaf}
+.wx[data-k=leaf] i:nth-child(3n){background:linear-gradient(135deg,#8fba5a,#5f7b45)}
+.wx[data-k=seed] i{width:4px;height:4px;border-radius:50%;background:#fff8e0;box-shadow:0 0 0 3px #fff8e033;opacity:.8;animation-name:wx-drift}
+.wx[data-k=fly] i{width:4px;height:4px;border-radius:50%;background:#fff1a0;box-shadow:0 0 8px 2px #ffe06a;animation-name:wx-fly}
+.wx[data-k=ember] i{width:4px;height:4px;border-radius:50%;background:#ffb35a;box-shadow:0 0 6px #ff7a2a;animation-name:wx-rise}
+.wx[data-k=ember] i:nth-child(3n){background:#6a625a;box-shadow:none}
+.wx[data-k=dust] i{width:3px;height:3px;border-radius:50%;background:#e8dcc0;opacity:.5;animation-name:wx-dust}
+@keyframes wx-fall{from{transform:translate(0,-120px) scale(var(--s))}to{transform:translate(var(--x),360px) scale(var(--s))}}
+@keyframes wx-leaf{from{transform:translate(0,-120px) rotate(0) scale(var(--s))}50%{transform:translate(calc(var(--x) * -1),120px) rotate(200deg) scale(var(--s))}to{transform:translate(var(--x),360px) rotate(420deg) scale(var(--s))}}
+@keyframes wx-drift{0%{transform:translate(-80px,20px) scale(var(--s));opacity:0}20%{opacity:.8}100%{transform:translate(260px,var(--x)) scale(var(--s));opacity:0}}
+@keyframes wx-fly{0%,100%{transform:translate(0,0) scale(var(--s));opacity:0}25%{opacity:1}50%{transform:translate(var(--x),-24px) scale(var(--s));opacity:.4}75%{opacity:1;transform:translate(calc(var(--x) / 2),10px) scale(var(--s))}}
+@keyframes wx-rise{from{transform:translate(0,200px) scale(var(--s));opacity:0}20%{opacity:1}to{transform:translate(var(--x),-160px) scale(var(--s));opacity:0}}
+@keyframes wx-dust{0%,100%{transform:translate(0,0) scale(var(--s));opacity:0}50%{transform:translate(var(--x),-30px) scale(var(--s));opacity:.6}}
+@media (prefers-reduced-motion:reduce){#stage .wx{display:none}}

@@ -14,6 +14,14 @@ WF.UI = (() => {
 
   function dlg(title, html, btns = [{ t: 'Close' }], icon = '') {
     $('#dTitle').textContent = title; $('#dIco').innerHTML = icon;
+    /* a place or creature gets a painted banner: its own landscape with the art standing in it */
+    const card = $('#dlg .card'), big = /class="spr /.test(icon) && WF.SCENES && WF.Biome;
+    card.classList.toggle('has-ban', !!big); const old = card.querySelector('.dban'); if (old) old.remove();
+    if (big) {
+      const sk = WF.Biome.current() || 'marches';
+      const ban = document.createElement('div'); ban.className = 'dban'; ban.setAttribute('aria-hidden', 'true');
+      ban.innerHTML = WF.SCENES.html(sk, WF.util.isNight()) + `<div class="dart">${icon}</div>`; card.prepend(ban);
+    }
     const b = $('#dbody'); b.onclick = null; b.innerHTML = html;
     const bb = $('#dbtns'); bb.innerHTML = '';
     for (const x of btns) { const e = document.createElement('button'); e.type = 'button'; e.textContent = x.t; if (x.c) e.className = x.c; if (x.dis) e.disabled = true; e.onclick = () => x.f ? x.f() : closeDlg(); bb.append(e); }

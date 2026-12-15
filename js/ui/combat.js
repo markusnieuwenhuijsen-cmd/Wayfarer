@@ -53,6 +53,14 @@ WF.BattleUI = (() => {
     d.style.left = (52 + U.ri(-6, 6)) + '%'; d.style.top = (42 + U.ri(-8, 8)) + '%'; st.append(d); setTimeout(() => d.remove(), 600);
   }
   /* a defeated foe crumbles into rising ash */
+  /* weather drifting through the battle scene, one kind per land */
+  const WX = { elderwoods: ['leaf', 14], marches: ['seed', 12], marshes: ['fly', 12], ashen: ['ember', 18], peaks: ['snow', 26], dungeon: ['dust', 14] };
+  function weather(kind, night) {
+    let w = $('#stage .wx'); if (!w) { w = document.createElement('div'); w.className = 'wx'; w.setAttribute('aria-hidden', 'true'); $('#stage').prepend(w); }
+    const [k, n] = night && kind === 'marches' ? ['fly', 12] : (WX[kind] || WX.marches);
+    w.dataset.k = k;
+    w.innerHTML = Array.from({ length: n }, (_, i) => `<i style="left:${U.ri(0, 100)}%;top:${U.ri(0, 100)}%;--d:${U.ri(5, 12)}s;--dl:-${U.ri(0, 120) / 10}s;--x:${U.ri(-60, 60)}px;--s:${U.ri(6, 14) / 10}"></i>`).join('');
+  }
   const ASH = { undead: '#bfe6ff', magical: '#e0c4ff', beast: '#f0dcb0', large: '#ffc08a', humanoid: '#f4e4c0' };
   function ashes() {
     const st = $('#stage'), d = document.createElement('div'); d.className = 'ashes'; d.style.setProperty('--c', ASH[st.dataset.fam] || '#f0dcb0');
@@ -129,7 +137,7 @@ WF.BattleUI = (() => {
     if ($('#eArt').dataset.k !== E.key || $('#eArt').classList.contains('dying')) { $('#eArt').dataset.k = E.key; $('#eArt').classList.remove('dying'); $('#eArt').innerHTML = `<div class="ew">${WF.SPRITES.monster(E.key, 0, '', E.biome || b.opts.biome)}</div><div class="sfx" id="eFx"></div>`; $('#eArt').dataset.sk = ''; $('#eArt').dataset.mo = WF.SPRITES.motion(E.key); $('#stage').dataset.fam = E.fam; }
     /* the land behind your foe */
     const sk = (b.opts.delve ? 'dungeon' : b.opts.biome || WF.Biome.current() || 'marches') + (U.isNight() ? (WF.Events && WF.Events.bloodMoon() ? 'B' : 'N') : '');
-    if ($('#scene').dataset.k !== sk) { $('#scene').dataset.k = sk; $('#scene').innerHTML = WF.SCENES.html(sk.replace(/[NB]$/, ''), /[NB]$/.test(sk), sk.endsWith('B')); }
+    if ($('#scene').dataset.k !== sk) { $('#scene').dataset.k = sk; $('#scene').innerHTML = WF.SCENES.html(sk.replace(/[NB]$/, ''), /[NB]$/.test(sk), sk.endsWith('B')); weather(sk.replace(/[NB]$/, ''), /[NB]$/.test(sk)); }
     $('#stage').dataset.intent = E.hp > 0 ? E.intent.shown : '';
     const it = intentInfo(E);
     $('#intent').style.borderColor = it.color; $('#intent').style.color = it.color; $('#intent').dataset.k = E.intent.shown;

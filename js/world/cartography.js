@@ -4,7 +4,7 @@ var WF = globalThis.WF = globalThis.WF || {};
 WF.Carto = (() => {
   const U = WF.util;
   const R = 800, RELOAD = 450, KEEP = 2500;
-  let map, svgR, cvsR, tiles = null, style = 'drawn', loading = false, failed = 0;
+  let map, svgR, cvsR, stR, tiles = null, style = 'drawn', loading = false, failed = 0;
   const areas = [];   // { at, layer }
 
   /* how each kind of land is drawn; order = drawing order */
@@ -84,13 +84,71 @@ WF.Carto = (() => {
     return out;
   }
 
+  /* map stamps: little inked trees, rocks, reeds and tufts scattered inside the land they belong to,
+     the way an old cartographer fills a forest with trees. Deterministic, so they never jump around. */
+  const STAMP = { forest: 26, park: 38, stone: 40, marsh: 34, field: 58, heath: 44, water: 56, sand: 60, ash: 44 };
+  const hash = (a, b) => { let h = Math.imul(Math.round(a * 1e5) ^ 0x9e3779b9, 0x85ebca6b) ^ Math.imul(Math.round(b * 1e5), 0xc2b2ae35); h ^= h >>> 15; return (h >>> 0) / 4294967296; };
+  function inside(pt, g) {
+    let c = false;
+    for (let i = 0, j = g.length - 1; i < g.length; j = i++) {
+      const [ya, xa] = g[i], [yb, xb] = g[j];
+      if ((ya > pt[0]) !== (yb > pt[0]) && pt[1] < (xb - xa) * (pt[0] - ya) / (yb - ya) + xa) c = !c;
+    }
+    return c;
+  }
+  function stamp(k, lat, lon, r, layer) {
+    const my = 1 / 111320, mx = 1 / (111320 * Math.cos(lat * Math.PI / 180));
+    const P = pts => pts.map(([x, y]) => [lat + y * my, lon + x * mx]);
+    const o = { renderer: stR, pane: 'carto-stamps', interactive: false, lineCap: 'round', lineJoin: 'round' };
+    const s = .8 + r * .5;
+    if (k === 'forest') {
+      L.polygon(P([[-4.5 * s, 0], [4.5 * s, 0], [0, 11 * s]]), { ...o, color: '#2f4a24', weight: 1, fillColor: r > .5 ? '#4f7a3a' : '#5f8a46', fillOpacity: 1 }).addTo(layer);
+      L.polyline(P([[0, 0], [0, -2.5 * s]]), { ...o, color: '#4a3220', weight: 1.6 }).addTo(layer);
+      L.polyline(P([[-1.2 * s, 5 * s], [1.6 * s, 8 * s]]), { ...o, color: '#8fba5a', weight: 1, opacity: .7 }).addTo(layer);
+    } else if (k === 'park') {
+      L.polyline(P([[0, 0], [0, 3 * s]]), { ...o, color: '#4a3220', weight: 1.6 }).addTo(layer);
+      L.circle(P([[0, 6 * s]])[0], { ...o, radius: 4 * s, color: '#3f6230', weight: 1, fillColor: '#6f9a4a', fillOpacity: 1 }).addTo(layer);
+    } else if (k === 'stone' || k === 'ash') {
+      L.polygon(P([[-5 * s, 0], [-3 * s, 4 * s], [1 * s, 6 * s], [5 * s, 2 * s], [4 * s, 0]]), { ...o, color: k === 'ash' ? '#2a2420' : '#4a4e56', weight: 1, fillColor: k === 'ash' ? '#5a524b' : '#9aa0a8', fillOpacity: 1 }).addTo(layer);
+      L.polyline(P([[-2 * s, 3 * s], [1 * s, 5 * s]]), { ...o, color: '#fff', weight: 1, opacity: .45 }).addTo(layer);
+    } else if (k === 'marsh') {
+      for (const dx of [-2.5, 0, 2.5]) L.polyline(P([[dx * s, 0], [dx * s + .8, (5 + Math.abs(dx)) * s]]), { ...o, color: '#3f6a5a', weight: 1.2 }).addTo(layer);
+      L.polyline(P([[-5 * s, -.5], [5 * s, -.5]]), { ...o, color: '#6f9a94', weight: 1, opacity: .8 }).addTo(layer);
+    } else if (k === 'field' || k === 'heath') {
+      L.polyline(P([[-2.5 * s, 3.5 * s], [0, 0], [2.5 * s, 3.5 * s]]), { ...o, color: k === 'heath' ? '#7a6a3a' : '#8a7a3a', weight: 1, opacity: .75 }).addTo(layer);
+      L.polyline(P([[0, 0], [0, 4.5 * s]]), { ...o, color: k === 'heath' ? '#7a6a3a' : '#8a7a3a', weight: 1, opacity: .75 }).addTo(layer);
+    } else if (k === 'water') {
+      L.polyline(P([[-6 * s, 0], [-3 * s, 1.6 * s], [0, 0], [3 * s, 1.6 * s], [6 * s, 0]]), { ...o, color: '#e6f4f4', weight: 1.2, opacity: .7 }).addTo(layer);
+    } else if (k === 'sand') {
+      L.circle(P([[0, 0]])[0], { ...o, radius: .8, color: '#a8905a', weight: 1, fillOpacity: 1 }).addTo(layer);
+    }
+  }
+  function stamps(k, s, layer, budget, wet) {
+    const g = s.g; let la0 = 90, la1 = -90, lo0 = 180, lo1 = -180;
+    for (const [a, b] of g) { la0 = Math.min(la0, a); la1 = Math.max(la1, a); lo0 = Math.min(lo0, b); lo1 = Math.max(lo1, b); }
+    const km = Math.cos(la0 * Math.PI / 180), area = (la1 - la0) * 111320 * (lo1 - lo0) * 111320 * km * .7;
+    /* big areas get sparser stamps so the budget covers all of it evenly */
+    const step = Math.max(STAMP[k], Math.sqrt(area / Math.max(1, budget))), dy = step / 111320, dx = step / (111320 * km);
+    if (area / (step * step) > 6000) return 0;
+    let n = 0;
+    for (let a = Math.ceil(la0 / dy) * dy; a < la1 && n < budget; a += dy) for (let b = Math.ceil(lo0 / dx) * dx; b < lo1 && n < budget; b += dx) {
+      const r = hash(a, b), pt = [a + (hash(b, a) - .5) * dy * .8, b + (r - .5) * dx * .8];
+      if (r < .18 || !inside(pt, g)) continue;
+      if (k !== 'water' && k !== 'marsh' && wet.some(w => inside(pt, w.g))) continue;
+      stamp(k, pt[0], pt[1], r, layer); n++;
+    }
+    return n;
+  }
+
   function draw(shapes) {
-    const layer = L.layerGroup();
+    const layer = L.layerGroup(); let budget = 1500;
     const by = {}; for (const s of shapes) (by[s.k] = by[s.k] || []).push(s);
+    const wet = [...(by.water || []), ...(by.marsh || [])].filter(w => w.g && w.g.length > 2);
     for (const k of ORDER) {
       const list = by[k]; if (!list) continue;
       if (LAND[k]) {
         for (const s of list) if (s.g.length > 2) L.polygon(s.g, { ...LAND[k], renderer: svgR, pane: 'carto-land', interactive: false, smoothFactor: 1.5 }).addTo(layer);
+        if (STAMP[k] && stR) for (const s of list) if (s.g.length > 2 && budget > 0) budget -= stamps(k, s, layer, Math.min(240, budget), wet);
       } else if (LINES[k]) {
         for (const st of LINES[k]) for (const s of list) if (s.g.length > 1) L.polyline(s.g, { ...st, renderer: cvsR, pane: 'carto-lines', interactive: false, lineCap: 'round', lineJoin: 'round', smoothFactor: 1.2, ...st, opacity: st.opacity ?? 1 }).addTo(layer);
       } else if (k === 'bld') {
@@ -137,7 +195,9 @@ WF.Carto = (() => {
   function init(m, st) {
     map = m; style = st || 'drawn';
     map.createPane('carto-land').style.zIndex = 250;
+    map.createPane('carto-stamps').style.zIndex = 255;
     map.createPane('carto-lines').style.zIndex = 260;
+    stR = L.canvas({ pane: 'carto-stamps', padding: .6 });
     svgR = L.svg({ pane: 'carto-land', padding: .6 });
     cvsR = L.canvas({ pane: 'carto-lines', padding: .6 });
     map.attributionControl.addAttribution('&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors');

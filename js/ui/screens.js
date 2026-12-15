@@ -113,7 +113,7 @@ WF.Screens = (() => {
     const cons = Object.keys(WF.CONSUMABLES).filter(k => s.inv[k]).map(k => { const C = WF.CONSUMABLES[k]; return `<div class="row"><span style="color:${C.color}">${WF.ART.icon(C.icon, 22)}</span><div class="grow"><b>${C.n} ×${s.inv[k]}</b><small>${C.d}</small></div>${C.battleOnly ? '' : `<button type="button" data-use="${k}">Use</button>`}</div>`; }).join('') || '<p class="note">No potions.</p>';
     const mats = Object.keys(WF.MATS).filter(k => s.inv[k]).map(k => `<div class="row"><div class="grow"><b>${WF.MATS[k].n} ×${s.inv[k]}</b><small>${WF.MATS[k].d}</small></div></div>`).join('') || '<p class="note">No materials yet.</p>';
     const C = WF.CLASSES[s.cls], src = s.eq.main || (s.eq.off && WF.CALLING[s.eq.off.base] ? s.eq.off : null);
-    return ['Pack', `<div class="packhero"><span class="ph">${WF.SPRITES.dollFit(s, 120)}</span><div><b style="color:${C.color}">${C.n}</b><small>${src ? 'Calling from your ' + esc(src.n) : 'No weapon in hand. Equip one to take up a calling.'}</small></div></div>
+    return ['Pack', `<div class="packhero"><i class="mote2" style="left:20%;top:70%"></i><i class="mote2" style="left:34%;top:60%;animation-delay:-2s"></i><i class="mote2" style="left:12%;top:50%;animation-delay:-3.6s"></i><span class="ph">${WF.SPRITES.dollFit(s, 120)}</span><div><b style="color:${C.color}">${C.n}</b><small>${src ? 'Calling from your ' + esc(src.n) : 'No weapon in hand. Equip one to take up a calling.'}</small></div></div>
       <h4>Equipped</h4><div class="doll">${doll}</div>
       <h4>Bag <span class="cap">${s.bag.length}/${WF.CONFIG.loot.bagSize}</span></h4><div class="bag">${bag}</div>
       <h4>Potions</h4>${cons}<h4>Materials</h4>${mats}`];
