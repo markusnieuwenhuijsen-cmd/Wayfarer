@@ -181,3 +181,11 @@ Browsertest (Playwright, 390×844 en 360×640): karakter maken, kaart, monster a
 - **Nacht:** een warm lantaarnlicht rond je held.
 - **Geluid:** elk monster heeft een stem (grommen, krijsen, jammeren, grommen van mensachtigen, brullen, zoemen). Een boss brult als hij woedend wordt.
 - **Buit:** items vallen na elkaar binnen. Rare en epic gloeien en glinsteren.
+
+## Update: mooier, mooier, mooist (alleen uiterlijk)
+- Gevecht: ademende figuren, terugdeinzen met witte flits, sterven als afbrokkelende as met een zieltje, aanloop en doorzwaai bij aanvallen, weer per land (bladeren, sneeuw, vonken, vuurvliegjes, stof), rode rand bij weinig leven.
+- Overwinning: kaart met kroon en stralen, optellende beloningen, omdraaiende buitkaartjes in zeldzaamheidskleur; XP en goud stijgen op boven je held op de kaart.
+- Modellen: nieuwe tekeningen voor alle plekken, wolf, boar, golems, skeletten, spin, trol; gekleurde item-art voor alle uitrusting; glazen flesjes per drankje; glans en twinkeling op zeldzame gear.
+- Kaart: bomen, riet, rotsen, golfjes en graspollen in de juiste gebieden, dag/nacht-kleuren op de echte klok, wolkenrand, voetstappen, inktwas-mist met zachte rand, levende plekken (lantaarns, rook).
+- Menu's: geschilderde banners op plek-, monster-, bestiarium- en landkaarten, perkamentrol voor het verhaal, medaillons voor skills en daden, icoontjes in alle kopjes en gevechtsmenu's, schakelaars in het menu, laadscherm en levende openingsplaat.
+- Fix: luchten in gevechten bleven donker nadat een banner was getoond (dubbele verloop-id's).
