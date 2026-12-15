@@ -39,7 +39,7 @@ WF.FX = (() => {
   /* soft clouds drift along the edge of the known world */
   function clouds() {
     const fog = document.getElementById('fog'); if (!fog || fog.querySelector('.clouds')) return;
-    const c = document.createElement('div'); c.className = 'clouds'; c.innerHTML = '<i class="t"></i><i class="b"></i><i class="l"></i><i class="r"></i>'; fog.append(c);
+    const c = document.createElement('div'); c.className = 'clouds'; c.innerHTML = '<b class="cs c1"></b><b class="cs c2"></b><i class="t"></i><i class="b"></i><i class="l"></i><i class="r"></i>'; fog.append(c);
   }
   /* footprints: a fading trail behind the hero, one print every few metres */
   const prints = []; let carry = 0, foot = 0;
