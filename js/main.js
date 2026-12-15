@@ -9,8 +9,9 @@
     if (S.battle) WF.BattleUI.open();
     if (S._restored === 'backup') toast('Your last save was damaged, so the backup was loaded.');
     if (S._restored === 'v1') toast(`Welcome back, ${S.name}. Your hero has been carried over to the new realm.`);
-    if (S._totem) toast('Classes now follow your weapon. As a Warden you received an Oak Totem: equip it from your pack.');
-    delete S._restored; delete S._totem; WF.UI.save(true);
+    if (S._v4) toast('Big update: shape your own class. All your attribute and skill points are back: spend them on the Hero screen.');
+    else if (S._totem) toast('Classes now follow your weapon. As a Warden you received an Oak Totem: equip it from your pack.');
+    delete S._restored; delete S._totem; delete S._v4; WF.UI.save(true);
   }
   const S = WF.Save.read();
   if (S) { WF.App.S = S; start(); }

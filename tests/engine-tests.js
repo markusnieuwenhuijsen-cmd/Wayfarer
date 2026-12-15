@@ -1,15 +1,15 @@
 /* Rule tests for the combat engine, items and saving. Run: node tests/engine-tests.js */
 const fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('assert');
 const mem = {}; globalThis.localStorage = { getItem: k => k in mem ? mem[k] : null, setItem: (k, v) => { mem[k] = String(v); }, removeItem: k => { delete mem[k]; } };
-for (const f of ['core/ns', 'data/config', 'data/stats', 'data/items', 'data/classes', 'data/monsters', 'engine/character', 'engine/items', 'engine/combat', 'engine/save'])
+for (const f of ['core/ns', 'data/config', 'data/stats', 'data/items', 'data/classes', 'data/quests', 'data/monsters', 'engine/character', 'engine/items', 'engine/combat', 'engine/save'])
   vm.runInThisContext(fs.readFileSync(path.join(__dirname, '..', 'js', f + '.js'), 'utf8'), { filename: f });
 let n = 0; const t = (name, fn) => { fn(); n++; console.log('ok  ' + name); };
 const seq = vals => { let i = 0; WF.util._rng = () => vals[Math.min(i++, vals.length - 1)]; };
 const fresh = (cls = 'guardian', lvl = 5) => { const S = WF.Char.create('T', cls); S.lvl = lvl; const st = WF.Char.stats(S); S.hp = st.hp; S.sta = st.sta; S.mp = st.mp; return S; };
 const force = (B, id) => { B.E.intent = { move: id, shown: WF.MONSTERS[B.E.key].moves.find(m => m.id === id).intent, hidden: false }; const mv = WF.MONSTERS[B.E.key].moves.find(m => m.id === id); B.E.guarding = mv.intent === 'guard'; B.E.preparing = mv.intent === 'prepare'; };
 
-t('every class has 5 abilities and a finisher, all defined', () => {
-  for (const [k, c] of Object.entries(WF.CLASSES)) { assert.strictEqual(c.abilities.length, 5, k); for (const id of [...c.abilities, c.finisher]) assert.ok(WF.ABILITIES[id], id); }
+t('every class has 7 skills and a finisher, all defined', () => {
+  for (const [k, c] of Object.entries(WF.CLASSES)) { assert.strictEqual(c.abilities.length, 7, k); for (const id of [...c.abilities, c.finisher]) assert.ok(WF.ABILITIES[id], id); }
 });
 t('every monster move with "then" points at an existing move', () => {
   for (const [k, M] of Object.entries(WF.MONSTERS)) for (const m of M.moves) if (m.then) assert.ok(M.moves.find(x => x.id === m.then), k + ':' + m.then);
@@ -73,9 +73,30 @@ t('two-handed weapons empty the off hand; the weapon decides the class', () => {
   WF.Items.unequip(S, 'main'); assert.strictEqual(S.cls, 'wanderer');
   const d = WF.Items.make('dagger', 'common', 5); S.bag.push(d); WF.Items.equip(S, d.uid); assert.strictEqual(S.cls, 'rogue');
 });
-t('a new hero starts as a Wanderer in plain clothes with starter weapons in the pack', () => {
-  const S = WF.Char.create('N', { skin: 2 }); assert.strictEqual(S.cls, 'wanderer'); assert.ok(Object.values(S.eq).every(x => !x));
-  assert.strictEqual(S.look.skin, 2); assert.ok(S.bag.length >= 5); assert.ok(WF.Char.abilities(S).length === 5);
+t('a new hero starts with a rusty sword, points to spend and one skill point', () => {
+  const S = WF.Char.create('N', { skin: 2 }); assert.strictEqual(S.cls, 'guardian'); assert.strictEqual(S.eq.main.named, 'rusty_sword');
+  assert.ok(S.eq.main.st.dmg < WF.WEAPONS.sword1.dmg); assert.strictEqual(S.bag.length, 0); assert.strictEqual(S.look.skin, 2);
+  assert.strictEqual(S.free, WF.CONFIG.hero.startPoints); assert.strictEqual(S.sp, 1); assert.strictEqual(WF.Char.known(S).length, 0);
+});
+t('skills cost a point, need the level, and the calling', () => {
+  const S = WF.Char.create('N', {});
+  assert.ok(WF.Char.learn(S, 'shield_bash').ok); assert.strictEqual(S.sp, 0); assert.ok(!WF.Char.learn(S, 'shield_wall').ok);
+  S.sp = 5; assert.strictEqual(WF.Char.learn(S, 'sunder').ok, false); assert.match(WF.Char.canLearn(S, 'sunder').why, /level 3/);
+  assert.match(WF.Char.canLearn(S, 'firebolt').why, /quest/);
+  S.lvl = 18; assert.ok(WF.Char.learn(S, 'unbreakable').ok);
+  const B = WF.Combat.start(S, [{ key: 'wolf', lvl: 1, tier: 'normal' }]); assert.ok(!WF.Combat.canUse(B, S, 'shield_wall').ok); assert.ok(WF.Combat.canUse(B, S, 'shield_bash').ok);
+});
+t('a calling quest gives its weapon and unlocks its drops and skills', () => {
+  const S = WF.Char.create('N', {});
+  for (let i = 0; i < 400; i++) assert.ok(!['staff', 'wand', 'bow', 'crossbow', 'dagger', 'totem'].includes(WF.Loot.randomBase(S)));
+  for (let i = 0; i < 3; i++) WF.Char.storyKill(S, 'bandit'); assert.strictEqual(WF.Char.storyKill(S, 'goblin_scout').length, 1);
+  assert.strictEqual(S.story.p.hedge, 4); const r = WF.Char.claimStory(S, 'outlaws'); assert.ok(r.ok); assert.strictEqual(r.it.base, 'bow');
+  assert.ok(S.calls.ranger); WF.Items.equip(S, r.it.uid); assert.strictEqual(S.cls, 'ranger'); assert.ok(WF.Char.learn(S, 'aimed_shot').ok);
+  WF.Char.storyKill(S, 'bandit'); assert.strictEqual(S.story.p.knife || 0, 0);
+});
+t('retraining refunds every point for gold', () => {
+  const S = WF.Char.create('N', {}); S.lvl = 4; S.gold = 500; S.free = 0; S.alloc.str = 15; S.skills.shield_bash = 1; S.sp = 0;
+  assert.ok(WF.Char.retrain(S).ok); assert.strictEqual(S.free, 6 + 3 * WF.CONFIG.attrPointsPerLevel); assert.strictEqual(S.sp, 4); assert.strictEqual(S.gold, 400);
 });
 t('rarity adds the right number of bonus attributes; epics get a passive', () => {
   for (const [r, R] of Object.entries(WF.RARITY)) { const it = WF.Items.make('sword1', r, 10); assert.strictEqual(it.aff.length, R.affixes); if (R.passive) assert.ok(it.passive); }
@@ -92,7 +113,7 @@ t('save round-trip, checksum and backup recovery', () => {
 t('a v1 save migrates to the new classes', () => {
   for (const k in mem) delete mem[k];
   mem.wayfarer_v1 = JSON.stringify({ v: 1, name: 'Old', cls: 'wizard', lvl: 4, gold: 77, walked: 900 });
-  const S = WF.Save.read(); assert.strictEqual(S.cls, 'arcanist'); assert.strictEqual(S.lvl, 4); assert.strictEqual(S.free, 6); assert.strictEqual(S.gold, 77);
+  const S = WF.Save.read(); assert.strictEqual(S.cls, 'arcanist'); assert.strictEqual(S.lvl, 4); assert.strictEqual(S.free, 6 + 3 * WF.CONFIG.attrPointsPerLevel); assert.strictEqual(S.gold, 77);
 });
 t('a battle survives a reload (state is plain JSON)', () => {
   const S = fresh('ranger'); S.battle = WF.Combat.start(S, [{ key: 'wolf', lvl: 5, tier: 'normal' }]); WF.Combat.act(S.battle, S, { type: 'attack' });

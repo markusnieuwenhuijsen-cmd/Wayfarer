@@ -109,3 +109,11 @@ Browsertest (Playwright, 390×844 en 360×640): karakter maken, kaart, monster a
 - Iedereen mag alles dragen; de attributen van de klasse gelden zolang je dat wapen draagt, je eigen punten blijven.
 - `js/data/doll.js`: gelaagd model met een eigen look voor elk harnastype × slot, mantel, amulet, kroon, alle 13 wapentypes, schilden per niveau, randkleur per zeldzaamheid en gloed per element.
 - Save v3: oude Wardens krijgen een Oak Totem.
+
+## Update: zelf je klasse vormen
+- Iedereen start met een **Rusty Sword** (Guardian-school). Andere wapens verdien je met **calling quests** (`js/data/quests.js`): staf (6 monsters), boog (4 bandieten/goblins), dolk (level 3, 5 humanoids), totem (level 4, 6 beesten). Pas daarna vallen die wapens ook als buit.
+- Attributen: voor iedereen gelijk (`CONFIG.hero`), 6 punten bij de start en 3 per level die je zelf verdeelt.
+- Skills: 1 skillpunt per level (en 1 bij de start). Per school 7 skills + finisher, met levelgrenzen 1, 1, 3, 5, 8, 12 en 18 (finisher 3). Nieuw: twee sterke skills per school op level 12 en 18. Je kunt alleen de skills van het wapen in je hand gebruiken.
+- Retrain: alle punten terug voor 25 goud × level.
+- Save v4: bestaande helden krijgen al hun punten terug; callings van wapens die ze al hebben, blijven open.
+- Balans (sim, verstandige verdeling): normaal 3–6 rondes (level 1–10) tot 2–3,5 (level 20–30); elite 5–15; boss 10–30.

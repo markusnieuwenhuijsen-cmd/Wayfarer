@@ -36,10 +36,10 @@ WF.Save = {
       const cls = { knight: 'guardian', wizard: 'arcanist', ranger: 'ranger' }[o.cls] || 'guardian';
       const S = WF.Char.create(o.name, cls);
       const l = Math.min(WF.CONFIG.maxLevel, o.lvl || 1);
-      S.lvl = l; S.free = (l - 1) * WF.CONFIG.attrPointsPerLevel; S.gold = o.gold || 30; S.walked = o.walked || 0; S.pos = o.pos || null;
+      S.lvl = l; S.free = WF.CONFIG.hero.startPoints + (l - 1) * WF.CONFIG.attrPointsPerLevel; S.sp = WF.CONFIG.hero.startSkills + (l - 1); S.gold = o.gold || 30; S.walked = o.walked || 0; S.pos = o.pos || null;
       for (const s in S.eq) if (S.eq[s]) { const it = S.eq[s]; S.eq[s] = WF.Items[it.named ? 'named' : 'make'](it.named || it.base, it.named ? l : it.r, l); }
       const st = WF.Char.stats(S); S.hp = st.hp; S.sta = st.sta; S.mp = st.mp;
-      S._restored = 'v1';
+      WF.Char.retrain(S, true); S._restored = 'v1';
       return S;
     } catch (e) { return null; }
   },
@@ -50,6 +50,13 @@ WF.Save = {
     if (S.v < 3) {
       /* v3: no chosen class. Wardens keep their calling with a totem; everyone gets a look. */
       if (S.cls === 'warden' && !S.bag.some(i => i.base === 'totem') && S.bag.length < WF.CONFIG.loot.bagSize) { S.bag.push(WF.Items.named('oak_totem', S.lvl)); S._totem = 1; }
+    }
+    if (S.v < 4) {
+      /* v4: neutral attributes, free point spending, skill points and calling quests. Refund everything. */
+      S.calls = { guardian: 1, wanderer: 1 }; S.story = { p: {}, done: {} };
+      for (const it of [...Object.values(S.eq), ...S.bag]) if (it && WF.CALLING[it.base]) S.calls[WF.CALLING[it.base]] = 1;
+      for (const q of WF.STORY) if (S.calls[q.calling]) S.story.done[q.id] = 1;
+      WF.Char.retrain(S, true); S._v4 = 1;
     }
     S.look = { ...WF.Char.LOOK, ...(S.look || {}) };
     WF.Char.calling(S);

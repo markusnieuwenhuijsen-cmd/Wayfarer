@@ -2,7 +2,9 @@
 var WF = globalThis.WF = globalThis.WF || {};
 WF.CONFIG = {
   maxLevel: 30,
-  attrPointsPerLevel: 2,
+  attrPointsPerLevel: 3,
+  /* every hero starts the same; you shape your own class with points */
+  hero: { attrs: { str: 6, dex: 6, int: 6, vit: 8 }, growth: { str: .8, dex: .8, int: .8, vit: .8 }, def: 2, mres: 2, startPoints: 6, startSkills: 1, skillsPerLevel: 1, retrainGold: 25 },
   xpToNext: l => Math.round(60 * Math.pow(l, 1.55)),
 
   world: {

@@ -138,8 +138,9 @@ WF.Combat = (() => {
   function canUse(B, S, id) {
     const ab = WF.ABILITIES[id], P = B.P;
     if (!ab) return { ok: false, why: 'Unknown ability.' };
+    if (S.skills && !S.skills[id]) return { ok: false, why: 'You have not learned this skill.' };
+    if ((ab.unlock || 1) > S.lvl) return { ok: false, why: `Unlocks at level ${ab.unlock}.` };
     if (ab.finisher) return P.mom >= C().finisherCost ? { ok: true } : { ok: false, why: `Needs ${C().finisherCost} Momentum.` };
-    if (ab.unlock > S.lvl) return { ok: false, why: `Unlocks at level ${ab.unlock}.` };
     if (P.cds[id]) return { ok: false, why: `Ready in ${P.cds[id]} round${P.cds[id] > 1 ? 's' : ''}.` };
     if (ab.cost?.sta && P.sta < ab.cost.sta) return { ok: false, why: 'Not enough stamina.' };
     if (ab.cost?.mp && P.mp < ab.cost.mp) return { ok: false, why: 'Not enough mana.' };

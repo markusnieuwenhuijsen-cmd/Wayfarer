@@ -1,22 +1,25 @@
 /* Character: creation, attributes, derived statistics, levelling. No DOM. */
 var WF = globalThis.WF = globalThis.WF || {};
 WF.Char = {
-  SAVE_VERSION: 3,
+  SAVE_VERSION: 4,
   LOOK: { skin: 1, hair: 1, style: 0, beard: 0 },
 
-  /* look: {skin, hair, style, beard}. Tests and the simulator may pass a class key to start with that class kit. */
+  /* look: {skin, hair, style, beard}. Tests and the simulator may pass a class key: that class kit,
+     every calling and every skill, so the combat rules can be tested on their own. */
   create(name, look) {
     const kitOf = typeof look === 'string' ? look : null; look = kitOf ? { ...WF.Char.LOOK } : { ...WF.Char.LOOK, ...(look || {}) };
     const cls = 'wanderer';
     const S = {
-      v: WF.Char.SAVE_VERSION, id: WF.util.uid(), name, cls, look, subclass: null, lvl: 1, xp: 0, free: 0,
+      v: WF.Char.SAVE_VERSION, id: WF.util.uid(), name, cls, look, subclass: null, lvl: 1, xp: 0,
       alloc: { str: 0, dex: 0, int: 0, vit: 0 }, gold: 30,
       eq: {}, bag: [], inv: { potion: 3, tonic: 1, draught: 1 },
+      free: WF.CONFIG.hero.startPoints, sp: WF.CONFIG.hero.startSkills, skills: {}, calls: { guardian: 1, wanderer: 1 }, story: { p: {}, done: {} },
       walked: 0, kills: {}, dead: {}, cd: {}, seen: {}, q: { day: '', p: {}, c: {}, v: [] }, pos: null,
       acc: { hp: 0, mp: 0, xp: 0 }, battle: null, created: Date.now()
     };
     for (const s of WF.SLOTS) S.eq[s.id] = null;
-    if (!kitOf) for (const id of ['worn_sword', 'hunting_bow', 'oak_staff', 'kitchen_knife', 'oak_totem', 'wooden_shield']) S.bag.push(WF.Items.named(id, 1));
+    if (!kitOf) S.eq.main = WF.Items.named('rusty_sword', 1);
+    else { for (const k in WF.CLASSES) S.calls[k] = 1; for (const k in WF.CLASSES) for (const id of [...WF.CLASSES[k].abilities, WF.CLASSES[k].finisher]) S.skills[id] = 1; }
     for (const k of kitOf ? WF.CLASSES[kitOf].kit : []) {
       const it = k[0] === 'named' ? WF.Items.named(k[1], 1) : k[0] === 'base' ? WF.Items.make(k[1], 'common', 1) : WF.Items.make(k[1] + ':' + k[2], 'common', 1);
       const slot = k[0] === 'base' && k[2] === 'off' ? 'off' : WF.Items.defaultSlot(S, it);
@@ -37,15 +40,16 @@ WF.Char = {
   },
   passives(S) { const p = []; for (const s in S.eq) { const it = S.eq[s]; if (it && it.passive) p.push(it.passive); } return p; },
 
+  /* the same base for everyone; your spent points make the difference */
   attrs(S, g = WF.Char.gear(S)) {
-    const c = WF.CLASSES[S.cls], o = {};
-    for (const a of ['str', 'dex', 'int', 'vit']) o[a] = Math.floor(c.attrs[a] + c.growth[a] * (S.lvl - 1)) + (S.alloc[a] || 0) + (g[a] || 0);
+    const h = WF.CONFIG.hero, o = {};
+    for (const a of ['str', 'dex', 'int', 'vit']) o[a] = Math.floor(h.attrs[a] + h.growth[a] * (S.lvl - 1)) + (S.alloc[a] || 0) + (g[a] || 0);
     return o;
   },
 
   /* All derived statistics, plus weapon facts used by combat. */
   stats(S) {
-    const g = WF.Char.gear(S), a = WF.Char.attrs(S, g), c = WF.CLASSES[S.cls];
+    const g = WF.Char.gear(S), a = WF.Char.attrs(S, g), c = { base: { def: WF.CONFIG.hero.def, mres: WF.CONFIG.hero.mres } };
     const main = S.eq.main, off = S.eq.off, W = main ? WF.WEAPONS[main.base] : null, OW = off && off.base !== 'shield' ? WF.WEAPONS[off.base] : null;
     const scale = W ? W.scale : 'str';
     const wdmg = main ? main.st.dmg : 3, offDmg = OW ? off.st.dmg * .3 : 0;
@@ -71,9 +75,50 @@ WF.Char = {
     return o;
   },
 
+  /* skills of the school that matches your weapon, learned or not */
   abilities(S) {
     const c = WF.CLASSES[S.cls];
-    return c.abilities.map(id => ({ id, ...WF.ABILITIES[id], locked: WF.ABILITIES[id].unlock > S.lvl }));
+    return c.abilities.map(id => ({ id, ...WF.ABILITIES[id], locked: !WF.Char.knows(S, id) }));
+  },
+  knows: (S, id) => !!(S.skills && S.skills[id]),
+  /* learned skills usable with your current weapon: finisher first */
+  known(S) { const c = WF.CLASSES[S.cls]; return [c.finisher, ...c.abilities].filter(id => WF.Char.knows(S, id)); },
+  schoolOf: id => Object.keys(WF.CLASSES).find(k => WF.CLASSES[k].finisher === id || WF.CLASSES[k].abilities.includes(id)),
+  canLearn(S, id) {
+    const A = WF.ABILITIES[id], k = WF.Char.schoolOf(id);
+    if (!A || !k) return { ok: false, why: 'Unknown skill.' };
+    if (WF.Char.knows(S, id)) return { ok: false, why: 'Already learned.' };
+    if (!S.calls[k]) { const q = WF.STORY.find(x => x.calling === k); return { ok: false, why: `Finish the quest “${q ? q.n : '?'}” first.` }; }
+    if ((A.unlock || 1) > S.lvl) return { ok: false, why: `Requires level ${A.unlock}.` };
+    if (!(S.sp > 0)) return { ok: false, why: 'No skill points left.' };
+    return { ok: true };
+  },
+  learn(S, id) { const c = WF.Char.canLearn(S, id); if (!c.ok) return c; S.skills[id] = 1; S.sp--; return { ok: true }; },
+  /* can weapons of this base drop for you yet? */
+  canFind: (S, base) => { const k = WF.CALLING[base]; return !k || !S.calls || !!S.calls[k]; },
+  retrainCost: S => WF.CONFIG.hero.retrainGold * S.lvl,
+  /* give back every attribute and skill point, for gold */
+  retrain(S, free) {
+    const cost = free ? 0 : WF.Char.retrainCost(S); if (S.gold < cost) return { ok: false, why: `Retraining costs ${cost} gold.` };
+    S.gold -= cost; const h = WF.CONFIG.hero;
+    S.alloc = { str: 0, dex: 0, int: 0, vit: 0 }; S.free = h.startPoints + (S.lvl - 1) * WF.CONFIG.attrPointsPerLevel;
+    S.skills = {}; S.sp = h.startSkills + (S.lvl - 1) * h.skillsPerLevel;
+    WF.Char.clampRes(S); return { ok: true };
+  },
+  /* a defeated monster counts for open calling quests; returns the quests that just completed */
+  storyKill(S, key) {
+    const M = WF.MONSTERS[key], out = []; if (!M) return out;
+    for (const q of WF.STORY) {
+      if (S.story.done[q.id] || S.lvl < q.minL || (S.story.p[q.id] || 0) >= q.goal) continue;
+      const m = q.match; if (m.keys && !m.keys.includes(key)) continue; if (m.fam && !m.fam.includes(M.fam)) continue;
+      S.story.p[q.id] = (S.story.p[q.id] || 0) + 1; if (S.story.p[q.id] >= q.goal) out.push(q);
+    }
+    return out;
+  },
+  claimStory(S, id) {
+    const q = WF.STORY.find(x => x.id === id); if (!q || S.story.done[id] || (S.story.p[id] || 0) < q.goal) return { ok: false };
+    if (S.bag.length >= WF.CONFIG.loot.bagSize) return { ok: false, why: 'Your pack is full.' };
+    S.story.done[id] = 1; S.calls[q.calling] = 1; const it = WF.Items.named(q.reward, S.lvl); S.bag.push(it); return { ok: true, it, q };
   },
 
   need: l => WF.CONFIG.xpToNext(l),
@@ -82,7 +127,7 @@ WF.Char = {
   gainXp(S, x, src) {
     if (S.lvl >= WF.CONFIG.maxLevel) return 0;
     S.xp += Math.round(x); let up = 0;
-    while (S.lvl < WF.CONFIG.maxLevel && S.xp >= WF.Char.need(S.lvl)) { S.xp -= WF.Char.need(S.lvl); S.lvl++; S.free += WF.CONFIG.attrPointsPerLevel; up++; }
+    while (S.lvl < WF.CONFIG.maxLevel && S.xp >= WF.Char.need(S.lvl)) { S.xp -= WF.Char.need(S.lvl); S.lvl++; S.free += WF.CONFIG.attrPointsPerLevel; S.sp = (S.sp || 0) + WF.CONFIG.hero.skillsPerLevel; up++; }
     if (S.lvl >= WF.CONFIG.maxLevel) S.xp = 0;
     if (up) { const st = WF.Char.stats(S); S.hp = st.hp; S.sta = st.sta; S.mp = st.mp; }
     return up;

@@ -94,10 +94,12 @@ WF.PASSIVES = {
 WF.NAMED = [
   { id: 'iron_longsword', n: 'Iron Longsword', r: 'common', base: 'sword1', minL: 1 },
   { id: 'oak_staff', n: 'Oak Staff', r: 'common', base: 'staff', minL: 1 },
-  { id: 'oak_totem', n: 'Oak Totem', r: 'common', base: 'totem', minL: 1 },
-  { id: 'worn_sword', n: 'Worn Shortsword', r: 'common', base: 'sword1', minL: 1 },
-  { id: 'hunting_bow', n: 'Hunting Bow', r: 'common', base: 'bow', minL: 1 },
-  { id: 'kitchen_knife', n: 'Sharp Knife', r: 'common', base: 'dagger', minL: 1 },
+  /* starter and calling-quest weapons (never dropped as loot) */
+  { id: 'rusty_sword', n: 'Rusty Sword', r: 'common', base: 'sword1', minL: 1, mult: .75, noDrop: 1 },
+  { id: 'apprentice_staff', n: 'Apprentice’s Staff', r: 'uncommon', base: 'staff', minL: 1, aff: [['int', 3]], noDrop: 1 },
+  { id: 'outlaw_bow', n: 'Outlaw’s Shortbow', r: 'uncommon', base: 'bow', minL: 1, aff: [['dex', 3]], noDrop: 1 },
+  { id: 'cutthroat_knife', n: 'Cutthroat’s Knife', r: 'uncommon', base: 'dagger', minL: 1, aff: [['crit', 2]], noDrop: 1 },
+  { id: 'oak_totem', n: 'Oak Totem', r: 'uncommon', base: 'totem', minL: 1, aff: [['vit', 3]], noDrop: 1 },
   { id: 'leather_boots', n: 'Leather Boots', r: 'common', base: 'leather:feet', minL: 1 },
   { id: 'wooden_shield', n: 'Wooden Shield', r: 'common', base: 'shield', minL: 1 },
   { id: 'ironbark_bow', n: 'Ironbark Bow', r: 'uncommon', base: 'bow', minL: 4, aff: [['dex', 3]] },

@@ -12,7 +12,7 @@ WF.Items = {
   matWord(mat, l) { const a = WF.MATERIALS[mat] || WF.MATERIALS.metal; return a[Math.min(a.length - 1, Math.floor((l - 1) / 8))]; },
 
   make(base, r = 'common', ilvl = 1, opts = {}) {
-    const I = WF.Items.info(base), R = WF.RARITY[r], m = WF.ilvlMult(ilvl) * R.mult, st = {};
+    const I = WF.Items.info(base), R = WF.RARITY[r], m = WF.ilvlMult(ilvl) * R.mult * (opts.mult || 1), st = {};
     const rd = x => Math.max(1, Math.round(x * m));
     if (I.kind === 'weapon') { st.dmg = rd(I.w.dmg); if (I.w.spell) st.spell = rd(I.w.spell); if (I.w.mp) st.mp = rd(I.w.mp); }
     else if (I.kind === 'shield') { st.def = rd(I.w.def); }
@@ -39,7 +39,7 @@ WF.Items = {
     const a = WF.AFFIXES.find(x => x.stat === stat); const base = fixed ?? WF.util.ri(a.v[0], a.v[1]);
     return a.flat ? Math.round(base * (1 + .05 * (ilvl - 1))) : Math.round(base * (1 + .15 * (ilvl - 1)));
   },
-  named(id, ilvl) { const d = WF.NAMED.find(x => x.id === id); return WF.Items.make(d.base, d.r, Math.max(ilvl, d.minL), { n: d.n, aff: d.aff, passive: d.passive, el: d.el, named: id }); },
+  named(id, ilvl) { const d = WF.NAMED.find(x => x.id === id); return WF.Items.make(d.base, d.r, Math.max(ilvl, d.minL), { n: d.n, aff: d.aff, passive: d.passive, el: d.el, named: id, mult: d.mult }); },
 
   value(it) { return Math.round(WF.RARITY[it.r].value * (1 + it.ilvl * .25)); },
 
@@ -115,13 +115,17 @@ WF.Loot = {
   randomBase(S) {
     const c = WF.CLASSES[S.cls], u = WF.util;
     const roll = u.rand();
-    if (roll < .38) { const own = u.chance(.65); const list = own ? c.weapons : Object.keys(WF.WEAPONS); return u.pick(list); }
+    if (roll < .38) {
+      /* weapons of a calling you have not earned yet do not drop */
+      const ok = k => WF.Char.canFind(S, k), own = c.weapons.filter(ok), all = Object.keys(WF.WEAPONS).filter(ok);
+      return u.pick(u.chance(.65) && own.length ? own : all);
+    }
     if (roll < .85) { const wt = u.chance(.7) ? u.pick(c.armour) : u.pick(Object.keys(WF.ARMOUR.weights)); return wt + ':' + u.pick(Object.keys(WF.ARMOUR.share)); }
     return u.pick(['back', 'amulet', 'ring', 'ring']);
   },
   item(S, l, tier = 'normal', r) {
     r = r || WF.Loot.rollRarity(l, tier);
-    const named = WF.NAMED.filter(n => n.r === r && n.minL <= l);
+    const named = WF.NAMED.filter(n => n.r === r && n.minL <= l && !n.noDrop && (!WF.WEAPONS[n.base] || WF.Char.canFind(S, n.base)));
     if (named.length && WF.util.chance(r === 'epic' ? .4 : .2)) return WF.Items.named(WF.util.pick(named).id, l);
     return WF.Items.make(WF.Loot.randomBase(S), r, l);
   },

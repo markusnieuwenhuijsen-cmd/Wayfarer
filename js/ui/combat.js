@@ -65,7 +65,8 @@ WF.BattleUI = (() => {
     const interruptible = mv && ['cast', 'heal', 'prepare'].includes(mv.intent) || ['magic', 'brace'].includes(E.intent.shown);
     const cls = WF.CLASSES[s.cls], back = t => `<div class="subh">${t}<button type="button" data-a="back" aria-label="Back">✕ Back</button></div>`;
     if (mode === 'skills') {
-      const ids = [cls.finisher, ...cls.abilities.filter(id => WF.ABILITIES[id].unlock <= s.lvl)];
+      const ids = WF.Char.known(s);
+      if (!ids.length) { el.innerHTML = back('Skills') + `<p class="note">You know no ${cls.n} skills yet. Learn them with skill points on the Hero screen.</p>`; return; }
       el.innerHTML = back('Skills') + ids.map(id => {
         const A = WF.ABILITIES[id], chk = WF.Combat.canUse(b, s, id);
         const cost = A.finisher ? `${Math.min(P.mom, C().finisherCost)}/${C().finisherCost} Momentum` : P.cds[id] ? `ready in ${P.cds[id]}` : A.cost.sta ? `${A.cost.sta} ST` : `${A.cost.mp} MP`;
@@ -85,7 +86,7 @@ WF.BattleUI = (() => {
       return;
     }
     const dc = dodgeChance(E, mv), blk = mv ? (mv.src === 'spell' ? Math.round(C().block.spell * 100) : Math.round(Math.min(.92, C().block.phys + P.st.blockBonus) * 100)) : null;
-    const ready = [cls.finisher, ...cls.abilities].filter(id => (WF.ABILITIES[id].finisher || WF.ABILITIES[id].unlock <= s.lvl) && WF.Combat.canUse(b, s, id).ok);
+    const ready = WF.Char.known(s).filter(id => WF.Combat.canUse(b, s, id).ok);
     const finReady = ready.includes(cls.finisher), canInt = interruptible && ready.some(id => WF.ABILITIES[id].interrupt);
     const nItems = Object.keys(WF.CONSUMABLES).reduce((n, k) => n + (s.inv[k] || 0), 0);
     el.innerHTML = `<button type="button" data-a="attack">Attack<small>${P.st.el}</small></button>
@@ -173,7 +174,7 @@ WF.BattleUI = (() => {
   function finish() {
     const b = B(), s = S();
     $('#battle').hidden = true; $('#result').hidden = true;
-    if (b.won) WF.UI.qAdd('kill', b.won.length);
+    if (b.won) { WF.UI.qAdd('kill', b.won.length); for (const k of b.won) for (const q of WF.Char.storyKill(s, k)) WF.UI.toast(`Calling quest complete: ${q.n}. Claim your reward in Quests.`); }
     s.battle = null; WF.World.onBattleEnd(b);
     WF.UI.hud(); WF.UI.save(true);
   }

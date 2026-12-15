@@ -2,15 +2,15 @@
    Run: node tests/sim.js [fights per matchup]   Uses only the engine and data files. */
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const root = path.join(__dirname, '..');
-for (const f of ['core/ns', 'data/config', 'data/stats', 'data/items', 'data/classes', 'data/monsters', 'engine/character', 'engine/items', 'engine/combat'])
+for (const f of ['core/ns', 'data/config', 'data/stats', 'data/items', 'data/classes', 'data/quests', 'data/monsters', 'engine/character', 'engine/items', 'engine/combat'])
   vm.runInThisContext(fs.readFileSync(path.join(root, 'js', f + '.js'), 'utf8'), { filename: f });
 
 const N = +process.argv[2] || 60;
-const PRIMARY = { guardian: ['str', 'vit'], ranger: ['dex'], arcanist: ['int'], rogue: ['dex'], warden: ['int', 'vit'], wanderer: ['str', 'vit'] };
+const PRIMARY = { guardian: ['str', 'vit'], ranger: ['dex', 'dex', 'vit'], arcanist: ['int', 'int', 'vit'], rogue: ['dex', 'dex', 'vit'], warden: ['int', 'vit'], wanderer: ['str', 'vit'] };
 
 function hero(cls, lvl) {
   const S = WF.Char.create('Sim', cls);
-  S.lvl = lvl; S.free = (lvl - 1) * 2;
+  S.lvl = lvl; S.free = WF.CONFIG.hero.startPoints + (lvl - 1) * WF.CONFIG.attrPointsPerLevel;
   const pr = PRIMARY[cls]; let i = 0; while (S.free > 0) WF.Char.spend(S, pr[i++ % pr.length]);
   const r = lvl <= 5 ? 'common' : lvl <= 10 ? 'uncommon' : lvl <= 20 ? 'rare' : 'rare';
   // regear everything at the right level with class-appropriate bases

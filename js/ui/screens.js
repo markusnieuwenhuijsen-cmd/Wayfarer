@@ -29,23 +29,37 @@ WF.Screens = (() => {
     const need = s.lvl >= WF.CONFIG.maxLevel ? 'Maximum level' : `${s.xp}/${WF.Char.need(s.lvl)} XP to level ${s.lvl + 1}`;
     const attrs = WF.ATTRS.map(x => `<div title="${x.d}"><small>${x.n}</small><b>${a[x.id]}</b>${s.free ? `<button type="button" class="gold" data-attr="${x.id}" aria-label="Add a point to ${x.n}">+</button>` : ''}</div>`).join('');
     const stats = WF.STATS.filter(x => !['str', 'dex', 'int', 'vit'].includes(x.id)).map(x => `<div title="${x.d}"><span>${x.n}</span><b>${fmtStat(x.id, st[x.id])}</b></div>`).join('');
-    const abil = [...c.abilities, c.finisher].map((id, i) => {
-      const A = WF.ABILITIES[id], lock = !A.finisher && A.unlock > s.lvl;
-      const cost = A.finisher ? `${WF.CONFIG.combat.finisherCost} Momentum` : [A.cost?.sta && A.cost.sta + ' stamina', A.cost?.mp && A.cost.mp + ' mana'].filter(Boolean).join(', ') + (A.cd ? ` · cooldown ${A.cd}` : '');
-      const tags = [A.interrupt && 'Interrupts', A.breaker && 'Breaks guard', A.defend && (A.defend.type === 'block' ? 'Counts as Block' : 'Counts as Dodge')].filter(Boolean).join(' · ');
-      return `<div class="ab ${lock ? 'lock' : ''}"><span class="k">${A.finisher ? '★' : i + 1}</span><b>${A.n}${lock ? ` <small style="display:inline">· level ${A.unlock}</small>` : ''}</b><small>${A.d} ${cost}.${tags ? ' ' + tags + '.' : ''}</small></div>`;
-    }).join('');
+    const tree = skillTree(s);
     const book = Object.entries(WF.MONSTERS).map(([k, M]) => { const n = s.kills[k] || 0; return `<div class="${n ? '' : 'unk'}" title="${n ? esc(M.d) : ''}">${WF.SPRITES.monster(k, 64)}<b>${n ? M.n : '???'}</b><small>${n ? n + ' defeated' : (M.tiers || ['normal'])[0] === 'normal' ? 'Unknown' : 'Rare foe'}</small></div>`; }).join('');
     return [esc(s.name), `
       <div class="heroc"><div class="em">${WF.SPRITES.dollBust(s, 64)}</div><div><b style="font-family:var(--serif);color:var(--gold2)">${c.n} · level ${s.lvl}</b><small>${need}</small><small>${c.tag}</small></div></div>
-      <h4>Attributes${s.free ? ` · <span style="color:#a8321f">${s.free} point${s.free > 1 ? 's' : ''} to spend</span>` : ''}</h4><div class="attrs">${attrs}</div>
+      <h4>Attributes${s.free ? ` · <span style="color:#a8321f">${s.free} point${s.free > 1 ? 's' : ''} to spend</span>` : ''}</h4>
+      <p class="note">${WF.CONFIG.attrPointsPerLevel} points per level. Where you put them shapes your class: Strength for blades and hammers, Dexterity for bows and daggers, Intelligence for spells, Vitality for health.</p><div class="attrs">${attrs}</div>
       <h4>Statistics</h4><div class="stats">${stats}</div>
       <p class="note"><small>Walked ${U.fmtM(s.walked)} · ${s.fogN || 0} areas charted · ${Object.keys(s.seen).length} places discovered · Strong: ${c.strong}. Weak: ${c.weak}.</small></p>
       <h4>Biomes · ${Object.keys(s.biomesSeen || {}).length}/${WF.BIOME_ORDER.length}</h4><p class="note">${WF.BIOME_ORDER.map(b => `<span class="chip" style="${s.biomesSeen && s.biomesSeen[b] ? `background:${WF.BIOMES[b].color};color:#fff` : 'opacity:.5'}">${s.biomesSeen && s.biomesSeen[b] ? WF.BIOMES[b].short : '???'}</span>`).join(' ')}</p>
-      <h4>Abilities · ${c.n}</h4>${abil}
-      <h4>Callings</h4><p class="note">Your calling follows the weapon in your hand. Swap weapons in your pack to change it; the points you spent always stay yours.</p>
-      <div class="calls">${Object.entries(WF.CLASSES).map(([k, C]) => `<div class="${k === s.cls ? 'on' : ''}"><b style="color:${C.color}">${C.n}</b><small>${k === 'wanderer' ? 'No weapon' : C.from[0].toUpperCase() + C.from.slice(1)}</small></div>`).join('')}</div>
+      <h4 id="skillsH">Skills${s.sp ? ` · <span style="color:#a8321f">${s.sp} skill point${s.sp > 1 ? 's' : ''} to spend</span>` : ''}</h4>
+      <p class="note">You earn 1 skill point per level. Pick which skills to learn first; stronger skills open at higher levels. You can only use the skills of the weapon in your hand.</p>${tree}
+      <h4>Retrain</h4><p class="note">Get back every attribute and skill point to spend again.</p><button type="button" data-retrain="1" ${s.gold >= WF.Char.retrainCost(s) ? '' : 'disabled'}>Retrain for ${WF.Char.retrainCost(s)} gold</button>
       <h4>Bestiary · ${Object.keys(s.kills).length}/${Object.keys(WF.MONSTERS).length}</h4><div class="book">${book}</div>`];
+  }
+
+  /* ---------- skill tree: one school per weapon kind ---------- */
+  function skillTree(s) {
+    const order = [s.cls, ...Object.keys(WF.CLASSES).filter(k => k !== s.cls && k !== 'wanderer'), ...(s.cls === 'wanderer' ? [] : ['wanderer'])];
+    return order.map(k => {
+      const C = WF.CLASSES[k], q = WF.STORY.find(x => x.calling === k), open = !!s.calls[k];
+      const ids = [...C.abilities, C.finisher].sort((a, b) => (WF.ABILITIES[a].unlock || 1) - (WF.ABILITIES[b].unlock || 1));
+      const n = ids.filter(id => WF.Char.knows(s, id)).length;
+      const rows = open ? ids.map(id => {
+        const A = WF.ABILITIES[id], have = WF.Char.knows(s, id), chk = WF.Char.canLearn(s, id), lvlLock = (A.unlock || 1) > s.lvl;
+        const cost = A.finisher ? `${WF.CONFIG.combat.finisherCost} Momentum` : [A.cost?.sta && A.cost.sta + ' stamina', A.cost?.mp && A.cost.mp + ' mana'].filter(Boolean).join(', ') + (A.cd ? ` · cooldown ${A.cd}` : '');
+        const tags = [A.finisher && 'Finisher', A.interrupt && 'Interrupts', A.breaker && 'Breaks guard', A.defend && (A.defend.type === 'block' ? 'Counts as Block' : 'Counts as Dodge')].filter(Boolean).join(' · ');
+        const act = have ? '<b class="ok">✓</b>' : chk.ok ? `<button type="button" class="gold" data-learn="${id}">Learn</button>` : `<small class="why">${lvlLock ? 'Level ' + A.unlock : s.sp ? '' : 'No points'}</small>`;
+        return `<div class="ab ${have ? 'have' : lvlLock ? 'lock' : ''}"><span class="k">${A.finisher ? '★' : A.unlock || 1}</span><div><b>${A.n}</b><small>${A.d} ${cost}.${tags ? ' ' + tags + '.' : ''}</small></div>${act}</div>`;
+      }).join('') : `<p class="note">🔒 Finish the calling quest <b>${q ? q.n : ''}</b> to earn your first ${k === 'arcanist' ? 'staff' : k === 'ranger' ? 'bow' : k === 'rogue' ? 'dagger' : 'totem'} and learn these skills.</p>`;
+      return `<details class="school" ${k === s.cls ? 'open' : ''}><summary><b style="color:${C.color}">${C.n}</b><small>${k === 'wanderer' ? 'Bare hands' : C.from[0].toUpperCase() + C.from.slice(1)}${k === s.cls ? ' · in your hand' : ''}</small><span class="cnt">${open ? n + '/' + ids.length : '🔒'}</span></summary>${rows}</details>`;
+    }).join('');
   }
 
   /* ---------- pack ---------- */
@@ -91,7 +105,7 @@ WF.Screens = (() => {
       ${WF.Items.weaponTraits(it).map(t => `<p class="trait">${t}</p>`).join('')}
       ${P ? `<div class="passive"><b class="r-epic">${P.n}</b><br>${P.d}</div>` : ''}${extra}`;
   }
-  function callToast(was) { const s = S(); if (s.cls !== was) toast(s.cls === 'wanderer' ? 'Empty-handed: you are a Wanderer again.' : `You take up the calling of the ${WF.CLASSES[s.cls].n}. New abilities await in battle.`); }
+  function callToast(was) { const s = S(); if (s.cls !== was) toast(s.cls === 'wanderer' ? 'Empty-handed: you are a Wanderer again.' : `You take up the calling of the ${WF.CLASSES[s.cls].n}. Its skills are yours to use and learn.`); }
   function itemDlg(uid, eqSlot) {
     const s = S(), it = eqSlot ? s.eq[eqSlot] : s.bag.find(x => x.uid === uid); if (!it) return;
     const ic = `<span style="color:${rcol(it.r)}">${WF.ART.icon(itemIcon(it), 36)}</span>`;
@@ -119,7 +133,12 @@ WF.Screens = (() => {
   }
   function quests() {
     const s = S(); WF.UI.ensureQ();
-    return ['Quests', '<p class="note">New tasks every day. Rewards grow with your level.</p>' + WF.UI.QDEF.map(q => {
+    const story = WF.STORY.map(q => {
+      const p = Math.min(q.goal, s.story.p[q.id] || 0), done = s.story.done[q.id], ready = p >= q.goal, early = s.lvl < q.minL, R = WF.NAMED.find(n => n.id === q.reward), C = WF.CLASSES[q.calling];
+      const btn = done ? '<b style="color:#2f8a46">Done</b>' : `<button class="gold" type="button" data-story="${q.id}" ${ready ? '' : 'disabled'}>Claim</button>`;
+      return `<div class="row story ${done ? 'done' : ''}"><div class="grow"><b>${q.n}</b><small><i>${q.giver}</i> · unlocks the <b style="color:${C.color}">${C.n}</b></small>${done ? '' : `<small>${q.d}</small>`}${early ? `<small style="color:#a8321f">Opens at level ${q.minL}.</small>` : done ? '' : `<div class="bar xp" style="margin:6px 0 2px"><i style="width:${100 * p / q.goal}%"></i></div><small>${p} of ${q.goal} · Reward: ${R.n}</small>`}</div>${early ? '' : btn}</div>`;
+    }).join('');
+    return ['Quests', `<h4>Callings</h4><p class="note">Earn the weapons of other callings. After a calling quest its weapons can also drop as loot.</p>${story}<h4>Daily</h4>` + '<p class="note">New tasks every day. Rewards grow with your level.</p>' + WF.UI.QDEF.map(q => {
       const p = Math.min(q.goal, s.q.p[q.id] || 0), done = p >= q.goal, pt = q.id === 'walk' ? `${U.fmtM(p)} of ${U.fmtM(q.goal)}` : `${Math.floor(p)} of ${q.goal}`;
       return `<div class="row"><div class="grow"><b>${q.n}</b><div class="bar xp" style="margin:6px 0 2px"><i style="width:${100 * p / q.goal}%"></i></div><small>${pt} · Reward: ${q.rt(s.lvl)}</small></div>${s.q.c[q.id] ? '<b style="color:#2f8a46">Claimed</b>' : `<button class="gold" type="button" data-claim="${q.id}" ${done ? '' : 'disabled'}>Claim</button>`}</div>`;
     }).join('')];
@@ -178,6 +197,9 @@ WF.Screens = (() => {
   $('#sbody').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return; const d = b.dataset, s = S();
     if (d.attr) WF.Char.spend(s, d.attr);
+    else if (d.learn) { const r = WF.Char.learn(s, d.learn); toast(r.ok ? `Learned: ${WF.ABILITIES[d.learn].n}.` : r.why); }
+    else if (d.retrain) return dlg('Retrain?', `<p>All attribute and skill points come back for you to spend again. Costs ${WF.Char.retrainCost(s)} gold.</p>`, [{ t: 'Retrain', c: 'gold', f: () => { const r = WF.Char.retrain(s); toast(r.ok ? 'Points returned. Spend them on the Hero screen.' : r.why); closeDlg(); WF.UI.refresh(); } }, { t: 'Cancel' }]);
+    else if (d.story) { const r = WF.Char.claimStory(s, d.story); if (r.ok) { dlg(r.q.n, `<p>${r.q.giver} hands you <b class="r-${r.it.r}">${esc(r.it.n)}</b>.</p><p>You can now learn the skills of the <b>${WF.CLASSES[r.q.calling].n}</b>, and their weapons can drop as loot. Equip it from your pack to use them.</p>`, [{ t: 'Equip now', c: 'gold', f: () => { const was = s.cls; WF.Items.equip(s, r.it.uid); callToast(was); closeDlg(); WF.UI.refresh(); } }, { t: 'Later' }], `<span style="color:${rcol(r.it.r)}">${WF.ART.icon(itemIcon(r.it), 36)}</span>`); WF.UI.xp(40 + 15 * s.lvl, 'quest'); } else if (r.why) toast(r.why); }
     else if (d.eq) { if (s.eq[d.eq]) return itemDlg(null, d.eq); return; }
     else if (d.bag) return itemDlg(d.bag);
     else if (d.use) useOutside(d.use);

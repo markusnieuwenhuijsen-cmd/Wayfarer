@@ -32,7 +32,8 @@ WF.UI = (() => {
     const dk = WF.SPRITES.dollKey(S);
     if ($('#hAv').dataset.c !== dk) { $('#hAv').dataset.c = dk; $('#hAv').innerHTML = WF.SPRITES.dollBust(S, 54); if (WF.World && WF.World.refreshHero) WF.World.refreshHero(); }
     const dot = $('#nav [data-t=hero]'); let d = dot.querySelector('.dot');
-    if (S.free > 0 && !d) { d = document.createElement('span'); d.className = 'dot'; dot.append(d); } else if (!S.free && d) d.remove();
+    const todo = S.free > 0 || S.sp > 0;
+    if (todo && !d) { d = document.createElement('span'); d.className = 'dot'; dot.append(d); } else if (!todo && d) d.remove();
   }
 
   /* status chips for combat and hero screens */
@@ -48,7 +49,7 @@ WF.UI = (() => {
 
   /* sheets */
   function openSheet(t) {
-    WF.App.tab = t; WF.Screens.render(t); $('#sheet').classList.add('open');
+    const fresh = WF.App.tab !== t; WF.App.tab = t; WF.Screens.render(t); if (fresh) $('#sbody').scrollTop = 0; $('#sheet').classList.add('open');
     for (const b of $('#nav').children) b.setAttribute('aria-current', b.dataset.t === t);
   }
   function closeSheet() { $('#sheet').classList.remove('open'); WF.App.tab = null; for (const b of $('#nav').children) b.setAttribute('aria-current', false); }
@@ -59,7 +60,7 @@ WF.UI = (() => {
   /* XP from any source, with feedback */
   function xp(n, src) {
     const S = WF.App.S, up = WF.Char.gainXp(S, n, src);
-    if (up) toast(`Level ${S.lvl}! +${up * WF.CONFIG.attrPointsPerLevel} attribute points.${WF.CLASSES[S.cls].abilities.some(id => WF.ABILITIES[id].unlock === S.lvl) ? ' New ability unlocked!' : ''}`);
+    if (up) toast(`Level ${S.lvl}! +${up * WF.CONFIG.attrPointsPerLevel} attribute points and +${up * WF.CONFIG.hero.skillsPerLevel} skill point.${Object.values(WF.ABILITIES).some(a => a.unlock === S.lvl) ? ' New skills can be learned.' : ''} Spend them on the Hero screen.`);
     return up;
   }
 

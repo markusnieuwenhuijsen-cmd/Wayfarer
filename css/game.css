@@ -290,3 +290,17 @@ input{font:inherit;font-size:16px;width:100%;min-height:50px;border-radius:6px;b
 .calls div{padding:6px 8px;border-radius:6px;border:1px solid #8a6a3a55}
 .calls div.on{box-shadow:inset 0 0 0 2px var(--gold2)}
 .calls small{display:block;font-size:11px}
+/* skill tree */
+.school{border:1px solid #8a6a3a55;border-radius:8px;margin:6px 0;padding:0 10px;background:#fff1}
+.school summary{display:flex;align-items:baseline;gap:8px;padding:10px 0;cursor:pointer;list-style:none}
+.school summary::-webkit-details-marker{display:none}
+.school summary b{font-family:var(--serif);font-size:16px}
+.school summary small{flex:1;font-size:12px}
+.school summary .cnt{font-weight:700;color:var(--ink2,#5a4a32)}
+.school .ab{grid-template-columns:auto 1fr auto;align-items:center}
+.school .ab .k{grid-row:auto}
+.school .ab.have .k{background:#2f6a3a;color:#fff}
+.school .ab .ok{color:#2f8a46;font-size:20px;padding:0 6px}
+.school .ab .why{color:#8a6a3a;white-space:nowrap}
+.school .ab button{min-height:38px;padding:4px 12px}
+.row.story.done{opacity:.6}
