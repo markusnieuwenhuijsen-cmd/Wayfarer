@@ -47,7 +47,7 @@ var WF = globalThis.WF = globalThis.WF || {};
   const cloakFront = it => it ? s('M74 74Q100 86 126 74Q122 68 100 68Q78 68 74 74Z', it.r === 'common' ? '#6b5a46' : dye(it), 1.8) + gem(100, 80, 3.4, trim(it) || '#b08d57') : '';
 
   /* ---------- legs and feet ---------- */
-  const LEG = { l: 'M86 136L82 180H96L98 140Z', r: 'M102 140L104 180H118L114 136Z' };
+  const LEG = { l: 'M86 136Q81 158 83 180H96Q97 160 99 140Z', r: 'M101 140Q103 160 104 180H117Q119 158 114 136Z' };
   function leg(side, legs, feet) {
     let o = '';
     if (!legs) o += s(LEG[side], BASE.trousers);
@@ -63,7 +63,7 @@ var WF = globalThis.WF = globalThis.WF || {};
   }
 
   /* ---------- torso ---------- */
-  const TORSO = 'M72 78Q100 68 128 78L126 140Q100 148 74 140Z';
+  const TORSO = 'M72 78Q100 69 128 78Q132 108 125 140Q100 148 75 140Q68 108 72 78Z';
   function torso(ch, look) {
     const skin = LOOKS.skin[look.skin] || LOOKS.skin[1];
     const belt = (c = BASE.belt, b = '#c9a253') => s('M74 118Q100 124 126 118V126Q100 132 74 126Z', c, 1.8) + s('M96 119H104V128H96Z', b, 1.2);
@@ -135,7 +135,9 @@ var WF = globalThis.WF = globalThis.WF || {};
       if (bd === 2) o += s('M84 56Q86 84 100 86Q114 84 116 56Q112 66 100 66Q88 66 84 56Z', hair, 1.8) + f('M95 63Q100 61 105 63Q100 66 95 63Z', skin);
       if (!hood) {
         if (st === 3) o += f('M83 50Q82 36 100 35Q118 36 117 50Q112 42 100 42Q88 42 83 50Z', hair, .45);
-        else o += s('M82 52Q80 31 100 30Q120 31 118 52Q114 40 100 40Q86 40 82 52Z', hair) + l('M90 36Q100 32 110 36', shade(hair, 1.5), 1.6, .6) + (st === 2 ? circ(100, 28, 7, hair) : '');
+        else o += (st === 2 ? circ(100, 27, 7.5, hair, 1.8) + l('M94 32Q100 35 106 32', shade(hair, .6), 2) : '') +
+          s('M81 55Q76 34 92 29Q100 26 108 29Q124 34 119 55Q117 47 114 42Q111 48 106 44Q102 49 98 44Q93 49 90 43Q85 47 81 55Z', hair) +
+          l('M88 33Q95 30 102 31M92 37Q99 34 108 36', shade(hair, 1.55), 1.4, .55) + l('M96 44Q97 40 100 38M105 43Q107 39 110 39', shade(hair, .7), 1.1, .6);
       }
     }
     if (!hd) return o;
