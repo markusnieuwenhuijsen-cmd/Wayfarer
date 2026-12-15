@@ -783,3 +783,7 @@ body[data-tod=dawn] #scene::after{background:linear-gradient(#ffb6a088,#fff0d044
 /* the caravan's wheels turn as it travels */
 .car-mk .whl{transform-box:fill-box;transform-origin:center;animation:spin360 2.4s linear infinite}
 .car-mk .mini{animation:bob .8s ease-in-out infinite}
+/* a foe near the end staggers */
+#battle.foeweak #eArt .ew{animation:weak 2.4s ease-in-out infinite}
+@keyframes weak{0%,100%{transform:none}40%{transform:translateY(3px) rotate(-2deg)}48%{transform:translateY(5px) rotate(1deg)}60%{transform:translateY(2px)}}
+#battle.foeweak #eHp{animation:hpblink 1.2s ease-in-out infinite}
