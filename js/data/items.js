@@ -140,7 +140,9 @@ WF.MATS = {
   trophy: { n: 'Monster Trophy', d: 'A prize from a mighty creature.', value: 30 },
   mushroom: { n: 'Healing Mushrooms', d: 'Pale caps from the Elderwoods.', value: 6 },
   bloodroot: { n: 'Bloodroot', d: 'A red root from the Hollow Marshes. Warms the blood.', value: 7 },
-  coal: { n: 'Coal', d: 'Black lumps from the Ashen Lands.', value: 5 }
+  coal: { n: 'Coal', d: 'Black lumps from the Ashen Lands.', value: 5 },
+  ore: { n: 'Iron Ore', d: 'Heavy rock streaked with iron, from mines and the Iron Peaks.', value: 7 },
+  gem: { n: 'Rough Gem', d: 'An uncut stone that glints in the dark. Traders pay well.', value: 28 }
 };
 WF.RECIPES = [
   { out: 'potion', need: { herb: 2 } },

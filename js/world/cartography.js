@@ -18,6 +18,7 @@ WF.Carto = (() => {
     forest: { fillColor: 'url(#pForest)', color: '#5f7b45', weight: 1.2, fillOpacity: 1 },
     marsh: { fillColor: 'url(#pMarsh)', color: '#6f8f84', weight: 1, fillOpacity: 1 },
     ash: { fillColor: 'url(#pAsh)', color: '#5a524b', weight: 1, fillOpacity: 1 },
+    stone: { fillColor: 'url(#pStone)', color: '#6a6f78', weight: 1.2, fillOpacity: 1 },
     water: { fillColor: 'url(#pWater)', color: '#4f7f86', weight: 1.6, fillOpacity: 1 }
   };
   const LINES = {
@@ -29,7 +30,7 @@ WF.Carto = (() => {
     road3: [{ color: '#7a5c3c', weight: 3.4 }, { color: '#f1e4bf', weight: 1.8 }],
     path: [{ color: '#7a5c3c', weight: 1.6, dashArray: '3 5' }]
   };
-  const ORDER = ['field', 'heath', 'park', 'pitch', 'grave', 'ash', 'sand', 'forest', 'marsh', 'water', 'river', 'stream', 'rail', 'road3', 'road2', 'road1', 'path', 'bld'];
+  const ORDER = ['field', 'heath', 'park', 'pitch', 'grave', 'ash', 'stone', 'sand', 'forest', 'marsh', 'water', 'river', 'stream', 'rail', 'road3', 'road2', 'road1', 'path', 'bld'];
 
   function kind(t) {
     if (t.building) return 'bld';
@@ -51,7 +52,8 @@ WF.Carto = (() => {
     if (t.landuse === 'cemetery' || t.amenity === 'grave_yard') return 'grave';
     if (t.leisure === 'pitch') return 'pitch';
     if (/^(farmland|allotments|orchard|vineyard)$/.test(t.landuse)) return 'field';
-    if (/^(industrial|railway|brownfield|construction|landfill|quarry|military)$/.test(t.landuse) || t.man_made === 'works') return 'ash';
+    if (t.landuse === 'quarry' || /^(bare_rock|scree|cliff|rock|stone|ridge|peak)$/.test(t.natural) || /^(commercial|retail)$/.test(t.landuse)) return 'stone';
+    if (/^(industrial|railway|brownfield|construction|landfill|military)$/.test(t.landuse) || t.man_made === 'works') return 'ash';
     if (/^(grass|meadow|village_green|recreation_ground)$/.test(t.landuse) || /^(park|garden|playground|common|nature_reserve)$/.test(t.leisure)) return 'park';
     return null;
   }
@@ -59,7 +61,7 @@ WF.Carto = (() => {
   /* Overpass: shapes around a point. Only geometry and a kind are kept: no names. */
   async function fetchShapes(la, lo) {
     const a = `(around:${R},${la},${lo})`;
-    const q = `[out:json][timeout:30];(way["highway"]${a};way["waterway"~"^(river|canal|stream|ditch|drain)$"]${a};way["railway"~"^(rail|light_rail|tram)$"]${a};nwr["natural"~"^(water|wood|wetland|scrub|heath|grassland|sand|beach)$"]${a};way["landuse"~"^(forest|grass|meadow|village_green|recreation_ground|farmland|allotments|orchard|vineyard|cemetery|reservoir|basin|industrial|railway|brownfield|construction|landfill|quarry|military)$"]${a};way["leisure"~"^(park|garden|playground|pitch|common|nature_reserve)$"]${a};);out geom qt;way["building"](around:${Math.round(R * .8)},${la},${lo});out center qt;`;
+    const q = `[out:json][timeout:30];(way["highway"]${a};way["waterway"~"^(river|canal|stream|ditch|drain)$"]${a};way["railway"~"^(rail|light_rail|tram)$"]${a};nwr["natural"~"^(water|wood|wetland|scrub|heath|grassland|sand|beach|bare_rock|scree|cliff|rock|stone)$"]${a};way["landuse"~"^(forest|grass|meadow|village_green|recreation_ground|farmland|allotments|orchard|vineyard|cemetery|reservoir|basin|industrial|railway|brownfield|construction|landfill|quarry|military|commercial|retail)$"]${a};way["leisure"~"^(park|garden|playground|pitch|common|nature_reserve)$"]${a};);out geom qt;way["building"](around:${Math.round(R * .8)},${la},${lo});out center qt;`;
     for (const u of ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter']) {
       try {
         const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 30000);

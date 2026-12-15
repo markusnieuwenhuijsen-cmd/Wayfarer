@@ -12,7 +12,10 @@ WF.World = (() => {
     forest: { n: 'Elder Forest', d: 'Herbs grow among the old trees, and sometimes silver moonleaf.', a: 'Gather herbs', cd: 10 },
     lake: { n: 'Enchanted Lake', d: 'Dark, still water. Fishing here can bring up treasure, or something worse.', a: 'Go fishing', cd: 8 },
     trader: { n: 'Dwarven Trader', d: 'A settlement trader. Rest for free, buy supplies and equipment, sell your loot.', a: 'Visit', cd: 0 },
-    ruins: { n: 'Ancient Ruins', d: 'A dungeon lies beneath: two guardians, then a boss. Better loot, no escape from the boss. Recommended from level 6.', a: 'Enter the dungeon', cd: 60 }
+    ruins: { n: 'Ancient Ruins', d: 'A dungeon lies beneath. Pick your way through its rooms: fights, traps, treasure and shrines, with the boss of this land at the bottom. Recommended from level 6.', a: 'Enter the dungeon', cd: 60 },
+    settlement: { n: 'Village Inn', d: 'Wayfarers gather here. Rest at the inn, hear rumours of hidden treasure, take a bounty from the board or trade.', a: 'Enter', cd: 0 },
+    mine: { n: 'Old Mine', d: 'Tunnels full of iron ore and the odd gem, and things that live in the dark.', a: 'Delve the mine', cd: 15 },
+    watchtower: { n: 'Watchtower', d: 'Climb to the top to chart the land around you and spot hidden treasure from afar.', a: 'Climb the tower', cd: 30 }
   };
 
   /* ---------- status line ---------- */
@@ -70,7 +73,7 @@ WF.World = (() => {
     WF.Carto.load(p);
     WF.Biome.enter(p); stat();
     WF.Fog.reveal(p, !first && noWalk); placeIcons(p);
-    loadPlaces(); discover();
+    loadPlaces(); discover(); if (WF.Treasure) WF.Treasure.update(p); if (WF.Life) WF.Life.moved(p);
     if (!lastSp || first || U.hav(lastSp[0], lastSp[1], p[0], p[1]) > 40) { lastSp = p; spawn(); }
     else practiceFoe(Math.floor(Date.now() / (W().spawnWindowMin * 60e3)));
     ranges();
@@ -126,6 +129,9 @@ WF.World = (() => {
   /* ---------- places from OpenStreetMap ---------- */
   function kind(t) {
     if (t.amenity === 'place_of_worship') return 'shrine';
+    if (/^(mineshaft|adit)$/.test(t.man_made) || t.landuse === 'quarry' || t.natural === 'cave_entrance' || /^(mine|quarry)$/.test(t.historic)) return 'mine';
+    if (/^(tower|water_tower|lighthouse|windmill)$/.test(t.man_made) || /^(castle|tower|city_gate)$/.test(t.historic)) return 'watchtower';
+    if (/^(pub|townhall|community_centre)$/.test(t.amenity) || /^(hotel|guest_house|hostel)$/.test(t.tourism) || /^(village|hamlet)$/.test(t.place)) return 'settlement';
     if (t.historic) return 'ruins';
     if (t.leisure === 'park' || t.natural === 'wood' || t.landuse === 'forest') return 'forest';
     if (t.natural === 'water') return 'lake';
@@ -134,7 +140,7 @@ WF.World = (() => {
   }
   async function fetchOsm(la, lo) {
     const a = `(around:${W().placeQueryRadius},${la},${lo})`;
-    const q = `[out:json][timeout:25];(nwr["amenity"="place_of_worship"]${a};nwr["historic"]["name"]${a};nwr["leisure"="park"]${a};nwr["natural"="wood"]${a};nwr["landuse"="forest"]${a};nwr["natural"="water"]${a};nwr["amenity"="marketplace"]${a};nwr["shop"]["name"]${a};);out center 300;`;
+    const q = `[out:json][timeout:25];(nwr["amenity"="place_of_worship"]${a};nwr["historic"]["name"]${a};nwr["leisure"="park"]${a};nwr["natural"="wood"]${a};nwr["landuse"="forest"]${a};nwr["natural"="water"]${a};nwr["amenity"="marketplace"]${a};nwr["shop"]["name"]${a};nwr["amenity"~"^(pub|townhall|community_centre)$"]${a};nwr["tourism"~"^(hotel|guest_house|hostel)$"]${a};node["place"~"^(village|hamlet)$"]${a};nwr["landuse"="quarry"]${a};nwr["man_made"~"^(mineshaft|adit|tower|water_tower|lighthouse|windmill)$"]${a};nwr["natural"="cave_entrance"]${a};);out center 400;`;
     for (const u of ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter']) {
       try {
         const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 20000);
@@ -149,7 +155,7 @@ WF.World = (() => {
     const all = [];
     for (const e of els) { const t = e.tags || {}, k = kind(t); if (!k) continue; const lat = e.lat ?? e.center?.lat, lon = e.lon ?? e.center?.lon; if (lat == null) continue; all.push({ id: e.type[0] + e.id, k, lat, lon, nm: String(t.name || '').slice(0, 60), d: U.hav(la, lo, lat, lon) }); }
     all.sort((a, b) => a.d - b.d);
-    const cap = { trader: 6, shrine: 8, forest: 10, lake: 10, ruins: 6 }, cnt = {}, out = [];
+    const cap = { trader: 6, shrine: 8, forest: 10, lake: 10, ruins: 6, settlement: 4, mine: 3, watchtower: 4 }, cnt = {}, out = [];
     for (const p of all) { if ((cnt[p.k] || 0) >= cap[p.k]) continue; if (out.some(q => U.hav(q.lat, q.lon, p.lat, p.lon) < 70)) continue; cnt[p.k] = (cnt[p.k] || 0) + 1; out.push({ id: p.id, k: p.k, lat: p.lat, lon: p.lon, nm: p.nm }); }
     return out;
   }
@@ -269,7 +275,7 @@ WF.World = (() => {
   function onBattleEnd(b) {
     const s = S();
     if (b.over === 'win' || b.over === 'next') for (const q of b.q) if (q.id) { s.dead[q.id] = 1; const m = mons.get(q.id); if (m) { monLayer.removeLayer(m.mk); mons.delete(q.id); } }
-    if (b.over === 'win' && b.opts.dungeon) toast('The dungeon is cleared!');
+    if (b.opts.delve) WF.Delve.after(b);
     spawn();
   }
 
@@ -302,14 +308,8 @@ WF.World = (() => {
       }
     }
     else if (p.k === 'trader') { s.hp = st.hp; s.sta = st.sta; WF.Screens.trader(p); }
-    else if (p.k === 'ruins') {
-      const bid = WF.Biome.at(p.lat, p.lon), B = WF.BIOMES[bid];
-      const pool = Object.keys(B.spawns).filter(k => { const M = WF.MONSTERS[k]; return !(M.tiers || []).length && M.minL <= Math.max(s.lvl, 2) && (!M.night || U.isNight() || B.undeadByDay); });
-      const boss = B.boss, specs = [];
-      for (let i = 0; i < WF.DUNGEON.rooms; i++) specs.push({ key: U.pick(pool.length ? pool : ['bandit']), lvl: s.lvl, tier: 'normal' });
-      specs.push({ key: boss, lvl: Math.max(WF.MONSTERS[boss].minL, s.lvl), tier: 'boss' });
-      fight(specs, { dungeon: 1, place: p.id, biome: bid });
-    }
+    else if (p.k === 'ruins') WF.Delve.start(p);
+    else WF.Places.use(p);
     WF.UI.hud(); WF.UI.save();
   }
 
@@ -325,6 +325,7 @@ WF.World = (() => {
     init(); startGps();
     setInterval(demoTick, 100);
     setInterval(tick, 30000);
+    if (WF.Life) WF.Life.start(); if (WF.Delve) WF.Delve.resume();
     document.body.classList.toggle('night', U.isNight());
     document.addEventListener('visibilitychange', () => { if (document.hidden) WF.UI.save(true); else tick(); });
     window.addEventListener('pagehide', () => WF.UI.save(true));
@@ -333,5 +334,7 @@ WF.World = (() => {
   function setFog(v) { WF.Fog.setOn(v); for (const p of places) if (p.mk) p.mk.setIcon(placeIcon(p)); ranges(); WF.UI.save(); }
   function setPractice(on) { S().practice = on; if (!on) for (const [id, m] of mons) if (id.startsWith('nr_')) { monLayer.removeLayer(m.mk); mons.delete(id); } spawn(); WF.UI.save(); }
   function setMapStyle(st) { S().mapStyle = st; WF.Carto.setStyle(st, pos); WF.UI.save(); }
-  return { boot, startGps, startDemo, isDemo: () => demo, onBattleEnd, fight, PT, setMapStyle, setPractice, setFog, refreshHero };
+  /* for the other world modules (life, treasure, places, delve) */
+  const api = { mons, setPos: p => setPos(p), map: () => map, pos: () => pos, places: () => places, monLayer: () => monLayer, ranges, addMon, spawnPick, placeIcons };
+  return { boot, startGps, startDemo, isDemo: () => demo, onBattleEnd, fight, PT, setMapStyle, setPractice, setFog, refreshHero, api };
 })();

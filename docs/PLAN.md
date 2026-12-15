@@ -117,3 +117,13 @@ Browsertest (Playwright, 390×844 en 360×640): karakter maken, kaart, monster a
 - Retrain: alle punten terug voor 25 goud × level.
 - Save v4: bestaande helden krijgen al hun punten terug; callings van wapens die ze al hebben, blijven open.
 - Balans (sim, verstandige verdeling): normaal 3–6 rondes (level 1–10) tot 2–3,5 (level 20–30); elite 5–15; boss 10–30.
+
+## Update: een levende wereld (Phase 2)
+- **Iron Peaks** (5e biome): steengroeves, kale rots en winkel- en stadscentra (`landuse=retail/commercial`). Nieuw: Rust Golem, Crag Bat; boss Mountain Giant. De Green Marches krijgen een eigen boss: de Bandit Warlord. Nieuwe materialen: Iron Ore, Rough Gem.
+- **Nieuwe plekken** (`js/world/places.js`):
+  - **Village Inn** (cafés, hotels, buurthuizen, dorpen): rusten, geruchten die een verborgen schat markeren, prikbord met dagelijkse bounty, handel.
+  - **Old Mine** (groeves, mijnschachten, grotten): erts, kolen, edelstenen; 30% kans op een monster.
+  - **Watchtower** (torens, watertorens, vuurtorens, molens, kastelen): onthult 350 m fog of war en markeert schatten.
+- **Verborgen schatten** (`js/world/treasure.js`): elke dag nieuwe caches, alleen in gebied dat nog in de fog of war ligt. Ze glinsteren als je dichtbij komt; 12% kans op een bewaker.
+- **Leven op de kaart** (`js/world/life.js`): monsters zwerven rond hun hol; jagers (beesten, mensachtigen, ondoden, elites) komen op je af binnen 70 m ("!"). Een rondreizende karavaan met zeldzame waren in ongeveer de helft van de halve uren. Sfeerdeeltjes per biome en dag/nacht; uit bij "minder beweging".
+- **Kerkertochten** (`js/world/delve.js`): ruïnes hebben 4 kamers met elk 2 deuren (gevecht, elite, schat of mimic, val, schrijn) en dan de boss. Je kunt tussen kamers vertrekken; na herladen ga je verder waar je was.

@@ -1,7 +1,7 @@
 /* Rule tests for the combat engine, items and saving. Run: node tests/engine-tests.js */
 const fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('assert');
 const mem = {}; globalThis.localStorage = { getItem: k => k in mem ? mem[k] : null, setItem: (k, v) => { mem[k] = String(v); }, removeItem: k => { delete mem[k]; } };
-for (const f of ['core/ns', 'data/config', 'data/stats', 'data/items', 'data/classes', 'data/quests', 'data/monsters', 'engine/character', 'engine/items', 'engine/combat', 'engine/save'])
+for (const f of ['core/ns', 'data/config', 'data/stats', 'data/items', 'data/classes', 'data/quests', 'data/monsters', 'engine/character', 'engine/items', 'engine/combat', 'engine/save', 'data/biomes', 'world/places', 'world/treasure', 'world/delve'])
   vm.runInThisContext(fs.readFileSync(path.join(__dirname, '..', 'js', f + '.js'), 'utf8'), { filename: f });
 let n = 0; const t = (name, fn) => { fn(); n++; console.log('ok  ' + name); };
 const seq = vals => { let i = 0; WF.util._rng = () => vals[Math.min(i++, vals.length - 1)]; };
@@ -120,4 +120,33 @@ t('a battle survives a reload (state is plain JSON)', () => {
   WF.Save.write(S); const R = WF.Save.read(); assert.strictEqual(R.battle.round, S.battle.round); WF.Combat.act(R.battle, R, { type: 'attack' });
 });
 t('level cap 30', () => { const S = fresh('guardian', 29); WF.Char.gainXp(S, 1e9); assert.strictEqual(S.lvl, 30); });
+t('five biomes; every spawn and boss exists, Iron Peaks has its own creatures', () => {
+  assert.strictEqual(WF.BIOME_ORDER.length, 5); assert.ok(WF.BIOMES.peaks.spawns.rust_golem && WF.BIOMES.peaks.spawns.crag_bat);
+  for (const b of WF.BIOME_ORDER) { for (const k in WF.BIOMES[b].spawns) assert.ok(WF.MONSTERS[k], k); assert.strictEqual(WF.MONSTERS[WF.BIOMES[b].boss].tiers[0], 'boss'); }
+  assert.notStrictEqual(WF.BIOMES.marches.boss, WF.BIOMES.peaks.boss);
+});
+t('bounties: one per village per day, progress on the right kills, paid once', () => {
+  const S = WF.Char.create('N', {}); S.lvl = 3; const p = { id: 'v1' };
+  const b = WF.Places.bountyFor(S, p, 'marches', false); assert.deepStrictEqual(WF.Places.bountyFor(S, p, 'marches', false), b);
+  assert.ok(WF.Places.accept(S, b).ok); assert.ok(!WF.Places.accept(S, b).ok);
+  WF.Places.kill(S, 'not_this'); assert.strictEqual(S.bounty.p, 0);
+  for (let i = 0; i < b.goal; i++) WF.Places.kill(S, b.key); assert.ok(S.bounty.done);
+  const g = S.gold, r = WF.Places.claim(S); assert.ok(r.ok); assert.strictEqual(S.gold, g + b.gold); assert.ok(!WF.Places.accept(S, b).ok);
+});
+t('delve: two different doors per room, the same for everyone that day', () => {
+  const d = { place: 'r1', day: '2026-12-15', room: 0 };
+  for (let i = 0; i < 4; i++) { d.room = i; const [a, b] = WF.Delve.doors(d, 10); assert.notStrictEqual(a, b); assert.deepStrictEqual(WF.Delve.doors(d, 10), [a, b]); }
+  for (let i = 0; i < 40; i++) { d.place = 'r' + i; assert.ok(!WF.Delve.doors(d, 2).includes('elite')); }
+});
+t('delve rooms: shrines heal, traps hurt but never kill, chests pay out', () => {
+  const S = WF.Char.create('N', {}); const st = WF.Char.stats(S), d = { biome: 'marches', found: 0 };
+  S.hp = 10; WF.Delve.resolve(S, d, 'shrine'); assert.ok(S.hp > 10);
+  seq([.99, .5]); S.hp = 3; WF.Delve.resolve(S, d, 'trap'); assert.ok(S.hp >= 1); WF.util._rng = null;
+  seq([.9, .5, .5, .5, .5, .5, .5, .5, .9, .9]); const g = S.gold; const r = WF.Delve.resolve(S, d, 'chest'); WF.util._rng = null; assert.ok(!r.fight); assert.ok(S.gold > g);
+});
+t('treasure caches are deterministic per day and place', () => {
+  const a = WF.Treasure.around([52.09, 5.12]), b = WF.Treasure.around([52.09, 5.12]);
+  assert.deepStrictEqual(a, b); assert.ok(a.length > 3 && a.length < 25);
+});
+
 console.log(`\n${n} tests passed`);

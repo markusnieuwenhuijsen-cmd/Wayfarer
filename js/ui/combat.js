@@ -174,7 +174,7 @@ WF.BattleUI = (() => {
   function finish() {
     const b = B(), s = S();
     $('#battle').hidden = true; $('#result').hidden = true;
-    if (b.won) { WF.UI.qAdd('kill', b.won.length); for (const k of b.won) for (const q of WF.Char.storyKill(s, k)) WF.UI.toast(`Calling quest complete: ${q.n}. Claim your reward in Quests.`); }
+    if (b.won) { WF.UI.qAdd('kill', b.won.length); for (const k of b.won) for (const q of WF.Char.storyKill(s, k)) WF.UI.toast(`Calling quest complete: ${q.n}. Claim your reward in Quests.`); for (const k of b.won) if (WF.Places.kill(s, k)) WF.UI.toast('Bounty complete! Claim your reward in Quests.'); }
     s.battle = null; WF.World.onBattleEnd(b);
     WF.UI.hud(); WF.UI.save(true);
   }

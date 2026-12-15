@@ -10,7 +10,7 @@ WF.BIOMES = {
     map: { field: 1, pitch: .5 }, chance: 50, eliteMult: 1,
     spawns: { goblin_scout: 3, goblin_raider: 2, bandit: 3, wolf: 2, boar: 2, orc: 1.2, bear: .4, cultist: .3, direwolf: .3, stone_guardian: .3 },
     gather: [['herb', 1, 1, 3], ['bloodroot', .15, 1, 1]], loot: [['herb', .25, 1, 1], ['scrap', .2, 1, 1]],
-    boss: 'mountain_giant', places: 'More traders and villages.'
+    boss: 'bandit_warlord', places: 'More traders and villages.'
   },
   elderwoods: {
     n: 'The Elderwoods', short: 'Elderwoods', color: '#5f8a45', tint: 'rgba(70,120,60,.26)',
@@ -37,4 +37,12 @@ WF.BIOMES = {
     boss: 'ancient_drake', places: 'Ruins hold more treasure. Undead by day.'
   }
 };
-WF.BIOME_ORDER = ['marches', 'elderwoods', 'marshes', 'ashen'];
+WF.BIOMES.peaks = {
+  n: 'The Iron Peaks', short: 'Iron Peaks', color: '#8a93a3', tint: 'rgba(120,132,155,.24)',
+  d: 'Stone heights: quarries, bare rock and the stone hearts of towns. Golems, trolls and orc warbands hold the passes.',
+  map: { stone: 1.25 }, chance: 12, eliteMult: 1.3,
+  spawns: { rust_golem: 2.5, crag_bat: 2.5, orc: 2, goblin_raider: 2, cave_troll: .9, stone_guardian: .8, bandit: .6, wolf: .6 },
+  gather: [['ore', .7, 1, 2], ['scrap', .4, 1, 1]], loot: [['ore', .25, 1, 1], ['scrap', .2, 1, 1]],
+  boss: 'mountain_giant', places: 'More mines and watchtowers. Ore for the smiths.'
+};
+WF.BIOME_ORDER = ['marches', 'elderwoods', 'marshes', 'ashen', 'peaks'];

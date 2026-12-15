@@ -96,5 +96,11 @@ WF.Fog = (() => {
     return false;
   }
   function setOn(v) { S().fogOff = !v; draw(); }
-  return { init, reveal, revealed, draw, setOn, count: () => S().fogN || 0 };
+  /* chart a whole circle at once (watchtowers); returns the number of new areas */
+  function revealArea(c, rm) {
+    const s = S(), na = Math.ceil(rm / 30), nb = Math.ceil(rm / 31), a0 = Math.floor(c[0] / CL), b0 = Math.floor(c[1] / CO); let n = 0;
+    for (let i = -na; i <= na; i++) for (let j = -nb; j <= nb; j++) { const k = (a0 + i) + '_' + (b0 + j), [x, y] = center(k); if (s.fog[k] || U.hav(c[0], c[1], x, y) > rm) continue; s.fog[k] = 1; n++; }
+    s.fogN = (s.fogN || 0) + n; if (on()) redraw(); return n;
+  }
+  return { init, reveal, revealed, revealArea, draw, setOn, count: () => S().fogN || 0 };
 })();
