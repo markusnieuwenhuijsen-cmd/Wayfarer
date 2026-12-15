@@ -123,3 +123,47 @@ WF.ART.bottle = (k, size = 40) => {
     <path d="${S.cork}" fill="#a8855a" stroke="#2a1d0e" stroke-width="1.4"/>${S.gold ? '<path d="M14 10h12" stroke="#c9a253" stroke-width="2.4"/>' : ''}
     ${S.cross ? '<path d="M20 25v8M17 28h6" stroke="#fff8d0" stroke-width="1.8" stroke-linecap="round"/>' : ''}${S.fuse ? '<path d="M20 6q2-4 6-3" stroke="#5a3d22" stroke-width="1.4" fill="none"/><circle class="spark" cx="26" cy="3" r="1.8" fill="#ffd36a"/>' : ''}</svg>`;
 };
+
+/* Gear art: full-colour item pictures for slots, loot and shops. Material and rarity show in the drawing. */
+WF.ART.gear = (it, size = 40) => {
+  const I = WF.Items.info(it.base), k = it.base === 'totem' ? 'totem' : I.icon, wt = I.wt || I.mat;
+  const RG = { uncommon: '#5fd07a', rare: '#5aaaf8', epic: '#c48aff' }[it.r], gold = it.r === 'rare' || it.r === 'epic';
+  const O = 'stroke="#2a1d0e" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"';
+  const p = (d, c, extra = '') => `<path d="${d}" fill="${c}" ${O} ${extra}/>`;
+  const ln = (d, c, w = 2, op = 1) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" opacity="${op}"/>`;
+  const thick = (d, c, w) => ln(d, '#2a1d0e', w + 2.4) + ln(d, c, w);
+  const STEEL = '#c4ccd4', STEELD = '#6a7480', WOOD = '#8a5a2b', LEATH = '#9a6a3a', TRIM = gold ? '#e8c877' : '#9aa3ab';
+  const CLOTH = { common: '#a89a7a', uncommon: '#5f8a4a', rare: '#4a6aa8', epic: '#7a4aa8' }[it.r] || '#a89a7a';
+  const MAT = wt === 'plate' ? STEEL : wt === 'leather' ? LEATH : CLOTH, MATD = wt === 'plate' ? STEELD : '#00000033';
+  const gem = (x, y, r = 2.6) => RG ? `<circle cx="${x}" cy="${y}" r="${r}" fill="${RG}" stroke="#2a1d0e" stroke-width="1.1"/><circle cx="${x - r / 3}" cy="${y - r / 3}" r="${r / 3}" fill="#fff" opacity=".8"/>` : '';
+  const D = {
+    sword: () => p('M31 4L36 9L16 29L11 24Z', STEEL) + ln('M33.5 6.5L13.5 26.5', '#fff', 1.2, .7) + thick('M8 21L19 32', TRIM, 3) + thick('M12 28L6 34', LEATH, 3.4) + `<circle cx="5" cy="35" r="2.6" fill="${TRIM}" ${O}/>` + gem(13.5, 26.5, 2.2),
+    greatsword: () => p('M34 2L38 6L15 29L11 25Z', STEEL) + ln('M36 4L13 27', '#fff', 1.2, .7) + thick('M7 21L19 33', TRIM, 3.4) + thick('M12 30L5 37', LEATH, 3.6) + gem(13, 27, 2.4),
+    axe: () => thick('M9 35L29 9', WOOD, 3.4) + p('M22 7Q31 1 37 11Q35 21 27 20L25 15L23 12Z', STEEL) + ln('M31 4Q37 9 34 18', '#fff', 1.3, .7) + gem(26, 13),
+    greataxe: () => thick('M7 37L31 7', WOOD, 3.6) + p('M26 4Q36 -1 38 11Q32 12 28 10Z', STEEL) + p('M22 9Q14 2 26 3Z', STEEL) + p('M24 14Q30 22 38 18Q33 9 28 10Z', STEEL) + gem(27, 9),
+    mace: () => thick('M8 34L24 18', WOOD, 3.4) + `<circle cx="27" cy="14" r="7" fill="${STEEL}" ${O}/>` + p('M27 4l2 3h-4zM37 14l-3 2v-4zM27 24l-2-3h4zM17 14l3-2v4z', STEELD) + `<circle cx="25" cy="12" r="2" fill="#fff" opacity=".6"/>` + gem(27, 14, 2),
+    hammer: () => thick('M9 35L25 15', WOOD, 3.4) + p('M19 5L35 18L29 25L13 12Z', STEEL) + ln('M21 7L33 17', '#fff', 1.3, .6) + p('M16 9L13 12L19 17L22 14Z', TRIM) + gem(24, 15),
+    dagger: () => p('M29 7L33 11L19 25L15 21Z', STEEL) + ln('M31 9L17 23', '#fff', 1.1, .7) + thick('M12 18L22 28', TRIM, 2.8) + thick('M16 24L10 30', LEATH, 3) + `<circle cx="9" cy="31" r="2.2" fill="${TRIM}" ${O}/>` + gem(17, 23, 1.8),
+    bow: () => thick('M13 3Q40 20 13 37', WOOD, 3.4) + ln('M13 3L13 37', '#efe3c6', 1.1) + thick('M5 20L33 20', '#8a6a3a', 1.6) + p('M33 20l-5-3v6z', STEEL) + p('M5 20l-3-3h5l2 3-2 3H2z', '#c8584a') + (gold ? `<path d="M22 11l3 2M22 29l3-2" stroke="${TRIM}" stroke-width="2.4"/>` : '') + gem(25, 20, 2),
+    crossbow: () => thick('M20 9L20 37', WOOD, 4.4) + thick('M5 15Q20 5 35 15', STEEL, 2.6) + ln('M5 15L20 21L35 15', '#efe3c6', 1.1) + thick('M20 3L20 24', '#8a6a3a', 1.4) + p('M20 3l-3 4h6z', STEEL) + gem(20, 30, 2.2),
+    staff: () => thick('M9 37L27 11', WOOD, 3.4) + ln('M24 9Q22 4 27 3M32 13Q36 12 36 7', '#6b4a2b', 2) + `<circle cx="30" cy="8" r="5.4" fill="${RG || '#7ab8ff'}" ${O}/><circle cx="28.4" cy="6.4" r="1.8" fill="#fff" opacity=".85"/><circle cx="30" cy="8" r="10" fill="${RG || '#7ab8ff'}" opacity=".18"/>`,
+    wand: () => thick('M11 31L27 15', WOOD, 3) + thick('M11 31L15 27', TRIM, 3) + p('M29 6l1.6 4.4 4.4 1.6-4.4 1.6L29 18l-1.6-4.4-4.4-1.6 4.4-1.6z', RG || '#ffe9a0') + `<circle cx="29" cy="12" r="8" fill="${RG || '#ffe9a0'}" opacity=".2"/>`,
+    totem: () => thick('M20 14L20 37', WOOD, 4) + p('M12 4h16v12H12z', '#7a5a2b') + `<circle cx="16.5" cy="9" r="1.8" fill="${RG || '#9fd87a'}"/><circle cx="23.5" cy="9" r="1.8" fill="${RG || '#9fd87a'}"/>` + ln('M16 13h8', '#2a1d0e', 1.4) + p('M10 6l2-3v4zM30 6l-2-3v4z', '#5f8a3e') + ln('M14 22Q20 25 26 22', '#5f8a3e', 2),
+    shield: () => p('M20 3L35 8V19Q35 30 20 37Q5 30 5 19V8Z', gold ? '#2f5aa8' : WOOD) + p('M20 7L31 11V19Q31 27 20 33Q9 27 9 19V11Z', gold ? '#3c6fc0' : '#a8743a', 'stroke-width="0"') + ln('M20 3L35 8V19Q35 30 20 37Q5 30 5 19V8Z', TRIM, 2.2) + `<circle cx="20" cy="19" r="4.2" fill="${TRIM}" ${O}/>` + gem(20, 19, 2) + ln('M9 11L14 9', '#fff', 1.4, .6),
+    helm: () => wt === 'plate' ? p('M8 26V18Q8 6 20 5Q32 6 32 18V26H24V20H16V26Z', STEEL) + p('M10 17H30V21H10Z', '#1a1f26') + ln('M20 5V16', STEELD, 1.4) + ln('M12 12Q14 8 18 7', '#fff', 1.4, .7) + (gold ? ln('M8 24H32', TRIM, 2) : '') + gem(20, 9, 2) + p('M20 5Q22 0 27 1Q24 3 22 6Z', RG || '#c8584a')
+      : wt === 'leather' ? p('M8 25Q8 8 20 8Q32 8 32 25Z', LEATH) + p('M5 24H35V28H5Z', '#5a3d22') + `<path d="M20 9V24M12 13Q16 10 20 10" stroke="#e8c8a0" stroke-width="1" stroke-dasharray="2 2" fill="none"/>` + ln('M11 19Q12 13 16 11', '#fff', 1.3, .4) + gem(20, 26, 1.8)
+      : p('M6 34Q5 10 20 4Q35 10 34 34Z', CLOTH) + `<ellipse cx="20" cy="23" rx="7.5" ry="9" fill="#1a120a"/>` + ln('M10 14Q14 8 20 6', '#fff', 1.3, .4) + ln('M7 34Q20 30 33 34', TRIM, 1.6) + gem(20, 34, 2.2),
+    crown: () => p('M6 30L8 12L14 20L20 8L26 20L32 12L34 30Z', '#e8c877') + p('M6 30H34V35H6Z', '#c9a253') + `<circle cx="20" cy="26" r="2.6" fill="#c8584a" ${O}/><circle cx="12" cy="27" r="1.8" fill="#5aaaf8"/><circle cx="28" cy="27" r="1.8" fill="#5fd07a"/>`,
+    chest: () => p('M11 6L20 9L29 6L35 12L31 18V35H9V18L5 12Z', MAT) + (wt === 'plate' ? p('M5 12Q7 4 14 6L13 14Z', STEEL) + p('M35 12Q33 4 26 6L27 14Z', STEEL) + ln('M20 10V33M12 22H28', MATD, 1.2) + ln('M12 18Q13 12 17 11', '#fff', 1.4, .6)
+      : wt === 'leather' ? ln('M20 10V34', '#5a3d22', 1.4) + `<path d="M11 18V33M29 18V33" stroke="#e8c8a0" stroke-width="1" stroke-dasharray="2 2"/>` + p('M9 26H31V29H9Z', '#5a3d22')
+      : p('M16 8L20 15L24 8Z', '#e9dcbc') + ln('M9 26Q20 30 31 26', TRIM, 2) + ln('M13 20Q12 28 12 34M27 20Q28 28 28 34', '#00000044', 1.2)) + (gold ? ln('M9 35H31', TRIM, 2.4) : '') + gem(20, 20),
+    legs: () => p('M10 5H30L32 36H23L20 17L17 36H8Z', MAT) + p('M10 5H30V10H10Z', wt === 'plate' ? STEELD : '#5a3d22') + (wt === 'plate' ? p('M10 22h8v5h-8zM22 22h8v5h-8z', STEEL) + ln('M12 12V20M28 12V20', '#fff', 1.2, .5) : ln('M14 13V33M26 13V33', '#00000033', 1.2)) + gem(20, 7.5, 1.8),
+    glove: () => p('M10 36V20L7 14L10 12L13 16V6Q13 4 15 4Q17 4 17 6V14V4Q17 2 19 2Q21 2 21 4V14V5Q21 3 23 3Q25 3 25 5V15V8Q25 6 27 6Q29 6 29 8V24L26 36Z', MAT) + p('M10 30H27V36H10Z', wt === 'plate' ? STEELD : '#5a3d22') + (gold ? ln('M10 30H27', TRIM, 2) : '') + gem(18.5, 23),
+    boot: () => p('M11 3H24V22L34 27Q36 29 35 33H8V24Z', MAT) + p('M8 31H35V35H8Z', '#3b2a16') + p('M11 3H24V8H11Z', wt === 'plate' ? STEELD : '#5a3d22') + (wt === 'plate' ? ln('M13 12V20', '#fff', 1.3, .5) : `<path d="M14 11H21M14 15H21M14 19H21" stroke="#e8c8a0" stroke-width="1"/>`) + gem(17.5, 5.5, 1.8),
+    cloak: () => p('M13 4H27L31 12L36 36Q20 39 4 36L9 12Z', CLOTH) + p('M13 4H27L29 9Q20 12 11 9Z', '#00000033', 'stroke-width="0"') + ln('M14 14Q12 26 11 35M26 14Q28 26 29 35M20 13V37', '#00000033', 1.3) + `<circle cx="20" cy="8" r="3.4" fill="${TRIM}" ${O}/>` + gem(20, 8, 1.8),
+    amulet: () => ln('M8 3Q20 22 32 3', TRIM, 1.6) + `<path d="M8 3Q20 22 32 3" fill="none" stroke="#2a1d0e" stroke-width=".6" stroke-dasharray="1 2"/>` + p('M20 17L28 25L20 37L12 25Z', '#e8c877') + `<circle cx="20" cy="26" r="4.4" fill="${RG || '#c8584a'}" ${O}/><circle cx="18.6" cy="24.6" r="1.4" fill="#fff" opacity=".85"/>`,
+    ring: () => `<ellipse cx="20" cy="25" rx="11" ry="10" fill="none" stroke="#2a1d0e" stroke-width="6.4"/><ellipse cx="20" cy="25" rx="11" ry="10" fill="none" stroke="#e8c877" stroke-width="3.6"/>` + ln('M11 21Q13 17 17 16', '#fff', 1.2, .8) + p('M14 13L20 5L26 13L20 17Z', RG || '#c8584a') + ln('M17 11L20 7', '#fff', 1.2, .8)
+  };
+  const body = (D[k] || D.ring)();
+  return `<svg class="gear" viewBox="0 0 40 40" width="${size}" height="${size}" aria-hidden="true"><ellipse cx="20" cy="37.5" rx="12" ry="2" fill="#0003"/>${body}</svg>`;
+};

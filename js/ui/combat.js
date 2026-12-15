@@ -279,7 +279,7 @@ WF.BattleUI = (() => {
     } else {
       const L = b.last, more = b.over === 'next', boss = b.E.tier === 'boss';
       const RN = { common: 'Common', uncommon: 'Uncommon', rare: 'Rare', epic: 'Epic' };
-      const loot = L.items.map((it, i) => `<button type="button" class="lc r-${it.r}" data-item="${it.uid}" style="--i:${i}"><span class="lc-in"><span class="lc-b" aria-hidden="true">${CREST.back}</span><span class="lc-f"><span class="lc-ico">${WF.ART.icon(WF.Items.info(it.base).icon, 30)}</span><b>${esc(it.n)}</b><small>${RN[it.r] || it.r} · Lv ${it.ilvl}</small></span></span></button>`).join('');
+      const loot = L.items.map((it, i) => `<button type="button" class="lc r-${it.r}" data-item="${it.uid}" style="--i:${i}"><span class="lc-in"><span class="lc-b" aria-hidden="true">${CREST.back}</span><span class="lc-f"><span class="lc-ico">${WF.ART.gear(it, 40)}</span><b>${esc(it.n)}</b><small>${RN[it.r] || it.r} · Lv ${it.ilvl}</small></span></span></button>`).join('');
       const chips = `<span class="chip xp"><i>XP</i><b data-n="${L.xp}">+0</b></span><span class="chip gp"><i class="coin"></i><b data-n="${L.gold}">+0</b></span>` +
         Object.entries(L.mats).map(([k, n]) => `<span class="chip mat"><i>${WF.ART.icon('pouch', 14)}</i><b>${WF.MATS[k].n} ×${n}</b></span>`).join('');
       R.innerHTML = `<div class="card parch frame vic${boss ? ' boss' : ''}"><div class="crest">${CREST.win}</div><h2>${boss ? 'Legendary victory!' : 'Victory'}</h2><div class="sub">${esc(b.E.n)} is defeated</div>

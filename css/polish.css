@@ -481,3 +481,7 @@ h4 .hi{width:22px;height:22px;flex:none;padding:3px;border-radius:50%;color:#f3e
 .attrs .at-int .aic{background:radial-gradient(circle at 35% 30%,#7a8ae0,#2a2a6a)}
 .attrs .at-vit .aic{background:radial-gradient(circle at 35% 30%,#d8a03a,#6a4a10)}
 @media (prefers-reduced-motion:reduce){.btl .bub,.btl .liq,.btl .spark{animation:none}}
+.slot .gear{width:46px!important;height:46px!important;margin-top:-4px;filter:drop-shadow(0 2px 2px #000a)!important}
+.slot.has .gear{animation:gear-in .3s ease-out}
+@keyframes gear-in{from{transform:scale(.7);opacity:0}}
+#sbody .row>span:first-child:has(.gear){background:radial-gradient(circle at 50% 40%,#3a2e22,#17120d 80%)}
