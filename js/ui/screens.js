@@ -34,16 +34,16 @@ WF.Screens = (() => {
     const book = Object.entries(WF.MONSTERS).map(([k, M]) => { const n = s.kills[k] || 0; return `<div class="${n ? '' : 'unk'}" data-beast="${k}" role="button" tabindex="0">${WF.SPRITES.monster(k, 64)}<b>${n ? M.n : '???'}</b><small>${n ? n + ' defeated' : (M.tiers || ['normal'])[0] === 'normal' ? 'Unknown' : 'Rare foe'}</small></div>`; }).join('');
     return [esc(s.name), `
       <div class="heroc"><div class="xpr" style="--p:${s.lvl >= WF.CONFIG.maxLevel ? 100 : Math.min(100, 100 * s.xp / WF.Char.need(s.lvl)).toFixed(1)}%"><div class="em">${WF.SPRITES.dollBust(s, 64)}</div></div><div><b style="font-family:var(--serif);color:var(--gold2)">${c.n} · level ${s.lvl}</b><small>${need}</small><small>${c.tag}</small></div></div>
-      <h4>Attributes${s.free ? ` · <span style="color:#a8321f">${s.free} point${s.free > 1 ? 's' : ''} to spend</span>` : ''}</h4>
+      <h4>${hi('crown')}Attributes${s.free ? ` · <span style="color:#a8321f">${s.free} point${s.free > 1 ? 's' : ''} to spend</span>` : ''}</h4>
       <p class="note">${WF.CONFIG.attrPointsPerLevel} points per level. Where you put them shapes your class: Strength for blades and hammers, Dexterity for bows and daggers, Intelligence for spells, Vitality for health.</p><div class="attrs">${attrs}</div>
-      <h4>Statistics</h4><div class="stats">${stats}</div>
+      <h4>${hi('stats')}Statistics</h4><div class="stats">${stats}</div>
       <p class="note"><small>Walked ${U.fmtM(s.walked)} · ${s.fogN || 0} areas charted · ${Object.keys(s.seen).length} places discovered · Strong: ${c.strong}. Weak: ${c.weak}.</small></p>
-      <h4>Biomes · ${Object.keys(s.biomesSeen || {}).length}/${WF.BIOME_ORDER.length}</h4><p class="note">${WF.BIOME_ORDER.map(b => `<span class="chip" style="${s.biomesSeen && s.biomesSeen[b] ? `background:${WF.BIOMES[b].color};color:#fff` : 'opacity:.5'}">${s.biomesSeen && s.biomesSeen[b] ? WF.BIOMES[b].short : '???'}</span>`).join(' ')}</p>
-      <h4 id="skillsH">Skills${s.sp ? ` · <span style="color:#a8321f">${s.sp} skill point${s.sp > 1 ? 's' : ''} to spend</span>` : ''}</h4>
+      <h4>${hi('globe')}Biomes · ${Object.keys(s.biomesSeen || {}).length}/${WF.BIOME_ORDER.length}</h4><p class="note">${WF.BIOME_ORDER.map(b => `<span class="chip" style="${s.biomesSeen && s.biomesSeen[b] ? `background:${WF.BIOMES[b].color};color:#fff` : 'opacity:.5'}">${s.biomesSeen && s.biomesSeen[b] ? WF.BIOMES[b].short : '???'}</span>`).join(' ')}</p>
+      <h4 id="skillsH">${hi('book')}Skills${s.sp ? ` · <span style="color:#a8321f">${s.sp} skill point${s.sp > 1 ? 's' : ''} to spend</span>` : ''}</h4>
       <p class="note">You earn 1 skill point per level. Spend it to learn a skill or to raise one you know, up to rank ${WF.Skills.MAX} (mastery). Ranks open fast, so you can master a favourite early. Stronger skills open at higher levels. You can only use the skills of the weapon in your hand.</p>${tree}
-      <h4 id="deedsH">Deeds · ${Object.keys(s.deeds || {}).length}/${WF.Deeds.list.length}</h4>${deeds(s)}
-      <h4>Retrain</h4><p class="note">Get back every attribute and skill point to spend again.</p><button type="button" data-retrain="1" ${s.gold >= WF.Char.retrainCost(s) ? '' : 'disabled'}>Retrain for ${WF.Char.retrainCost(s)} gold</button>
-      <h4>Bestiary · ${Object.keys(s.kills).length}/${Object.keys(WF.MONSTERS).length}</h4><div class="book">${book}</div>`];
+      <h4 id="deedsH">${hi('flag')}Deeds · ${Object.keys(s.deeds || {}).length}/${WF.Deeds.list.length}</h4>${deeds(s)}
+      <h4>${hi('anvil')}Retrain</h4><p class="note">Get back every attribute and skill point to spend again.</p><button type="button" data-retrain="1" ${s.gold >= WF.Char.retrainCost(s) ? '' : 'disabled'}>Retrain for ${WF.Char.retrainCost(s)} gold</button>
+      <h4>${hi('paw')}Bestiary · ${Object.keys(s.kills).length}/${Object.keys(WF.MONSTERS).length}</h4><div class="book">${book}</div>`];
   }
 
   /* ---------- bestiary page: what you know about a creature ---------- */
@@ -58,8 +58,8 @@ WF.Screens = (() => {
     const html = `${n ? '' : `<div class="beast-hero">${WF.SPRITES.monster(k, 170)}</div>`}
       <p class="note">${esc(M.d)}</p>
       <div class="row"><div class="grow"><b>${F.n}${tier !== 'normal' ? ' · ' + WF.CONFIG.tiers[tier].label : ''}</b><small>${lands.length ? 'Lives in: ' + lands.join(', ') : 'Wanders where it will'}${M.night ? ' · comes out at night' : ''}</small></div><b>${n}×</b></div>` +
-      (n ? `<h4>Weaknesses</h4><p class="note"><span style="color:#2f8a46">Weak to: ${list(weak)}</span><br>Resists: ${list(res)}<br>Immune to: ${list(imm)}</p><h4>Moves${n < 3 ? ' (defeat 3 to learn its rarer tricks)' : ''}</h4><ul class="moves">${moves}</ul>` : '<p class="note">Defeat one to learn its weaknesses and moves.</p>') +
-      (vars.length ? `<h4>Seen in other lands</h4><div class="vars">${vars.map(b => `<div>${WF.SPRITES.monster(k, 72, '', b)}<small>${WF.BIOMES[b].short}</small></div>`).join('')}</div>` : '');
+      (n ? `<h4>${hi('target')}Weaknesses</h4><p class="note"><span style="color:#2f8a46">Weak to: ${list(weak)}</span><br>Resists: ${list(res)}<br>Immune to: ${list(imm)}</p><h4>${hi('swords')}Moves${n < 3 ? ' (defeat 3 to learn its rarer tricks)' : ''}</h4><ul class="moves">${moves}</ul>` : '<p class="note">Defeat one to learn its weaknesses and moves.</p>') +
+      (vars.length ? `<h4>${hi('globe')}Seen in other lands</h4><div class="vars">${vars.map(b => `<div>${WF.SPRITES.monster(k, 72, '', b)}<small>${WF.BIOMES[b].short}</small></div>`).join('')}</div>` : '');
     dlg(n ? M.n : '???', html, [{ t: 'Close' }], n ? WF.SPRITES.monster(k, 72, '', home) : '', home);
   }
 
@@ -116,9 +116,9 @@ WF.Screens = (() => {
     const mats = Object.keys(WF.MATS).filter(k => s.inv[k]).map(k => `<div class="row"><div class="grow"><b>${WF.MATS[k].n} ×${s.inv[k]}</b><small>${WF.MATS[k].d}</small></div></div>`).join('') || '<p class="note">No materials yet.</p>';
     const C = WF.CLASSES[s.cls], src = s.eq.main || (s.eq.off && WF.CALLING[s.eq.off.base] ? s.eq.off : null);
     return ['Pack', `<div class="packhero"><i class="mote2" style="left:20%;top:70%"></i><i class="mote2" style="left:34%;top:60%;animation-delay:-2s"></i><i class="mote2" style="left:12%;top:50%;animation-delay:-3.6s"></i><span class="ph">${WF.SPRITES.dollFit(s, 120)}</span><div><b style="color:${C.color}">${C.n}</b><small>${src ? 'Calling from your ' + esc(src.n) : 'No weapon in hand. Equip one to take up a calling.'}</small></div></div>
-      <h4>Equipped</h4><div class="doll">${doll}</div>
-      <h4>Bag <span class="cap">${s.bag.length}/${WF.CONFIG.loot.bagSize}</span></h4><div class="bag">${bag}</div>
-      <h4>Potions</h4>${cons}<h4>Materials</h4>${mats}`];
+      <h4>${hi('shield')}Equipped</h4><div class="doll">${doll}</div>
+      <h4>${hi('bag')}Bag <span class="cap">${s.bag.length}/${WF.CONFIG.loot.bagSize}</span></h4><div class="bag">${bag}</div>
+      <h4>${hi('flask')}Potions</h4>${cons}<h4>${hi('gem')}Materials</h4>${mats}`];
   }
   function useOutside(k) {
     const s = S(), C = WF.CONSUMABLES[k], st = WF.Char.stats(s); if (!(s.inv[k] > 0) || C.battleOnly) return;
@@ -180,6 +180,9 @@ WF.Screens = (() => {
     swords: 'M4 4l10 10M14 14l2 4 2-2-4-2M20 4L10 14M10 14l-2 4-2-2 4-2', map: 'M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14',
     book: 'M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 21V5M8 7h7', boot: 'M7 3h6v9l6 3v4H5V3z', bell: 'M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4',
     coin: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M15 9h-4a2 2 0 0 0 0 4h2a2 2 0 0 1 0 4H9M12 7v2M12 17v2',
+    shield: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z', bag: 'M6 8h12l1 13H5zM9 8V6a3 3 0 0 1 6 0v2', flask: 'M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3M7 15h10',
+    stats: 'M4 20V10M10 20V4M16 20v-7M22 20H2', anvil: 'M3 9h14l-2 4H9l-1 3h6v4H6v-4h2l1-3H6z', paw: 'M12 14c-3 0-6 3-6 5s2 2 6 2 6 0 6-2-3-5-6-5zM6 10a2 2 0 1 0 0 .1M18 10a2 2 0 1 0 0 .1M9 6a2 2 0 1 0 0 .1M15 6a2 2 0 1 0 0 .1',
+    gem: 'M6 3h12l4 6-10 12L2 9zM2 9h20M9 3l3 6 3-6M12 9v12', globe: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18',
     eye: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 12m-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0', save: 'M5 3h11l3 3v15H5zM8 3v6h8V3M8 21v-7h8v7'
   };
   const hi = k => `<svg class="hi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${HI[k]}"/></svg>`;
@@ -240,7 +243,7 @@ WF.Screens = (() => {
     const junk = s.bag.filter(it => it.r === 'common' && !it.named), junkV = junk.reduce((a, it) => a + WF.Items.value(it), 0);
     const sellG = (junk.length > 1 ? `<div class="row"><div class="grow"><b>All common items (${junk.length})</b><small>Plain gear you probably don’t need.</small></div><button type="button" class="gold" data-selljunk="1">+${junkV} g</button></div>` : '') + s.bag.map(it => `<div class="row"><div class="grow"><b class="r-${it.r}">${esc(it.n)}</b><small>Lv ${it.ilvl}</small></div><button type="button" data-sellg="${it.uid}">+${WF.Items.value(it)} g</button></div>`).join('') || '<p class="note">No spare equipment.</p>';
     const sellM = Object.keys(WF.MATS).filter(k => s.inv[k]).map(k => `<div class="row"><div class="grow"><b>${WF.MATS[k].n} ×${s.inv[k]}</b></div><button type="button" data-sellm="${k}">+${WF.MATS[k].value} g</button></div>`).join('') || '<p class="note">No materials.</p>';
-    dlg(opt.title || 'Dwarven Trader', `<p><b>${s.gold} gold.</b> ${opt.rare ? 'Rare goods from distant lands, today only.' : 'Rest here costs nothing: your health is restored.'}</p><h4>Supplies</h4>${supplies}<h4>Wares of the day</h4>${gear}<h4>Sell equipment</h4>${sellG}<h4>Sell materials</h4>${sellM}`, [...(opt.rare ? [] : [{ t: 'Smithy', f: () => smithy(place) }]), { t: 'Leave' }], WF.SPRITES.place(opt.art || 'trader', 64));
+    dlg(opt.title || 'Dwarven Trader', `<p><b>${s.gold} gold.</b> ${opt.rare ? 'Rare goods from distant lands, today only.' : 'Rest here costs nothing: your health is restored.'}</p><h4>${hi('flask')}Supplies</h4>${supplies}<h4>${hi('coin')}Wares of the day</h4>${gear}<h4>${hi('coin')}Sell equipment</h4>${sellG}<h4>${hi('coin')}Sell materials</h4>${sellM}`, [...(opt.rare ? [] : [{ t: 'Smithy', f: () => smithy(place) }]), { t: 'Leave' }], WF.SPRITES.place(opt.art || 'trader', 64));
     $('#dbody').onclick = e => {
       const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
       if (d.buyc) { const p = WF.CONSUMABLES[d.buyc].value + s.lvl; if (s.gold >= p) { s.gold -= p; WF.Items.addInv(s, d.buyc, 1); } }
@@ -259,7 +262,7 @@ WF.Screens = (() => {
     const s = S(), eq = WF.SLOTS.map(sl => s.eq[sl.id] && [s.eq[sl.id], sl.id]).filter(Boolean), row = ([it, sl]) => `<div class="row smrow" data-sm="${it.uid}" role="button" tabindex="0"><span style="color:${rcol(it.r)}">${WF.ART.gear(it, 32)}</span><span class="grow"><b class="r-${it.r}">${esc(it.n)}</b><small>${sl ? WF.SLOTS.find(x => x.id === sl).n + ' · ' : ''}item level ${it.ilvl}</small></span><span class="chev">›</span></div>`;
     dlg('Smithy', `<p>The forge roars. <b>${s.gold} gold</b> · ${WF.MATS.ore.n} ${s.inv.ore || 0} · ${WF.MATS.scrap.n} ${s.inv.scrap || 0} · ${WF.MATS.gem.n} ${s.inv.gem || 0}</p>
       <p class="note">Upgrade raises an item one level (up to your level + 2). Reforge rolls new bonuses. Salvage breaks spare gear down into ore, scrap and sometimes gems. Mines and the Iron Peaks give ore.</p>
-      <h4>Equipped</h4>${eq.map(row).join('') || '<p class="note">Nothing equipped.</p>'}<h4>Pack</h4>${s.bag.map(it => row([it, null])).join('') || '<p class="note">Your pack is empty.</p>'}`,
+      <h4>${hi('shield')}Equipped</h4>${eq.map(row).join('') || '<p class="note">Nothing equipped.</p>'}<h4>${hi('bag')}Pack</h4>${s.bag.map(it => row([it, null])).join('') || '<p class="note">Your pack is empty.</p>'}`,
       [{ t: 'Leave' }], WF.SPRITES.place('mine', 64));
     $('#dbody').onclick = e => { const b = e.target.closest('[data-sm]'); if (b) smithItem(b.dataset.sm, place); };
   }
@@ -268,9 +271,9 @@ WF.Screens = (() => {
     const inBag = s.bag.includes(it), up = WF.Smith.canUpgrade(s, it), rf = WF.Smith.canReforge(s, it), uc = WF.Smith.upgradeCost(it);
     const next = WF.Smith.raise(U.clone(it)), diff = WF.Items.lines(next).map(([k, v], i) => { const o = WF.Items.lines(it)[i]; return o && o[1] !== v ? `${k} ${o[1]} → <b>${v}</b>` : ''; }).filter(Boolean).join(' · ');
     const y = WF.Smith.salvageYield(it);
-    const html = itemHtml(it) + `<h4>Upgrade to item level ${it.ilvl + 1}</h4><p class="note">${up.ok || up.cost ? `Cost: ${costText(uc)}.${diff ? '<br>' + diff : ''}` : up.why}${!up.ok && up.cost ? `<br><span style="color:#a8321f">${up.why}</span>` : ''}</p>` +
-      (it.r !== 'common' && !it.named ? `<h4>Reforge</h4><p class="note">New random bonus attributes. Cost: ${costText(WF.Smith.reforgeCost(it))}.${rf.ok ? '' : `<br><span style="color:#a8321f">${rf.why}</span>`}</p>` : '') +
-      (inBag ? `<h4>Salvage</h4><p class="note">Gives ${costText(y.out)}${y.shard ? `, ${y.shard} ${WF.MATS.shard.n}` : ''}${y.gem ? `, ${Math.round(y.gem * 100)}% chance of a gem` : ''}. The item is gone.</p>` : '');
+    const html = itemHtml(it) + `<h4>${hi('anvil')}Upgrade to item level ${it.ilvl + 1}</h4><p class="note">${up.ok || up.cost ? `Cost: ${costText(uc)}.${diff ? '<br>' + diff : ''}` : up.why}${!up.ok && up.cost ? `<br><span style="color:#a8321f">${up.why}</span>` : ''}</p>` +
+      (it.r !== 'common' && !it.named ? `<h4>${hi('anvil')}Reforge</h4><p class="note">New random bonus attributes. Cost: ${costText(WF.Smith.reforgeCost(it))}.${rf.ok ? '' : `<br><span style="color:#a8321f">${rf.why}</span>`}</p>` : '') +
+      (inBag ? `<h4>${hi('anvil')}Salvage</h4><p class="note">Gives ${costText(y.out)}${y.shard ? `, ${y.shard} ${WF.MATS.shard.n}` : ''}${y.gem ? `, ${Math.round(y.gem * 100)}% chance of a gem` : ''}. The item is gone.</p>` : '');
     const done = msg => { toast(msg); WF.UI.hud(); WF.UI.save(); WF.World.refreshHero && WF.World.refreshHero(); };
     const btns = [{ t: 'Upgrade', c: 'gold', dis: !up.ok, f: () => { const r = WF.Smith.upgrade(s, it); done(r.ok ? `${it.n} is now item level ${it.ilvl}.` : r.why); smithItem(uid, place); } }];
     if (it.r !== 'common' && !it.named) btns.push({ t: 'Reforge', dis: !rf.ok, f: () => { const r = WF.Smith.reforge(s, it); done(r.ok ? 'New bonuses forged.' : r.why); smithItem(uid, place); } });
