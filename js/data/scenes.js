@@ -56,9 +56,12 @@ WF.SCENES = (() => {
     let st = ''; for (let i = 0; i < 26; i++) st += `<circle cx="${(i * 151) % 400}" cy="${(i * 67) % 120}" r="${i % 4 ? .9 : 1.5}" fill="#fff" opacity="${.4 + (i % 3) * .2}"/>`;
     return `<rect width="400" height="260" fill="#0a1024" opacity=".58"/>${st}<circle cx="300" cy="46" r="15" fill="${blood ? '#d8322a' : '#f0ecd8'}" opacity=".95"/><circle cx="300" cy="46" r="34" fill="${blood ? '#d8322a' : '#f0ecd8'}" opacity=".12"/>`;
   }
+  let uid = 0;
   function html(kind, isNight, blood) {
     const k = S[kind] ? kind : 'marches';
-    return `<svg viewBox="0 0 400 260" preserveAspectRatio="xMidYMax slice" class="scene" aria-hidden="true">${S[k]()}${isNight && k !== 'dungeon' ? night(blood) : ''}</svg>`;
+    /* each copy gets its own gradient id: a copy inside a hidden dialog would otherwise blank the sky of every other copy */
+    const u = 'x' + (++uid);
+    return `<svg viewBox="0 0 400 260" preserveAspectRatio="xMidYMax slice" class="scene" aria-hidden="true">${S[k]().replace(/id="sk/g, `id="${u}sk`).replace(/url\(#sk/g, `url(#${u}sk`)}${isNight && k !== 'dungeon' ? night(blood) : ''}</svg>`;
   }
   return { html, kinds: Object.keys(S) };
 })();

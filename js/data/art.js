@@ -114,7 +114,7 @@ WF.ART.bottle = (k, size = 40) => {
     firebomb: { g: 'M20 10a13 13 0 1 1-0.1 0z', l: 'M7.2 25a13 13 0 0 0 25.6 0z', n: '', cork: 'M17 6h6v5h-6z', hl: 'M11 19q2-5 7-6', fuse: 1 }
   };
   const S = SH[k] || SH.potion;
-  const clip = `bclip${k}`;
+  const clip = `bclip${k}${WF.ART._b = (WF.ART._b || 0) + 1}`;
   return `<svg class="btl" viewBox="0 0 40 42" width="${size}" height="${size}" aria-hidden="true"><defs><clipPath id="${clip}"><path d="${S.g}"/></clipPath></defs>
     <ellipse cx="20" cy="39.5" rx="11" ry="2" fill="#0003"/>
     <g clip-path="url(#${clip})"><rect x="0" y="0" width="40" height="42" fill="${c}" opacity=".18"/><path class="liq" d="${S.l}" fill="${c}"/><path d="${S.l}" fill="#000" opacity=".18" transform="translate(0 4)"/>

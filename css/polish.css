@@ -485,3 +485,15 @@ h4 .hi{width:22px;height:22px;flex:none;padding:3px;border-radius:50%;color:#f3e
 .slot.has .gear{animation:gear-in .3s ease-out}
 @keyframes gear-in{from{transform:scale(.7);opacity:0}}
 #sbody .row>span:first-child:has(.gear){background:radial-gradient(circle at 50% 40%,#3a2e22,#17120d 80%)}
+
+/* ===== round 4: battle log and a fuller sky ===== */
+#scene{-webkit-mask-image:linear-gradient(transparent,#000 10%,#000 84%,transparent),linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(transparent,#000 10%,#000 84%,transparent),linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-composite:intersect}
+.bt-log:not(.info){gap:2px;padding:4px 2px}
+.bt-log:not(.info) p{position:relative;padding-left:16px;opacity:.55;transition:opacity .3s}
+.bt-log:not(.info) p:last-child{opacity:1;animation:log-in .3s ease-out}
+.bt-log:not(.info) p:nth-last-child(2){opacity:.78}
+.bt-log:not(.info) p::before{content:"";position:absolute;left:3px;top:.45em;width:6px;height:6px;transform:rotate(45deg);background:currentColor;opacity:.8}
+.bt-log .e::before{background:#e05a4a!important}
+.bt-log .g{text-shadow:0 0 8px #e8c87766}
+@keyframes log-in{from{opacity:0;transform:translateX(-8px)}}
+.bt-log.info{border:1px solid #c9a25355;background:linear-gradient(#2a1d0ecc,#1a120acc);padding:8px 10px}
