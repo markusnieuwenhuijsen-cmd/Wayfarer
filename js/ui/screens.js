@@ -153,7 +153,7 @@ WF.Screens = (() => {
     if (eqSlot) return dlg('Equipped', itemHtml(it), [{ t: 'Unequip', f: () => { const was = s.cls, r = WF.Items.unequip(s, eqSlot); if (!r.ok) toast(r.why || 'Cannot unequip.'); else callToast(was); closeDlg(); WF.UI.refresh(); } }, { t: 'Close' }], ic);
     const chk = WF.Items.canEquip(s, it), slots = WF.Items.slotsFor(s, it);
     const cmp = chk.ok ? slots.map(sl => compare(it, sl)).join('') : `<p class="note" style="color:#a8321f">${chk.why}</p>`;
-    const btns = chk.ok ? slots.map(sl => ({ t: slots.length > 1 ? 'Equip: ' + WF.SLOTS.find(x => x.id === sl).n : 'Equip', c: 'gold', f: () => { const was = s.cls, r = WF.Items.equip(s, it.uid, sl); if (!r.ok) toast(r.why); else callToast(was); closeDlg(); WF.UI.refresh(); } })) : [];
+    const btns = chk.ok ? slots.map(sl => ({ t: slots.length > 1 ? 'Equip: ' + WF.SLOTS.find(x => x.id === sl).n : 'Equip', c: 'gold', f: () => { const was = s.cls, r = WF.Items.equip(s, it.uid, sl); if (!r.ok) toast(r.why); else callToast(was); closeDlg(); WF.UI.refresh(); if (r.ok) { const ph = document.querySelector('.packhero'); if (ph) { ph.classList.add('equipped'); } } } })) : [];
     btns.push({ t: 'Discard', f: () => dlg('Discard item?', `<p>${esc(it.n)} will be gone for good.</p>`, [{ t: 'Discard', c: 'red', f: () => { s.bag = s.bag.filter(x => x.uid !== it.uid); closeDlg(); WF.UI.refresh(); } }, { t: 'Keep it' }]) });
     btns.push({ t: 'Close' });
     dlg('Item', itemHtml(it, cmp), btns, ic);
