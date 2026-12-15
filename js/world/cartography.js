@@ -154,7 +154,8 @@ WF.Carto = (() => {
       } else if (k === 'bld') {
         /* little houses: a wall and a pitched roof, roofs in a few village colours */
         const ROOF = ['#a8483a', '#8e3a2a', '#7a5a3a', '#6a6e74', '#9a6a3a'];
-        list.slice(0, 1500).forEach(s => {
+        const ctr = map.getCenter(), dd = s => (s.p[0] - ctr.lat) ** 2 + ((s.p[1] - ctr.lng) * .62) ** 2;
+        (list.length > 1500 ? list.slice().sort((a, b) => dd(a) - dd(b)).slice(0, 1500) : list).forEach(s => {
           if (!stR) return L.circleMarker(s.p, { renderer: cvsR, pane: 'carto-lines', radius: 3, color: '#3b2a1a', weight: 1, fillColor: '#b08a5a', fillOpacity: 1, interactive: false }).addTo(layer);
           const [la, lo] = s.p, my = 1 / 111320, mx = 1 / (111320 * Math.cos(la * Math.PI / 180)), r = hash(la, lo), w = 3 + r * 1.6;
           const P = pts => pts.map(([x, y]) => [la + y * my, lo + x * mx]);
