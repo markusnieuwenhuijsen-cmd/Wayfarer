@@ -10,7 +10,7 @@ WF.BattleUI = (() => {
     WF.UI.closeSheet(); WF.UI.closeDlg();
     $('#battle').hidden = false; $('#result').hidden = true;
     render();
-    if (B().over) result(); else coach(0);
+    if (B().over) result(); else { coach(0); if (B().round === 1) herald(B().E); }
   }
 
   /* first battles: three short tips, once per hero */
@@ -28,6 +28,27 @@ WF.BattleUI = (() => {
     c.innerHTML = `<small>Tip ${i + 1} of ${TIPS.length}</small><b>${T.t}</b><p>${T.d}</p><div><button type="button" data-c="skip">Skip tips</button><button type="button" class="gold" data-c="next">${i + 1 < TIPS.length ? 'Next' : 'Got it'}</button></div>`;
     c.dataset.pos = T.at === '#intent' ? 'top' : 'bottom'; c.hidden = false;
     c.onclick = e => { const b = e.target.closest('button'); if (!b) return; s.coach = b.dataset.c === 'skip' ? TIPS.length : i + 1; WF.UI.save(); if (el) el.classList.remove('coached'); coach(s.coach); };
+  }
+
+  /* impact sparks on your foe, a bigger golden burst on a critical hit */
+  function sparks(crit) {
+    const st = $('#stage'), d = document.createElement('div'); d.className = 'sparks' + (crit ? ' crit' : '');
+    d.innerHTML = Array.from({ length: crit ? 14 : 9 }, (_, i) => `<i style="--a:${i * (360 / (crit ? 14 : 9)) + U.ri(-12, 12)}deg;--l:${U.ri(34, crit ? 90 : 60)}px"></i>`).join('');
+    d.style.left = (52 + U.ri(-6, 6)) + '%'; d.style.top = (42 + U.ri(-8, 8)) + '%'; st.append(d); setTimeout(() => d.remove(), 600);
+  }
+  /* a defeated foe crumbles into rising ash */
+  function ashes() {
+    const st = $('#stage'), d = document.createElement('div'); d.className = 'ashes';
+    d.innerHTML = Array.from({ length: 18 }, () => `<i style="left:${U.ri(30, 78)}%;top:${U.ri(30, 85)}%;--dx:${U.ri(-30, 30)}px;--t:${U.ri(700, 1400)}ms;--dl:${U.ri(0, 300)}ms"></i>`).join('');
+    st.append(d); setTimeout(() => d.remove(), 1800);
+  }
+  /* bosses, elites and champions are announced */
+  function herald(E) {
+    if (E.tier === 'normal' && !E.champ) return;
+    const h = document.createElement('div'); h.className = 'herald ' + E.tier;
+    h.innerHTML = `<small>${E.champ ? 'Champion' : WF.CONFIG.tiers[E.tier].label}</small><b>${esc(E.n)}</b>`;
+    $('#stage').append(h); setTimeout(() => h.remove(), 2300);
+    if (E.tier === 'boss') WF.Sfx.play('lose');
   }
 
   function intentInfo(E) {
@@ -51,7 +72,11 @@ WF.BattleUI = (() => {
     $('#eRound').textContent = `Lv ${E.lvl} · ${WF.FAMILIES[E.fam].n}${b.opts.dungeon ? ` · ${b.qi + 1}/${b.q.length}` : ''} · Round ${b.round}`;
     $('#eHp').style.width = 100 * E.hp / E.max + '%'; $('#eHpT').textContent = `${E.hp}/${E.max}`;
     $('#eSts').innerHTML = WF.UI.chips(E.status, 'E');
-    if ($('#eArt').dataset.k !== E.key || $('#eArt').classList.contains('dying')) { $('#eArt').dataset.k = E.key; $('#eArt').classList.remove('dying'); $('#eArt').innerHTML = WF.SPRITES.monster(E.key); $('#stage').dataset.fam = E.fam; }
+    if ($('#eArt').dataset.k !== E.key || $('#eArt').classList.contains('dying')) { $('#eArt').dataset.k = E.key; $('#eArt').classList.remove('dying'); $('#eArt').innerHTML = `<div class="ew">${WF.SPRITES.monster(E.key)}</div>`; $('#eArt').dataset.mo = WF.SPRITES.motion(E.key); $('#stage').dataset.fam = E.fam; }
+    /* the land behind your foe */
+    const sk = (b.opts.delve ? 'dungeon' : b.opts.biome || WF.Biome.current() || 'marches') + (U.isNight() ? (WF.Events && WF.Events.bloodMoon() ? 'B' : 'N') : '');
+    if ($('#scene').dataset.k !== sk) { $('#scene').dataset.k = sk; $('#scene').innerHTML = WF.SCENES.html(sk.replace(/[NB]$/, ''), /[NB]$/.test(sk), sk.endsWith('B')); }
+    $('#stage').dataset.intent = E.hp > 0 ? E.intent.shown : '';
     const it = intentInfo(E);
     $('#intent').style.borderColor = it.color; $('#intent').style.color = it.color; $('#intent').dataset.k = E.intent.shown;
     $('#intent').innerHTML = `${WF.ART.iicon(E.intent.shown === 'stunned' ? 'stun' : E.intent.shown)}<span><b>${it.label}${it.mv ? ': ' + esc(it.mv.n) : ''}</b><span>${it.hint}</span></span>`;
@@ -144,6 +169,7 @@ WF.BattleUI = (() => {
         const anim = (el, c) => { el.classList.remove(c); void el.offsetWidth; el.classList.add(c); };
         if ((e.v || e.dodge || e.miss) && e.to === 'P' && !e.dot) anim($('#eArt'), 'lunge');
         if (e.v && !e.dot) anim(e.to === 'E' ? $('#eArt') : $('#pBox'), 'hit');
+        if (e.v && e.to === 'E' && !e.dot) sparks(e.crit);
         if (e.v && e.to === 'P' && !e.dot) { anim($('#battle'), 'hurt'); anim($('#pArt'), 'phit'); }
         if ((e.v || e.miss) && e.to === 'E' && !e.dot) anim($('#pArt'), 'strike');
         if (e.dodge) anim($('#pArt'), 'pdodge');
@@ -164,7 +190,7 @@ WF.BattleUI = (() => {
     WF.UI.save(true);
     busy = true; render(); WF.UI.hud();
     const t = play(b.ev);
-    if (b.over === 'win' || b.over === 'next') setTimeout(() => $('#eArt').classList.add('dying'), Math.min(700, t));
+    if (b.over === 'win' || b.over === 'next') setTimeout(() => { $('#eArt').classList.add('dying'); $('#stage').dataset.intent = ''; ashes(); }, Math.min(700, t));
     setTimeout(() => { busy = false; if (b.over) result(); else render(); }, b.over === 'win' || b.over === 'next' ? Math.min(1500, t + 900) : Math.min(900, t + 200));
   }
 

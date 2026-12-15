@@ -238,8 +238,8 @@ input{font:inherit;font-size:16px;width:100%;min-height:50px;border-radius:6px;b
 /* combat motion */
 #eArt.lunge .spr{animation:lunge .45s ease-out}
 @keyframes lunge{35%{transform:translateY(22px) scale(1.12)}}
-#eArt.dying .spr{animation:die .9s ease-in forwards}
-@keyframes die{to{transform:translateY(30px) scale(.9);opacity:0;filter:grayscale(1) brightness(.4)}}
+#eArt.dying .spr{animation:die 1s ease-in forwards}
+@keyframes die{0%{filter:brightness(2.2)}25%{transform:translateY(-6px) scale(1.04);filter:brightness(1.6) grayscale(.3)}100%{transform:translateY(24px) scale(.86,.7);opacity:0;filter:grayscale(1) brightness(.3) blur(2px)}}
 #battle.hurt::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 60px 10px #c0392b99;animation:hurt .5s forwards;z-index:4}
 @keyframes hurt{to{opacity:0}}
 #battle.shake>*{animation:shake .3s}
@@ -414,3 +414,45 @@ input{font:inherit;font-size:16px;width:100%;min-height:50px;border-radius:6px;b
 @keyframes m-aura{0%,100%{opacity:.85;transform:scale(1)}50%{opacity:.45;transform:scale(1.18)}}
 .far .spr,.far .wg{animation-play-state:paused}
 @media (prefers-reduced-motion:reduce){.mon-mk .spr,.mon-mk .wg,.mon-mk .mini{animation:none!important}}
+
+/* battle stage: painted land, idle foes, telegraphed intents, sparks, ash and heralds */
+#scene{position:absolute;inset:0 -10px;z-index:0;overflow:hidden;-webkit-mask-image:radial-gradient(ellipse 72% 78% at 50% 52%,#000 52%,transparent 100%);mask-image:radial-gradient(ellipse 72% 78% at 50% 52%,#000 52%,transparent 100%)}
+#scene .scene{width:100%;height:100%;display:block;opacity:.92}
+.bt-stage::before{z-index:1;opacity:.55}
+#eArt{z-index:2}#pArt{z-index:3}
+#eArt .ew{height:100%;display:grid;place-items:center;transform-origin:50% 92%;animation:m-sway 3.4s ease-in-out infinite}
+#eArt[data-mo=breathe] .ew{animation-name:m-breathe;animation-duration:2.8s}
+#eArt[data-mo=float] .ew{animation-name:m-float;animation-duration:3.6s}
+#eArt[data-mo=flicker] .ew{animation-name:m-flicker;animation-duration:.9s}
+#eArt[data-mo=fly] .ew{animation-name:m-hover;animation-duration:1.4s}
+#eArt .wg{transform-box:fill-box;animation:m-flap .34s ease-in-out infinite}
+#eArt .wg.l{transform-origin:100% 40%}#eArt .wg.r{transform-origin:0 40%}
+#stage[data-intent=heavy] #eArt .ew{animation:t-windup 1.1s ease-in-out infinite}
+@keyframes t-windup{0%,100%{transform:rotate(0) translateX(0)}55%{transform:rotate(-5deg) translateX(10px) scale(1.03)}}
+#stage[data-intent=heavy] #eArt .spr{filter:drop-shadow(0 0 10px #ff5a3acc) drop-shadow(0 6px 10px #000a)}
+#stage[data-intent=quick] #eArt .ew{animation:t-twitch .7s steps(2) infinite}
+@keyframes t-twitch{0%,100%{transform:translateX(0)}50%{transform:translateX(-3px) rotate(-1deg)}}
+#stage[data-intent=guard] #eArt .spr,#stage[data-intent=brace] #eArt .spr{filter:drop-shadow(0 0 3px #cfe8ff) drop-shadow(0 0 12px #8fb5e0cc) drop-shadow(0 6px 10px #000a)}
+#stage[data-intent=prepare] #eArt .ew{animation:t-charge .5s ease-in-out infinite}
+@keyframes t-charge{0%,100%{transform:scale(1);filter:brightness(1)}50%{transform:scale(1.035);filter:brightness(1.25) drop-shadow(0 0 14px #ffd36a)}}
+#stage[data-intent=cast]::after,#stage[data-intent=magic]::after,#stage[data-intent=heal]::after{content:"";position:absolute;z-index:1;left:58%;bottom:-16%;width:52%;max-width:220px;aspect-ratio:1;margin-left:-26%;border-radius:50%;border:4px dashed #b48cff;box-shadow:0 0 22px #8b6fd6,inset 0 0 22px #8b6fd6;animation:t-circle 4s linear infinite;opacity:.85}
+#stage[data-intent=heal]::after{border-color:#7fe08a;box-shadow:0 0 18px #5fbf6a,inset 0 0 18px #5fbf6a}
+@keyframes t-circle{from{transform:scaleY(.26) rotate(0)}to{transform:scaleY(.26) rotate(360deg)}}
+#stage[data-intent=cast] #eArt .spr,#stage[data-intent=magic] #eArt .spr{filter:drop-shadow(0 0 12px #a07cffcc) drop-shadow(0 6px 10px #000a)}
+#stage[data-intent=heal] #eArt .spr{filter:drop-shadow(0 0 12px #7fe08acc) drop-shadow(0 6px 10px #000a)}
+.sparks{position:absolute;z-index:5;width:0;height:0;pointer-events:none}
+.sparks i{position:absolute;left:0;top:0;width:var(--l);height:5px;box-shadow:0 0 6px #ffd36a;border-radius:2px;background:linear-gradient(90deg,#fff,#ffd36a 40%,transparent);transform-origin:0 50%;transform:rotate(var(--a)) translateX(4px) scaleX(.2);animation:spark .45s ease-out forwards}
+.sparks.crit i{height:7px;background:linear-gradient(90deg,#fff,#ff9a3a 50%,transparent)}
+@keyframes spark{50%{opacity:1}100%{transform:rotate(var(--a)) translateX(30px) scaleX(1.3);opacity:0}}
+.sparks::before{content:"";position:absolute;left:-26px;top:-26px;width:52px;height:52px;border-radius:50%;background:radial-gradient(closest-side,#fff,#ffd36a88 45%,transparent);animation:flash .3s ease-out forwards}
+.sparks.crit::before{left:-40px;top:-40px;width:80px;height:80px}
+@keyframes flash{to{opacity:0;transform:scale(1.4)}}
+.ashes{position:absolute;inset:0;z-index:4;pointer-events:none}
+.ashes i{position:absolute;width:5px;height:5px;border-radius:50%;background:#d8cbb0;box-shadow:0 0 6px #ffe9a0;opacity:0;animation:ash var(--t) ease-out var(--dl) forwards}
+@keyframes ash{0%{opacity:0;transform:translate(0,0)}15%{opacity:.95}100%{opacity:0;transform:translate(var(--dx),-90px) scale(.4)}}
+.herald{position:absolute;z-index:6;left:50%;top:8%;transform:translateX(-50%);text-align:center;padding:8px 26px;border-radius:4px;background:linear-gradient(90deg,transparent,#120e0ae6 18%,#120e0ae6 82%,transparent);color:var(--gold2);white-space:nowrap;animation:herald 2.3s ease-out forwards;pointer-events:none}
+.herald small{display:block;font:800 11px/1 var(--sans,inherit);letter-spacing:.25em;text-transform:uppercase;color:#e8c877}
+.herald b{font-family:var(--serif);font-size:22px;text-shadow:0 2px 6px #000}
+.herald.boss small{color:#ff8a7a}
+@keyframes herald{0%{opacity:0;transform:translateX(-50%) scale(1.4)}12%{opacity:1;transform:translateX(-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translateX(-50%) translateY(-10px)}}
+@media (prefers-reduced-motion:reduce){#eArt .ew,#eArt .wg,#stage::after{animation:none!important}}
