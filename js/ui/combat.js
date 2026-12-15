@@ -296,7 +296,7 @@ WF.BattleUI = (() => {
     if (b.over === 'win' || b.over === 'next') setTimeout(() => { $('#eArt').classList.add('dying'); $('#stage').dataset.intent = ''; ashes(); setTimeout(() => $('#pArt').classList.add('cheer'), 700);
         /* the spoils fall where the foe stood */
         setTimeout(() => { const L = B() && B().last; if (!L) return; const d = document.createElement('div'); d.className = 'drop'; d.innerHTML = (L.items && L.items.length ? WF.ART.gear(L.items[0], 46) : WF.FX.ART.coins.replace('width="84" height="84"', 'width="46" height="46"')); $('#stage').append(d); WF.Sfx.play('drop'); setTimeout(() => d.remove(), 1400); }, 650); }, Math.min(700, t));
-    setTimeout(() => { busy = false; if (b.over) result(); else render(); }, b.over === 'win' || b.over === 'next' ? Math.min(700, t) + 1450 : Math.min(900, t + 200));
+    setTimeout(() => { busy = false; if (b.over) result(); else render(); }, b.over === 'win' || b.over === 'next' ? Math.min(700, t) + 1450 : b.over === 'lose' ? Math.min(700, t) + 950 : Math.min(900, t + 200));
   }
 
   function result() {
