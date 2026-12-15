@@ -733,3 +733,7 @@ body.night .clouds .cs,body[data-tod=night] .clouds .cs{display:none}
 /* a potion drunk in battle */
 #stage .gulp{position:absolute;left:18%;bottom:44%;z-index:6;pointer-events:none;animation:gulp 1.1s ease-in-out forwards;filter:drop-shadow(0 0 10px var(--c))}
 @keyframes gulp{0%{opacity:0;transform:translateY(20px) scale(.6)}20%{opacity:1;transform:none}55%{transform:rotate(-70deg) translateY(-4px)}80%{opacity:1;transform:rotate(-90deg) translateY(-8px)}100%{opacity:0;transform:rotate(-90deg) translateY(-30px) scale(.8)}}
+/* map credits in the same ink and paper */
+.leaflet-control-attribution{background:#e9dcbcd0!important;color:#5a4430!important;font:10px/1.4 var(--serif)!important;border-radius:6px 0 0 0;padding:1px 6px!important}
+.leaflet-control-attribution a{color:#7a5a30!important}
+.night .leaflet-control-attribution{background:#1a2030c0!important;color:#b8c0d0!important}
