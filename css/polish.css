@@ -589,3 +589,13 @@ body.lowhp #bHp{animation:hpblink 1.6s ease-in-out infinite}
 #bXp{overflow:hidden}
 #bXp.shine::before{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 20%,#fff9 50%,transparent 80%);background-size:200% 100%;animation:xpshine .9s ease-out}
 @keyframes xpshine{from{background-position:150% 0}to{background-position:-60% 0}}
+
+/* ===== round 4: dungeon doors of planks and iron ===== */
+.doors .door{position:relative;overflow:hidden;background:repeating-linear-gradient(90deg,#5a3d22 0 18px,#4a3018 18px 20px),linear-gradient(#6b4a2b,#3b2a16)!important;background-blend-mode:multiply;box-shadow:inset 0 0 0 3px #2a1d0e,inset 0 0 18px #000a,0 4px 10px #0006!important;padding:16px 12px 28px!important;row-gap:14px!important}
+.doors .door::before{content:"";position:absolute;left:0;right:0;top:36px;height:6px;background:linear-gradient(#7a8088,#3a3e44);box-shadow:inset 0 1px 0 #fff5}
+.doors .door::after{content:"";position:absolute;left:50%;bottom:8px;width:12px;height:12px;margin-left:-6px;border-radius:50%;border:2.5px solid #a8a090;box-shadow:0 1px 2px #000}
+.doors .door>*{position:relative;z-index:1;text-shadow:0 1px 2px #000}
+.doors .door:active{transform:scale(.97)}
+.dv-bar i{position:relative}
+.dv-bar i.now{background:linear-gradient(90deg,#c9a253,#ffe08a)!important;box-shadow:0 0 8px #e8c877}
+.dv-bar i.boss{background:linear-gradient(90deg,#8e2a1e,#c8584a)!important}
