@@ -80,5 +80,42 @@ WF.Sfx = (() => {
     if (['bat', 'harpy'].includes(M.art)) return 'screech';
     return { beast: 'growl', undead: 'wail', humanoid: 'grunt', magical: 'hum' }[M.fam] || 'growl';
   }
+  /* the sound of each land, very quiet: a bed of wind plus the odd bird, cricket, frog or crackle.
+     Only while the map is showing, the app is in front and sound is on. */
+  let bed = null, bedGain = null, bedFilter = null, nextCall = 0;
+  const AMB = {
+    marches: { wind: .018, cut: 700, day: 'bird', night: 'cricket' }, elderwoods: { wind: .022, cut: 500, day: 'bird', night: 'owl' },
+    marshes: { wind: .014, cut: 400, day: 'frog', night: 'frog' }, ashen: { wind: .03, cut: 350, day: 'crackle', night: 'crackle' },
+    peaks: { wind: .05, cut: 1100, day: 'gust', night: 'gust' }
+  };
+  function ensureBed() {
+    if (bed || !ac) return;
+    const n = ac.sampleRate * 3, buf = ac.createBuffer(1, n, ac.sampleRate), d = buf.getChannelData(0); let last = 0;
+    for (let i = 0; i < n; i++) { last = (last + .04 * (Math.random() * 2 - 1)) * .985; d[i] = last * 3; }
+    bed = ac.createBufferSource(); bed.buffer = buf; bed.loop = true;
+    bedFilter = ac.createBiquadFilter(); bedFilter.type = 'lowpass'; bedFilter.frequency.value = 600;
+    bedGain = ac.createGain(); bedGain.gain.value = 0;
+    bed.connect(bedFilter); bedFilter.connect(bedGain); bedGain.connect(master); bed.start();
+  }
+  const CALL = {
+    bird: () => { const f = 2200 + Math.random() * 1600; for (let i = 0; i < 2 + Math.floor(Math.random() * 3); i++) tone(f, i * .13, .09, { vol: .035, to: f * (1.2 + Math.random() * .4) }); },
+    cricket: () => { for (let i = 0; i < 6; i++) tone(4300, i * .05, .03, { type: 'square', vol: .008 }); },
+    owl: () => { tone(420, 0, .35, { vol: .03, to: 380, at: .08 }); tone(400, .5, .5, { vol: .03, to: 360, at: .1 }); },
+    frog: () => { tone(160, 0, .09, { type: 'square', vol: .02, to: 120 }); tone(170, .15, .09, { type: 'square', vol: .02, to: 125 }); },
+    crackle: () => { for (let i = 0; i < 5; i++) noise(i * .04 + Math.random() * .1, .02, { vol: .08, f: 3000, type: 'highpass' }); },
+    gust: () => noise(0, 2.2, { vol: .05, f: 300, to: 1200, type: 'bandpass', q: .7 })
+  };
+  function ambience() {
+    if (!ac || ac.state !== 'running') return;
+    const S = WF.App && WF.App.S, b = WF.Biome && WF.Biome.current(), A = AMB[b];
+    const want = on() && !document.hidden && S && !S.battle && A && !(S.delve);
+    if (!want) { if (bedGain) bedGain.gain.setTargetAtTime(0, ac.currentTime, .8); return; }
+    ensureBed();
+    const night = WF.util && WF.util.isNight && WF.util.isNight();
+    bedGain.gain.setTargetAtTime(A.wind, ac.currentTime, 1.5); bedFilter.frequency.setTargetAtTime(A.cut * (.8 + Math.random() * .4), ac.currentTime, 2);
+    const now = performance.now();
+    if (now > nextCall) { nextCall = now + 4000 + Math.random() * 7000; try { CALL[night ? A.night : A.day](); } catch (e) { } }
+  }
+  setInterval(ambience, 1000);
   return { play, ev, on, set, buzzOn, setBuzz, voice };
 })();
