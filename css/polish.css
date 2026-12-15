@@ -497,3 +497,11 @@ h4 .hi{width:22px;height:22px;flex:none;padding:3px;border-radius:50%;color:#f3e
 .bt-log .g{text-shadow:0 0 8px #e8c87766}
 @keyframes log-in{from{opacity:0;transform:translateX(-8px)}}
 .bt-log.info{border:1px solid #c9a25355;background:linear-gradient(#2a1d0ecc,#1a120acc);padding:8px 10px}
+
+/* ===== round 4: attacks with wind-up and follow-through ===== */
+#pArt.strike .spr{animation:strike2 .46s cubic-bezier(.3,.7,.3,1)}
+@keyframes strike2{0%{transform:none}18%{transform:translate(-8px,2px) rotate(-5deg) scale(.98,1.02)}42%{transform:translate(32px,-10px) rotate(7deg) scale(1.05,.97)}70%{transform:translate(6px,-2px) rotate(1deg)}100%{transform:none}}
+#eArt.lunge .spr{animation:lunge2 .5s cubic-bezier(.3,.7,.3,1)}
+@keyframes lunge2{0%{transform:none}20%{transform:translateY(-10px) scale(.95,1.05)}45%{transform:translate(-16px,26px) scale(1.15,.95)}75%{transform:translate(-3px,4px) scale(1.02)}100%{transform:none}}
+#pArt.pdodge .spr{animation:pdodge2 .5s cubic-bezier(.3,.7,.3,1)}
+@keyframes pdodge2{0%{transform:none}35%{transform:translateX(-30px) skewX(10deg) scale(.95);opacity:.55}100%{transform:none}}
