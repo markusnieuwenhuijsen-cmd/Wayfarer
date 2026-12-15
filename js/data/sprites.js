@@ -159,10 +159,14 @@ WF.SPRITES = (() => {
 
   const cultist = (p) => ground(56) +
     s('M66 96Q100 82 134 96L150 182H50Z', p.robe) +
+    f('M70 100Q84 92 96 92L90 182H56Z', '#fff', .08) + l('M80 110Q74 150 66 180M120 110Q126 150 134 180', '#1a1020', 1.6, .5) +
     l('M100 100V182', '#1a1020', 2, .6) + f('M90 120h20v4H90ZM92 140h16v3H92Z', p.trim, .8) +
+    l('M70 116Q100 126 130 116', '#8a7a5a', 3) + l('M86 120L82 142M86 120L90 140', '#8a7a5a', 2) +
+    `<g class="flk"><path d="M94 156l6-8 6 8-6 8zM70 170l4-6 4 6-4 6zM126 168l4-6 4 6-4 6z" fill="none" stroke="#c88aff" stroke-width="1.6" opacity=".85"/></g>` + `<circle cx="100" cy="156" r="10" fill="url(#wfGlowP)" opacity=".6"/>` +
+    l('M54 180Q100 172 146 180', '#c88aff', 1.4, .5) +
     s('M66 100Q48 120 48 146L60 148Q62 126 76 112Z', p.robe) +
     s('M134 100Q158 84 162 58L150 54Q144 76 126 90Z', p.robe) +
-    circ(156, 50, 6, '#c8b4a0', 1.4) + `<circle cx="160" cy="36" r="18" fill="url(#wfGlowP)"/>` + circ(160, 36, 7, '#e9c8ff', 1.4) +
+    circ(156, 50, 6, '#c8b4a0', 1.4) + `<circle class="lgl" cx="160" cy="36" r="20" fill="url(#wfGlowP)"/>` + circ(160, 36, 7, '#e9c8ff', 1.4) + `<g class="orb" style="transform-origin:160px 36px"><circle cx="173" cy="30" r="2" fill="#f6e0ff"/><circle cx="149" cy="44" r="1.7" fill="#f6e0ff"/><circle cx="158" cy="21" r="1.5" fill="#f6e0ff"/></g>` +
     s('M100 16L126 50Q132 72 120 86Q100 94 80 86Q68 72 74 50Z', p.hood) +
     f('M86 56Q100 48 114 56Q118 74 100 80Q82 74 86 56Z', '#0b0710') + e(93, 64, 2.3, 'P') + e(107, 64, 2.3, 'P') +
     l('M56 148L44 182', '#3b2a1a', 4) + circ(52, 148, 5, '#c8b4a0', 1.4);

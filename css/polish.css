@@ -737,3 +737,5 @@ body.night .clouds .cs,body[data-tod=night] .clouds .cs{display:none}
 .leaflet-control-attribution{background:#e9dcbcd0!important;color:#5a4430!important;font:10px/1.4 var(--serif)!important;border-radius:6px 0 0 0;padding:1px 6px!important}
 .leaflet-control-attribution a{color:#7a5a30!important}
 .night .leaflet-control-attribution{background:#1a2030c0!important;color:#b8c0d0!important}
+.spr .lgl{transform-box:fill-box;transform-origin:center;animation:lgl 2.8s ease-in-out infinite}
+.far .lgl{animation-play-state:paused}
