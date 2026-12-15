@@ -45,7 +45,17 @@ WF.World = (() => {
   function heroIcon() { return L.divIcon({ className: 'me-mk', html: `<div class="halo"></div><div class="mini hero">${WF.SPRITES.hero(S().cls)}</div>`, iconSize: [70, 70], iconAnchor: [35, 62] }); }
 
   /* ---------- position and walking ---------- */
+  let walkT = 0;
+  /* hero animation: walking, facing and a smooth glide to each new position */
+  function stride(from, to, quick) {
+    const el = me.getElement(); if (!el) return;
+    const d = U.hav(from[0], from[1], to[0], to[1]);
+    el.style.setProperty('--glide', d > 100 ? '0s' : quick ? '.12s' : '.9s');
+    if (Math.abs(to[1] - from[1]) > 2e-6) el.classList.toggle('west', to[1] < from[1]);
+    el.classList.add('walking'); clearTimeout(walkT); walkT = setTimeout(() => el.classList.remove('walking'), quick ? 500 : 2500);
+  }
   function setPos(p, first, noWalk) {
+    if (pos && !first) stride(pos, p, demo);
     if (pos && !first && !noWalk) walk(U.hav(pos[0], pos[1], p[0], p[1]), p);
     pos = p; S().pos = p; me.setLatLng(p); ring.setLatLng(p);
     if (first) { map.setView(p, 17); follow = true; $('#center').classList.remove('show'); }

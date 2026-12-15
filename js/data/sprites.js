@@ -259,8 +259,8 @@ WF.SPRITES = (() => {
 
   /* ---------- heroes ---------- */
   const heroBase = (p, body) => ground(46) +
-    s('M86 136L82 180H96L98 140Z', p.legs) + s('M102 140L104 180H118L114 136Z', p.legs) +
-    s('M78 182H98V174H80ZM102 182H122L120 174H104Z', p.boots, 1.6) + body;
+    `<g class="lg l">${s('M86 136L82 180H96L98 140Z', p.legs)}${s('M78 182H98V174H80Z', p.boots, 1.6)}</g>` +
+    `<g class="lg r">${s('M102 140L104 180H118L114 136Z', p.legs)}${s('M102 182H122L120 174H104Z', p.boots, 1.6)}</g>` + body;
   const H = {
     guardian: () => heroBase({ legs: '#7d858d', boots: '#4a3a28' },
       s('M70 78Q100 64 130 78L128 142Q100 152 72 142Z', '#9aa3ab') + s('M74 84H126L120 144Q100 150 80 144Z', '#8e2a1e') + l('M100 92V136M88 108H112', '#e9dcbc', 3) +

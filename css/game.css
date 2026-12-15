@@ -258,3 +258,17 @@ input{font:inherit;font-size:16px;width:100%;min-height:50px;border-radius:6px;b
 #stat{border:1px solid var(--bronze)}
 .bcre{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.bcre div{text-align:center;background:#0000000d;border-radius:6px;padding:4px}.bcre .spr{margin:0 auto}
 .bdot{display:block;width:40px;height:40px;border-radius:50%;box-shadow:0 0 0 2px #241c13,0 0 0 4px var(--gold)}
+
+/* hero motion on the map */
+.me-mk{transition:transform var(--glide,0s) linear}
+.leaflet-zoom-anim .me-mk{transition:none}
+.me-mk .mini .spr{transform-origin:50% 94%;animation:breathe 3.4s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.012,1.03)}}
+.me-mk.west .mini{transform:scaleX(-1)}
+.me-mk.walking .mini .spr{animation:stride .64s ease-in-out infinite}
+@keyframes stride{0%,100%{transform:translateY(0) rotate(-1.8deg)}25%,75%{transform:translateY(-3px) rotate(0)}50%{transform:translateY(0) rotate(1.8deg)}}
+.me-mk .lg{transform-box:fill-box;transform-origin:50% 0}
+.me-mk.walking .lg{animation:leg .64s ease-in-out infinite}
+.me-mk.walking .lg.r{animation-delay:-.32s}
+@keyframes leg{0%,100%{transform:rotate(9deg)}50%{transform:rotate(-9deg)}}
+.me-mk.walking .halo{animation:none;opacity:.7}
