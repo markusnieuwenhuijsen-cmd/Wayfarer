@@ -684,3 +684,15 @@ body.night .clouds .cs,body[data-tod=night] .clouds .cs{display:none}
 #guide .gpips i.n{background:linear-gradient(135deg,#ffe08a,#c9a253);box-shadow:0 0 6px #e8c877;animation:aura 1.6s ease-in-out infinite}
 #guide .gbot button{white-space:nowrap}
 #stat::before{content:"";display:inline-block;width:9px;height:9px;margin-right:7px;border-radius:50%;vertical-align:0;background:var(--bc,#c9a253);box-shadow:0 0 0 1.5px #1a120a,0 0 6px var(--bc,#c9a253)}
+
+/* ===== round 6: restoring at an inn or shrine ===== */
+.restore{position:fixed;inset:0;z-index:880;pointer-events:none;overflow:hidden}
+.restore .glow{position:absolute;inset:0;animation:rs-glow 2.1s ease-out forwards}
+.restore.fire .glow{background:radial-gradient(ellipse 70% 60% at 50% 55%,#ffb35a55,#ff7a2a22 50%,transparent 75%)}
+.restore.shrine .glow{background:linear-gradient(90deg,transparent 36%,#fff4c066 46%,#fffbe8aa 50%,#fff4c066 54%,transparent 64%),radial-gradient(ellipse 40% 30% at 50% 52%,#ffe9a066,transparent 70%)}
+@keyframes rs-glow{0%{opacity:0}25%{opacity:1}100%{opacity:0}}
+.restore b{position:absolute;bottom:38%;width:5px;height:5px;border-radius:50%;opacity:0;animation:rs-up 1.6s ease-out forwards}
+.restore.fire b{background:#ffb35a;box-shadow:0 0 6px #ff7a2a}
+.restore.shrine b{background:#fff4c0;box-shadow:0 0 8px #ffe9a0;width:4px;height:4px;transform:rotate(45deg)}
+@keyframes rs-up{0%{opacity:0;transform:translateY(0)}20%{opacity:1}100%{opacity:0;transform:translateY(-180px)}}
+@media (prefers-reduced-motion:reduce){.restore{display:none}}

@@ -314,7 +314,7 @@ WF.World = (() => {
   function usePlace(p) {
     const s = S(), T = PT[p.k], st = WF.Char.stats(s);
     closeDlg(); visit(p); if (T.cd) s.cd[p.id] = Date.now() + T.cd * 60000;
-    if (p.k === 'shrine') { s.hp = st.hp; s.sta = st.sta; s.mp = st.mp; toast('A warm light washes over you. Fully restored.'); }
+    if (p.k === 'shrine') { s.hp = st.hp; s.sta = st.sta; s.mp = st.mp; toast('A warm light washes over you. Fully restored.'); if (WF.FX.restore) WF.FX.restore('shrine'); }
     else if (p.k === 'forest' || p.k === 'lake') {
       const B = WF.BIOMES[WF.Biome.at(p.lat, p.lon)], got = [];
       if (p.k === 'lake' && U.chance(.2)) { toast('Something rises from the water!'); const k = spawnPick(p.lat, p.lon, U.rand()); setTimeout(() => fight([{ key: k, lvl: s.lvl, tier: 'normal' }], { biome: WF.Biome.at(p.lat, p.lon) }), 600); }

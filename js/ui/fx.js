@@ -75,6 +75,12 @@ WF.FX = (() => {
       document.body.append(r); setTimeout(() => r.classList.add('out'), 2600); setTimeout(() => { r.remove(); done(); }, 3100);
     }));
   }
+  /* restoring: warm firelight at an inn, a column of light at a shrine */
+  function restore(kind) {
+    const o = document.createElement('div'); o.className = 'restore ' + kind; o.setAttribute('aria-hidden', 'true');
+    o.innerHTML = '<i class="glow"></i>' + Array.from({ length: 16 }, (_, i) => `<b style="left:${30 + Math.random() * 40}%;animation-delay:${(i * .08).toFixed(2)}s"></b>`).join('');
+    document.body.append(o); setTimeout(() => o.remove(), 2200);
+  }
   function init() {
     for (const id of ['bHp', 'eHp', 'pHp']) ghost(document.getElementById(id)); counter(document.getElementById('hGold'));
     tod(); setInterval(tod, 60000); clouds();
@@ -91,5 +97,5 @@ WF.FX = (() => {
     const sp = document.getElementById('splash'); if (sp) setTimeout(() => { sp.classList.add('gone'); setTimeout(() => sp.remove(), 700); }, calm ? 0 : 900);
   }
   if (typeof document !== 'undefined') document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', init) : init();
-  return { levelUp, ghost, steps, tod, rise, ribbon };
+  return { levelUp, ghost, steps, tod, rise, ribbon, restore };
 })();

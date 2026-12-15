@@ -37,7 +37,7 @@ WF.Places = (() => {
       [{ t: 'Trade', f: () => WF.Screens.trader(p) }, { t: 'Smithy', f: () => WF.Screens.smithy(p) }, { t: 'Leave' }], WF.SPRITES.place('settlement', 64));
     document.getElementById('dbody').onclick = e => {
       const t = e.target.closest('button'); if (!t) return; const d = t.dataset, st = WF.Char.stats(s);
-      if (d.rest) { s.hp = st.hp; s.sta = st.sta; s.mp = st.mp; ui().toast('You rest by the fire. Fully restored.'); ui().hud(); }
+      if (d.rest) { s.hp = st.hp; s.sta = st.sta; s.mp = st.mp; ui().toast('You rest by the fire. Fully restored.'); ui().hud(); if (WF.FX.restore) WF.FX.restore('fire'); }
       if (d.rum) {
         s.rum = s.rum || {}; s.rum[p.id] = Date.now() + 20 * 60000;
         const c = WF.Treasure && WF.Treasure.rumour([p.lat, p.lon]);
