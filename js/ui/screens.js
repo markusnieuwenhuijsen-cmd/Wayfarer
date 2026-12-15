@@ -246,11 +246,11 @@ WF.Screens = (() => {
     dlg(opt.title || 'Dwarven Trader', `<p><b>${s.gold} gold.</b> ${opt.rare ? 'Rare goods from distant lands, today only.' : 'Rest here costs nothing: your health is restored.'}</p><h4>${hi('flask')}Supplies</h4>${supplies}<h4>${hi('coin')}Wares of the day</h4>${gear}<h4>${hi('coin')}Sell equipment</h4>${sellG}<h4>${hi('coin')}Sell materials</h4>${sellM}`, [...(opt.rare ? [] : [{ t: 'Smithy', f: () => smithy(place) }]), { t: 'Leave' }], WF.SPRITES.place(opt.art || 'trader', 64));
     $('#dbody').onclick = e => {
       const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
-      if (d.buyc) { const p = WF.CONSUMABLES[d.buyc].value + s.lvl; if (s.gold >= p) { s.gold -= p; WF.Items.addInv(s, d.buyc, 1); } }
-      if (d.buyg) { const it = stock.find(x => x.uid === d.buyg); if (it && s.gold >= price(it) && s.bag.length < WF.CONFIG.loot.bagSize) { s.gold -= price(it); s.bought[it.uid] = 1; const c = U.clone(it); c.uid = U.uid(); s.bag.push(c); toast(`Bought ${it.n}.`); } }
+      if (d.buyc) { const p = WF.CONSUMABLES[d.buyc].value + s.lvl; if (s.gold >= p) { s.gold -= p; WF.Items.addInv(s, d.buyc, 1); WF.FX.pop(WF.ART.bottle(d.buyc, 84), WF.CONSUMABLES[d.buyc].color); } }
+      if (d.buyg) { const it = stock.find(x => x.uid === d.buyg); if (it && s.gold >= price(it) && s.bag.length < WF.CONFIG.loot.bagSize) { s.gold -= price(it); s.bought[it.uid] = 1; const c = U.clone(it); c.uid = U.uid(); s.bag.push(c); toast(`Bought ${it.n}.`); WF.FX.pop(WF.ART.gear(it, 84), rcol(it.r)); } }
       if (d.look) { const it = stock.find(x => x.uid === d.look); return dlg('Wares', itemHtml(it), [{ t: 'Back', f: () => trader(place, opt) }], `<span style="color:${rcol(it.r)}">${WF.ART.gear(it, 46)}</span>`); }
       if (d.sellg) { const i = s.bag.findIndex(x => x.uid === d.sellg); if (i >= 0) { s.gold += WF.Items.value(s.bag[i]); s.bag.splice(i, 1); } }
-      if (d.selljunk) { for (const it of junk) { const i = s.bag.indexOf(it); if (i >= 0) { s.gold += WF.Items.value(it); s.bag.splice(i, 1); } } toast(`Sold ${junk.length} items for ${junkV} gold.`); WF.Sfx.play('coin'); }
+      if (d.selljunk) { for (const it of junk) { const i = s.bag.indexOf(it); if (i >= 0) { s.gold += WF.Items.value(it); s.bag.splice(i, 1); } } toast(`Sold ${junk.length} items for ${junkV} gold.`); WF.Sfx.play('coin'); WF.FX.pop(WF.FX.ART.coins, '#e8c877'); }
       if (d.sellm) { if (s.inv[d.sellm]) { WF.Items.addInv(s, d.sellm, -1); s.gold += WF.MATS[d.sellm].value; } }
       WF.UI.hud(); WF.UI.save(); trader(place, opt);
     };
