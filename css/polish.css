@@ -599,3 +599,7 @@ body.lowhp #bHp{animation:hpblink 1.6s ease-in-out infinite}
 .dv-bar i{position:relative}
 .dv-bar i.now{background:linear-gradient(90deg,#c9a253,#ffe08a)!important;box-shadow:0 0 8px #e8c877}
 .dv-bar i.boss{background:linear-gradient(90deg,#8e2a1e,#c8584a)!important}
+
+/* ===== round 4: a real night on the map: blue dark with a pool of moonlight around you ===== */
+body.night #map,body[data-tod=night] #map{filter:brightness(.74) saturate(.6) contrast(1.08)}
+body.night #fog,body[data-tod=night] #fog{background:radial-gradient(ellipse 38% 26% at 50% 50%,rgba(200,220,255,.08),transparent 70%),radial-gradient(ellipse 75% 65% at 50% 50%,rgba(16,30,74,.58) 30%,rgba(4,8,22,.9) 100%)}
