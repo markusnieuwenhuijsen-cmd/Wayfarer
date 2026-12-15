@@ -578,3 +578,10 @@ body.lowhp #bHp{animation:hpblink 1.6s ease-in-out infinite}
 .tap-rip::after{content:"";position:absolute;inset:16px;border-radius:50%;background:#5a4228}
 @keyframes taprip{from{transform:scale(.3);opacity:.9}to{transform:scale(1.4);opacity:0}}
 .night .tap-rip{border-color:#e8dcc0}.night .tap-rip::after{background:#e8dcc0}
+
+/* ===== round 4: unknown places as wax-sealed riddles ===== */
+.plc .mystery{position:relative;width:34px;height:34px;display:grid;place-items:center;border-radius:50% 46% 52% 48%;font:900 18px/1 var(--serif);color:#f3e6c4;
+  background:radial-gradient(circle at 38% 32%,#6a5a4a,#2a1d10 70%);box-shadow:0 0 0 2px #8a6a3a,0 3px 6px #0008,inset 0 0 0 3px #3a2a1a;text-shadow:0 1px 0 #000;animation:myst 3.2s ease-in-out infinite}
+.plc .mystery::after{content:"";position:absolute;inset:-7px;border-radius:50%;border:1.5px dashed #e8c87788;animation:ring 8s linear infinite}
+@keyframes myst{50%{box-shadow:0 0 0 2px #c9a253,0 0 14px #e8c87788,inset 0 0 0 3px #3a2a1a}}
+@media (prefers-reduced-motion:reduce){.plc .mystery,.plc .mystery::after{animation:none}}
