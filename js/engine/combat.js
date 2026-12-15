@@ -18,7 +18,7 @@ WF.Combat = (() => {
     const resist = [...F.resist, ...(M.resist || [])];
     const hp = Math.round(g(M.base.hp, 'hp') * T.hp);
     return {
-      key: spec.key, id: spec.id || null, n: spec.champ ? `${M.n} ${spec.champ}` : M.n, champ: spec.champ || null, fam: M.fam, tier: spec.tier, lvl: L, art: M.art, tint: M.tint || null,
+      biome: spec.biome || null, key: spec.key, id: spec.id || null, n: spec.champ ? `${M.n} ${spec.champ}` : M.n, champ: spec.champ || null, fam: M.fam, tier: spec.tier, lvl: L, art: M.art, tint: M.tint || null,
       hp, max: hp, atk: Math.round(g(M.base.atk, 'atk') * T.dmg), def: Math.round(g(M.base.def, 'def')), mres: Math.round(g(M.base.mres, 'mres')),
       acc: Math.round(M.base.acc + G.acc * (L - 1)), eva: Math.round(M.base.eva + G.eva * (L - 1)),
       weak: [...F.weak, ...(M.weak || [])].filter(e => !resist.includes(e)), resist, immune: [...F.immune, ...(M.immune || [])],
@@ -290,6 +290,7 @@ WF.Combat = (() => {
       if (ps.includes('elderheart')) B.P.status.regeneration = { dur: 3, val: 0 };
       if (ps.includes('hollowcrown')) B.P.mom = 1;
       if (ps.includes('vigil')) addShield(B.P, B.P.max.hp * .1, 99);
+      if (specs[0].asleep) { B.E.status.stunned = { dur: 1, val: 0 }; log(B, `You catch the ${B.E.n} asleep! It cannot act this round.`, 'g'); }
       log(B, opts.dungeon ? `The dungeon’s first guardian: ${B.E.n}.` : `${B.E.tier === 'normal' ? (/^[AEIOU]/.test(B.E.n) ? 'An' : 'A') : 'An ' + WF.CONFIG.tiers[B.E.tier].label.toLowerCase()} ${B.E.n} blocks your path!`);
       plan(B); return B;
     },

@@ -487,8 +487,21 @@ WF.SPRITES = (() => {
   }
 
   const svg = (inner, size, cls = '') => `<svg viewBox="-4 -4 208 196" ${size ? `width="${size}" height="${size}"` : ''} class="spr ${cls}" aria-hidden="true">${inner}</svg>`;
+  /* the same creature looks a little different in another land */
+  const VAR = {
+    wolf: { peaks: () => wolf({ fur: '#d8dde2', dark: '#a6aeb8', belly: '#f4f6f8', mane: '#c4ccd4', eye: 'B' }), marshes: () => wolf({ fur: '#6e7a68', dark: '#4a5446', belly: '#a8b09c', mane: '#5a6454', eye: 'Y' }) },
+    spider: { marshes: () => spider({ body: '#3e5a32', head: '#4e6e3e', leg: '#2a3a22', mark: '#d8c84a' }), ashen: () => spider({ body: '#2a1e1c', head: '#3a2a26', leg: '#1a1210', mark: '#ff8a3a' }), peaks: () => spider({ body: '#5a5a62', head: '#6e6e78', leg: '#3a3a42', mark: '#9fd8f0' }) },
+    skeleton: { ashen: () => skeleton({ bone: '#6e625a' }), marshes: () => skeleton({ bone: '#c8cca8' }) },
+    goblin_scout: { peaks: () => goblin({ skin: '#8a9098', skinD: '#6a7078', cloth: '#5a4a3a', hood: '#4a4e56' }), marshes: () => goblin({ skin: '#6a8a6a', skinD: '#4e6a4e', cloth: '#4a5a3a', hood: '#3a4a2e' }) },
+    goblin_raider: { peaks: () => goblin({ skin: '#7e848c', skinD: '#5e646c', cloth: '#4a4e56', helm: '#9aa0a8', weapon: 'axe' }) },
+    boar: { elderwoods: () => boar({ fur: '#3e3a2a', dark: '#2a261a', snout: '#a8806a', bristle: '#5a6a3a' }), peaks: () => boar({ fur: '#8a7a6a', dark: '#5e5246', snout: '#c8a090', bristle: '#4a3e34' }) },
+    bear: { peaks: () => bear({ fur: '#e8e4dc', dark: '#b8b2a8', muzzle: '#8a8078' }), marches: () => bear({ fur: '#7a5434', dark: '#4e3420', muzzle: '#b08a64' }) },
+    orc: { ashen: () => orc({ skin: '#8a5a4a', cloth: '#2e2420', armor: '#3e3a38', pauldron: '#5a4a44', helm: '#2e2a28' }) },
+    bandit: { peaks: () => bandit({ coat: '#5a5e66', pants: '#33363c', hood: '#7a6a5a', mask: '#2a2a2a' }), ashen: () => bandit({ coat: '#3e2a24', pants: '#241a16', hood: '#5a2a22', mask: '#1a1212' }) }
+  };
   return {
-    monster: (key, size, cls) => MON[key] ? svg(MON[key](), size, cls) : null,
+    monster: (key, size, cls, biome) => { const v = biome && VAR[key] && VAR[key][biome]; return MON[key] ? svg((v || MON[key])(), size, cls) : null; },
+    variant: (key, biome) => !!(biome && VAR[key] && VAR[key][biome]),
     hero: (cls, size, c2) => svg(H[cls](), size, c2),
     bust: (cls, size) => `<svg viewBox="54 0 92 92" ${size ? `width="${size}" height="${size}"` : ''} class="spr bust" aria-hidden="true">${H[cls]()}</svg>`,
     place: (k, size) => svg(P[k](), size, 'place'),

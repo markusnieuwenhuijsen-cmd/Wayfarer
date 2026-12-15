@@ -30,6 +30,22 @@ WF.BattleUI = (() => {
     c.onclick = e => { const b = e.target.closest('button'); if (!b) return; s.coach = b.dataset.c === 'skip' ? TIPS.length : i + 1; WF.UI.save(); if (el) el.classList.remove('coached'); coach(s.coach); };
   }
 
+  /* status effects drawn on the figures: flames, bubbles, drops, ice, stars, a shield bubble */
+  const FX = {
+    burning: () => [18, 38, 58, 76].map((x, i) => `<i class="fx-flame" style="left:${x}%;--d:${-i * .23}s"></i>`).join(''),
+    poison: () => [26, 44, 62, 74, 36].map((x, i) => `<i class="fx-bub" style="left:${x}%;--d:${-i * .37}s"></i>`).join(''),
+    bleeding: () => [34, 52, 66].map((x, i) => `<i class="fx-drop" style="left:${x}%;top:${40 + i * 7}%;--d:${-i * .4}s"></i>`).join(''),
+    frozen: () => '<i class="fx-ice"></i>',
+    stunned: () => '<i class="fx-stars"><b>★</b><b>★</b><b>★</b></i>',
+    exposed: () => '<i class="fx-target"></i>',
+    shield: () => '<i class="fx-bubble"></i>',
+    regeneration: () => [30, 52, 70].map((x, i) => `<i class="fx-plus" style="left:${x}%;--d:${-i * .5}s">+</i>`).join('')
+  };
+  function stfx(el, st) {
+    const on = Object.keys(st).filter(id => st[id] && st[id].dur > 0 && (FX[id] || id === 'weakened' || id === 'fortified')), k = on.sort().join(' ');
+    if (el.dataset.sk === k) return; el.dataset.sk = k; el.dataset.sts = k;
+    const fx = el.querySelector('.sfx'); if (fx) fx.innerHTML = on.map(id => FX[id] ? FX[id]() : '').join('');
+  }
   /* impact sparks on your foe, a bigger golden burst on a critical hit */
   function sparks(crit) {
     const st = $('#stage'), d = document.createElement('div'); d.className = 'sparks' + (crit ? ' crit' : '');
@@ -72,7 +88,7 @@ WF.BattleUI = (() => {
     $('#eRound').textContent = `Lv ${E.lvl} · ${WF.FAMILIES[E.fam].n}${b.opts.dungeon ? ` · ${b.qi + 1}/${b.q.length}` : ''} · Round ${b.round}`;
     $('#eHp').style.width = 100 * E.hp / E.max + '%'; $('#eHpT').textContent = `${E.hp}/${E.max}`;
     $('#eSts').innerHTML = WF.UI.chips(E.status, 'E');
-    if ($('#eArt').dataset.k !== E.key || $('#eArt').classList.contains('dying')) { $('#eArt').dataset.k = E.key; $('#eArt').classList.remove('dying'); $('#eArt').innerHTML = `<div class="ew">${WF.SPRITES.monster(E.key)}</div>`; $('#eArt').dataset.mo = WF.SPRITES.motion(E.key); $('#stage').dataset.fam = E.fam; }
+    if ($('#eArt').dataset.k !== E.key || $('#eArt').classList.contains('dying')) { $('#eArt').dataset.k = E.key; $('#eArt').classList.remove('dying'); $('#eArt').innerHTML = `<div class="ew">${WF.SPRITES.monster(E.key, 0, '', E.biome || b.opts.biome)}</div><div class="sfx" id="eFx"></div>`; $('#eArt').dataset.sk = ''; $('#eArt').dataset.mo = WF.SPRITES.motion(E.key); $('#stage').dataset.fam = E.fam; }
     /* the land behind your foe */
     const sk = (b.opts.delve ? 'dungeon' : b.opts.biome || WF.Biome.current() || 'marches') + (U.isNight() ? (WF.Events && WF.Events.bloodMoon() ? 'B' : 'N') : '');
     if ($('#scene').dataset.k !== sk) { $('#scene').dataset.k = sk; $('#scene').innerHTML = WF.SCENES.html(sk.replace(/[NB]$/, ''), /[NB]$/.test(sk), sk.endsWith('B')); }
@@ -81,7 +97,8 @@ WF.BattleUI = (() => {
     $('#intent').style.borderColor = it.color; $('#intent').style.color = it.color; $('#intent').dataset.k = E.intent.shown;
     $('#intent').innerHTML = `${WF.ART.iicon(E.intent.shown === 'stunned' ? 'stun' : E.intent.shown)}<span><b>${it.label}${it.mv ? ': ' + esc(it.mv.n) : ''}</b><span>${it.hint}</span></span>`;
     const dk = WF.SPRITES.dollKey(WF.App.S);
-    if ($('#pEm').dataset.c !== dk) { $('#pEm').dataset.c = dk; $('#pEm').innerHTML = WF.SPRITES.dollBust(WF.App.S, 42); $('#pArt').innerHTML = WF.SPRITES.doll(WF.App.S); }
+    if ($('#pEm').dataset.c !== dk) { $('#pEm').dataset.c = dk; $('#pEm').innerHTML = WF.SPRITES.dollBust(WF.App.S, 42); $('#pArt').innerHTML = WF.SPRITES.doll(WF.App.S) + '<div class="sfx" id="pFx"></div>'; $('#pArt').dataset.sk = ''; }
+    stfx($('#eArt'), E.status); stfx($('#pArt'), P.status);
     const bar = (id, v, m, lab) => { $('#p' + id).style.width = 100 * v / m + '%'; $('#p' + id + 'T').textContent = `${Math.round(v)}/${m} ${lab}`; };
     bar('Hp', P.hp, P.max.hp, 'HP'); bar('Sta', P.sta, P.max.sta, 'ST'); bar('Mp', P.mp, P.max.mp, 'MP');
     $('#pips').innerHTML = Array.from({ length: C().momentumMax }, (_, i) => `<i class="pip ${i < P.mom ? 'on' : ''}"></i>`).join('');

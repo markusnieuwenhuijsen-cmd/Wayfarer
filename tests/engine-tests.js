@@ -204,4 +204,9 @@ t('main story: only new deeds count, chapters advance and pay out, the last one 
   const r = WF.Main.claim(S); assert.ok(r.ok && r.end); assert.strictEqual(r.it.named, 'crown_hollow_king'); assert.strictEqual(WF.Main.chapter(S), null);
 });
 
+t('a sleeping creature cannot act in the first round', () => {
+  const S = fresh('guardian', 5); const B = WF.Combat.start(S, [{ key: 'bear', lvl: 5, tier: 'normal', asleep: true }]);
+  assert.strictEqual(B.E.intent.shown, 'stunned'); const h = B.P.hp; WF.Combat.act(B, S, { type: 'attack', stance: 'balanced' }); assert.strictEqual(B.P.hp, h);
+});
+
 console.log(`\n${n} tests passed`);

@@ -16,7 +16,7 @@ WF.Life = (() => {
     const cos = Math.cos(p[0] * Math.PI / 180);
     for (const m of A().mons.values()) {
       if (!m.home) m.home = [m.lat, m.lon];
-      if (m.id.startsWith('nr_')) continue;
+      if (m.id.startsWith('nr_') || m.asleep) continue;
       const d = U.hav(p[0], p[1], m.lat, m.lon), fromHome = U.hav(m.home[0], m.home[1], p[0], p[1]);
       let to;
       if (hunter(m) && d < HUNT && d > STOP && fromHome < LEASH + HUNT) {

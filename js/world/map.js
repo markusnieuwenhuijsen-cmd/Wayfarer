@@ -244,9 +244,13 @@ WF.World = (() => {
   function spread(v) { const t = W().levelSpread; let tot = 0; for (const [, w] of t) tot += w; let x = v * tot; for (const [d, w] of t) { x -= w; if (x <= 0) return d; } return 0; }
   /* badge colour by level difference: grey far below, green below, plain, orange and red above */
   const con = l => { const d = l - S().lvl; return d <= -3 ? 'c-grey' : d < 0 ? 'c-green' : d === 0 ? '' : d === 1 ? 'c-orange' : 'c-red'; };
+  /* creatures of the day sleep at night: you can catch them unawares */
+  const SLEEPERS = { bear: 1, boar: 1, crag_harpy: 1, thornling: 1, rust_golem: 1, bog_toad: 0 };
   function addMon(m) {
     const M = WF.MONSTERS[m.key];
-    m.mk = L.marker([m.lat, m.lon], { zIndexOffset: m.champ ? 200 : 0, icon: L.divIcon({ className: 'mon-mk' + (m.champ ? ' champ' : ''), html: `${m.champ ? '<span class="crown">♛</span>' : ''}<div class="mini ${m.tier}${U.seed(m.id) % 2 ? ' flip' : ''}" data-mo="${WF.SPRITES.motion(m.key)}" style="--d:-${U.seed(m.id) % 2800}ms"><i class="fl">${WF.SPRITES.monster(m.key)}</i><b class="${con(m.lvl)}">${m.lvl}</b></div>`, iconSize: [64, 64], iconAnchor: [32, 58] }) }).on('click', () => tapMon(m)).addTo(monLayer);
+    if (!m.biome) m.biome = WF.Biome.at(m.lat, m.lon);
+    m.asleep = !!SLEEPERS[m.key] && U.isNight() && m.tier === 'normal' && !m.champ;
+    m.mk = L.marker([m.lat, m.lon], { zIndexOffset: m.champ ? 200 : 0, icon: L.divIcon({ className: 'mon-mk' + (m.champ ? ' champ' : '') + (m.asleep ? ' asleep' : ''), html: `${m.champ ? '<span class="crown">♛</span>' : ''}<div class="mini ${m.tier}${U.seed(m.id) % 2 ? ' flip' : ''}" data-mo="${WF.SPRITES.motion(m.key)}" style="--d:-${U.seed(m.id) % 2800}ms"><i class="fl">${WF.SPRITES.monster(m.key, 0, '', m.biome)}</i><b class="${con(m.lvl)}">${m.lvl}</b></div>`, iconSize: [64, 64], iconAnchor: [32, 58] }) }).on('click', () => tapMon(m)).addTo(monLayer);
     const el = m.mk.getElement(); if (el) { el.classList.add('appear'); setTimeout(() => el.classList.remove('appear'), 900); }
     mons.set(m.id, m); return m;
   }
@@ -273,10 +277,10 @@ WF.World = (() => {
     const d = U.hav(pos[0], pos[1], m.lat, m.lon), M = WF.MONSTERS[m.key], F = WF.FAMILIES[M.fam];
     const tier = m.tier === 'normal' ? '' : ` <span class="tierb ${m.tier}">${WF.CONFIG.tiers[m.tier].label}</span>`;
     const weak = [...F.weak, ...(M.weak || [])].filter(e => !(M.resist || []).includes(e));
-    const h = `${m.champ ? `<p class="champ-note"><b>Champion: ${M.n} ${m.champ}.</b> A roaming champion with a guaranteed rare prize. It will move on within the half hour.</p>` : ''}<p><b>Level ${m.lvl} ${F.n}</b>${tier} <small style="display:inline">· ${WF.BIOMES[WF.Biome.at(m.lat, m.lon)].short}</small></p><p>${M.d}</p>${S().kills[m.key] ? `<p class="note"><small>Weak to: ${weak.join(', ') || 'nothing known'}${[...F.immune, ...(M.immune || [])].length ? ' · Immune to ' + [...F.immune, ...(M.immune || [])].join(', ') : ''}</small></p>` : '<p class="note"><small>Defeat one to learn its weaknesses.</small></p>'}`;
-    const art = WF.SPRITES.monster(m.key, 72);
+    const h = `${m.asleep ? '<p class="champ-note"><b>Asleep.</b> Creep up on it: it cannot act in the first round.</p>' : ''}${m.champ ? `<p class="champ-note"><b>Champion: ${M.n} ${m.champ}.</b> A roaming champion with a guaranteed rare prize. It will move on within the half hour.</p>` : ''}<p><b>Level ${m.lvl} ${F.n}</b>${tier} <small style="display:inline">· ${WF.BIOMES[WF.Biome.at(m.lat, m.lon)].short}</small></p><p>${M.d}</p>${S().kills[m.key] ? `<p class="note"><small>Weak to: ${weak.join(', ') || 'nothing known'}${[...F.immune, ...(M.immune || [])].length ? ' · Immune to ' + [...F.immune, ...(M.immune || [])].join(', ') : ''}</small></p>` : '<p class="note"><small>Defeat one to learn its weaknesses.</small></p>'}`;
+    const art = WF.SPRITES.monster(m.key, 72, '', m.biome);
     if (d > W().fightRange) dlg(M.n, h + `<p class="note">Walk another ${Math.round(d - W().fightRange)} m to engage.</p>`, [{ t: 'Close' }], art);
-    else dlg(M.n, h, [{ t: 'Fight', c: 'red', f: () => { closeDlg(); fight([{ key: m.key, lvl: m.lvl, tier: m.tier, id: m.id, champ: m.champ }], { biome: WF.Biome.at(m.lat, m.lon) }); } }, { t: 'Leave it' }], art);
+    else dlg(M.n, h, [{ t: 'Fight', c: 'red', f: () => { closeDlg(); fight([{ key: m.key, lvl: m.lvl, tier: m.tier, id: m.id, champ: m.champ, asleep: m.asleep, biome: m.biome }], { biome: WF.Biome.at(m.lat, m.lon) }); } }, { t: 'Leave it' }], art);
   }
   function fight(specs, opts) {
     const s = S(); WF.UI.closeSheet();
