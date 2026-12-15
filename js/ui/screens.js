@@ -88,7 +88,7 @@ WF.Screens = (() => {
         const now = r > 1 ? `Now +${15 * (r - 1)}% power. ` : '';
         const nx = r < MX ? `<small class="nx">${now}${r ? `Rank ${r + 1}` : 'Learn'}${chk.lvl ? ` at level ${chk.lvl}` : ''}${r ? ': ' + WF.Skills.next(id, r) : ''}</small>` : `<small class="nx mast">Mastered: +60% power${A0.fx.some(f => f.t === 'status') ? ', effects last longer and land more often' : ''}.</small>`;
         const act = r >= MX ? '<b class="ok">★</b>' : chk.ok ? `<button type="button" class="gold" data-learn="${id}">${r ? 'Rank up' : 'Learn'}</button>` : `<small class="why">${chk.lvl ? 'Level ' + chk.lvl : s.sp ? '' : 'No points'}</small>`;
-        return `<div class="ab ${r ? 'have' : lvlLock ? 'lock' : ''}${r >= MX ? ' mastered' : ''}"><span class="k el-${A0.el || 'none'}">${WF.BattleUI.skillIcon(id)}<em>${A0.finisher ? '★' : A0.unlock || 1}</em></span><div><b>${A0.n} ${pips}</b><small>${A0.d} ${cost}.${tags ? ' ' + tags + '.' : ''}</small>${nx}</div>${act}</div>`;
+        return `<div class="ab ${r ? 'have' : lvlLock ? 'lock' : ''}${r >= MX ? ' mastered' : ''}" data-ab="${id}"><span class="k el-${A0.el || 'none'}">${WF.BattleUI.skillIcon(id)}<em>${A0.finisher ? '★' : A0.unlock || 1}</em></span><div><b>${A0.n} ${pips}</b><small>${A0.d} ${cost}.${tags ? ' ' + tags + '.' : ''}</small>${nx}</div>${act}</div>`;
       }).join('') : `<p class="note">🔒 Finish the calling quest <b>${q ? q.n : ''}</b> to earn your first ${k === 'arcanist' ? 'staff' : k === 'ranger' ? 'bow' : k === 'rogue' ? 'dagger' : 'totem'} and learn these skills.</p>`;
       return `<details class="school" ${k === s.cls ? 'open' : ''}><summary><b style="color:${C.color}">${C.n}</b><small>${k === 'wanderer' ? 'Bare hands' : C.from[0].toUpperCase() + C.from.slice(1)}${k === s.cls ? ' · in your hand' : ''}</small><span class="cnt">${open ? n + '/' + ids.length * MX : '🔒'}</span></summary>${rows}</details>`;
     }).join('');
@@ -320,14 +320,14 @@ WF.Screens = (() => {
     else if (d.bag) return itemDlg(d.bag);
     else if (d.use) useOutside(d.use);
     else if (d.craft) doCraft(+d.craft);
-    else if (d.claim) WF.UI.claim(d.claim);
+    else if (d.claim) { if (WF.UI.claim(d.claim)) WF.FX.pop(WF.FX.ART.coins, '#e8c877'); }
     else if (d.mode) { d.mode === 'demo' ? WF.World.startDemo() : WF.World.startGps(); }
     else if (d.mapstyle) WF.World.setMapStyle(d.mapstyle);
     else if (d.practice) WF.World.setPractice(d.practice === 'on');
     else if (d.fog) WF.World.setFog(d.fog === 'on');
     else if (d.main) { const r = WF.Main.claim(s); if (r.ok) { WF.Sfx.play('level'); dlg(r.end ? 'The Hollow Crown' : `Chapter complete: ${r.c.n}`, `<p>${r.end ? 'The last shard clicks into place. The crown is cold, then warm, then yours. Far beneath the hills, something old falls silent.' : 'Another step on the road. The story continues in your Quests.'}</p><p><b>Reward:</b> ${r.got.join(', ')}.</p>`, [{ t: 'Onwards' }]); WF.UI.xp(60 + 25 * s.lvl, 'quest'); } else if (r.why) toast(r.why); }
     else if (d.beast) return beast(d.beast);
-    else if (d.deed) { const r = WF.Deeds.claim(s, d.deed); if (r.ok) { WF.Sfx.play('coin'); toast(`Deed earned: ${r.d.n}! +${WF.Deeds.rwText(r.d.rw)}.`); } }
+    else if (d.deed) { const r = WF.Deeds.claim(s, d.deed); if (r.ok) { WF.Sfx.play('coin'); toast(`Deed earned: ${r.d.n}! +${WF.Deeds.rwText(r.d.rw)}.`); WF.FX.pop(WF.FX.ART.medal, '#e8c877'); } }
     else if (d.snd) WF.Sfx.set(d.snd === 'on');
     else if (d.buzz) WF.Sfx.setBuzz(d.buzz === 'on');
     else if (d.install) { const p = WF.App.install; if (p) { p.prompt(); p.userChoice.finally(() => { WF.App.install = null; WF.UI.refresh(); }); } return; }
@@ -335,6 +335,9 @@ WF.Screens = (() => {
     else if (d.backup === 'load') { const f = $('#bkFile'); f.value = ''; f.onchange = () => loadBackup(f.files[0]); return f.click(); }
     else if (d.reset) return dlg('Start a new game?', '<p>Your hero, items and all progress will be lost.</p>', [{ t: 'Yes, start over', c: 'red', f: () => { WF.App.frozen = true; WF.Save.wipe(); location.reload(); } }, { t: 'Cancel' }]);
     WF.UI.refresh();
+    /* the thing you just improved lights up */
+    const lit = d.learn ? document.querySelector(`.ab[data-ab="${d.learn}"]`) : d.attr ? document.querySelector(`.attrs .at-${d.attr}`) : null;
+    if (lit) lit.classList.add('lit');
   });
 
   return { creation, render, itemDlg, itemHtml, trader, typeName, smithy };

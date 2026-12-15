@@ -719,3 +719,9 @@ body.night .clouds .cs,body[data-tod=night] .clouds .cs{display:none}
 @keyframes eqsweep{0%{transform:translateY(0) scaleX(.6);opacity:1}100%{transform:translateY(-130px) scaleX(1);opacity:0}}
 .packhero.equipped .ph .spr{animation:eqpop .5s cubic-bezier(.2,1.5,.4,1),p-idle 3.2s ease-in-out .5s infinite}
 @keyframes eqpop{0%{filter:brightness(1.8)}40%{transform:scale(1.06)}100%{filter:none}}
+/* improving a skill or attribute: it flares up */
+.ab.lit .k{animation:lit .9s ease-out}
+.attrs .lit b{animation:litnum .6s cubic-bezier(.2,1.6,.4,1)}
+.attrs .lit .aic{animation:lit .9s ease-out}
+@keyframes lit{0%{box-shadow:0 0 0 2px #fff4c0,0 0 0 2px #ffe9a0;filter:brightness(2)}60%{box-shadow:0 0 0 2px #ffe9a0,0 0 0 14px #ffe9a000}100%{filter:none}}
+@keyframes litnum{0%{transform:scale(1.6);color:#8a6010}100%{transform:none}}

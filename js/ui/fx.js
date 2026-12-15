@@ -94,6 +94,10 @@ WF.FX = (() => {
     o.innerHTML = `<small></small><b></b><i></i>`; o.querySelector('small').textContent = label; o.querySelector('b').textContent = name;
     document.body.append(o); setTimeout(() => o.remove(), 3600);
   }
+  const ART = {
+    coins: '<svg viewBox="0 0 80 80" width="84" height="84"><ellipse cx="40" cy="70" rx="24" ry="5" fill="#0004"/><g stroke="#5a3d16" stroke-width="2"><ellipse cx="30" cy="58" rx="16" ry="6" fill="#c9a253"/><rect x="14" y="50" width="32" height="8" fill="#c9a253"/><ellipse cx="30" cy="50" rx="16" ry="6" fill="#e8c877"/><ellipse cx="50" cy="52" rx="16" ry="6" fill="#c9a253"/><rect x="34" y="40" width="32" height="12" fill="#c9a253"/><ellipse cx="50" cy="40" rx="16" ry="6" fill="#f0d88a"/><ellipse cx="40" cy="26" rx="14" ry="14" fill="#f0d88a"/></g><circle cx="40" cy="26" r="9" fill="none" stroke="#a87a1a" stroke-width="2"/><path d="M36 20q4-3 8 0M44 32q-4 3-8 0" stroke="#fff8" stroke-width="2" fill="none"/></svg>',
+    medal: '<svg viewBox="0 0 80 80" width="84" height="84"><path d="M28 4h10l6 22h-10zM52 4H42l-6 22h10z" fill="#b3261e" stroke="#5a1a10" stroke-width="2"/><circle cx="40" cy="48" r="22" fill="#e8c877" stroke="#5a3d16" stroke-width="2.4"/><circle cx="40" cy="48" r="15" fill="none" stroke="#a87a1a" stroke-width="2"/><path d="M40 37l3.5 7 7.5 1-5.5 5 1.5 7.5-7-3.8-7 3.8 1.5-7.5-5.5-5 7.5-1z" fill="#fff4c0" stroke="#a87a1a" stroke-width="1.2"/></svg>'
+  };
   function init() {
     for (const id of ['bHp', 'eHp', 'pHp']) ghost(document.getElementById(id)); counter(document.getElementById('hGold'));
     tod(); setInterval(tod, 60000); clouds();
@@ -110,5 +114,5 @@ WF.FX = (() => {
     const sp = document.getElementById('splash'); if (sp) setTimeout(() => { sp.classList.add('gone'); setTimeout(() => sp.remove(), 700); }, calm ? 0 : 900);
   }
   if (typeof document !== 'undefined') document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', init) : init();
-  return { levelUp, ghost, steps, tod, rise, ribbon, restore, pop, land };
+  return { levelUp, ghost, steps, tod, rise, ribbon, restore, pop, land, ART };
 })();

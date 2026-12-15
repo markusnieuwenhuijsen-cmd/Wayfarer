@@ -105,7 +105,7 @@ WF.UI = (() => {
   }
   function claim(id) {
     ensureQ(); const S = WF.App.S, q = QDEF.find(x => x.id === id); if (S.q.c[id] || (S.q.p[id] || 0) < q.goal) return;
-    S.q.c[id] = 1; const r = q.rw(S.lvl); if (r.g) S.gold += r.g; if (r.it) WF.Items.addInv(S, r.it, r.q); toast('Reward claimed!'); if (r.xp) xp(r.xp, 'quest');
+    S.q.c[id] = 1; const r = q.rw(S.lvl); if (r.g) S.gold += r.g; if (r.it) WF.Items.addInv(S, r.it, r.q); toast('Reward claimed!'); if (r.xp) xp(r.xp, 'quest'); return true;
   }
 
   return { $, esc, save, toast, dlg, closeDlg, hud, chips, statusText, openSheet, closeSheet, refresh, xp, QDEF, ensureQ, qAdd, claim };
