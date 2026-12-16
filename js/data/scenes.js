@@ -54,7 +54,7 @@ WF.SCENES = (() => {
   };
   function night(blood) {
     let st = ''; for (let i = 0; i < 26; i++) st += `<circle cx="${(i * 151) % 400}" cy="${(i * 67) % 120}" r="${i % 4 ? .9 : 1.5}" fill="#fff" opacity="${.4 + (i % 3) * .2}"/>`;
-    return `<rect width="400" height="260" fill="#0a1024" opacity=".58"/>${st}<circle cx="300" cy="46" r="15" fill="${blood ? '#d8322a' : '#f0ecd8'}" opacity=".95"/><circle cx="300" cy="46" r="34" fill="${blood ? '#d8322a' : '#f0ecd8'}" opacity=".12"/>`;
+    return `<rect width="400" height="260" fill="#0a1a3a" opacity=".42"/>${st}<circle cx="300" cy="46" r="15" fill="${blood ? '#d8322a' : '#f0ecd8'}" opacity=".95"/><circle cx="300" cy="46" r="34" fill="${blood ? '#d8322a' : '#f0ecd8'}" opacity=".12"/>`;
   }
   let uid = 0;
   function html(kind, isNight, blood) {

@@ -601,10 +601,14 @@ body.lowhp #bHp{animation:hpblink 1.6s ease-in-out infinite}
 .dv-bar i.boss{background:linear-gradient(90deg,#8e2a1e,#c8584a)!important}
 
 /* ===== round 4: a real night on the map: blue dark with a pool of moonlight around you ===== */
-body.night #map,body[data-tod=night] #map{filter:brightness(.74) saturate(.6) contrast(1.08)}
-body.night #fog,body[data-tod=night] #fog{background:radial-gradient(ellipse 38% 26% at 50% 50%,rgba(200,220,255,.08),transparent 70%),radial-gradient(ellipse 75% 65% at 50% 50%,rgba(16,30,74,.58) 30%,rgba(4,8,22,.9) 100%)}
+/* night (lighter): only the ground is dimmed and cooled; the hero, creatures and places stay readable */
+body.night #map,body[data-tod=night] #map{filter:none}
+body.night .leaflet-carto-land-pane,body.night .leaflet-carto-stamps-pane,body.night .leaflet-carto-lines-pane,body.night .leaflet-tile-pane{filter:brightness(.7) saturate(.6) contrast(1.06)}
+body.night .mon-mk .spr,body.night .plc .spr,body.night .car-mk .spr{filter:brightness(.92) saturate(.9)}
+body.night #fog,body[data-tod=night] #fog{background:radial-gradient(ellipse 42% 30% at 50% 50%,rgba(210,225,255,.1),transparent 70%),radial-gradient(ellipse 80% 70% at 50% 50%,rgba(24,42,100,.32) 35%,rgba(8,12,30,.66) 100%)}
+body.night .fog-canvas{opacity:.9}
 /* night battles: figures cooled by moonlight, or reddened under a blood moon */
-#stage[data-night=moon] #pArt,#stage[data-night=moon] #eArt{filter:brightness(.84) saturate(.78) drop-shadow(-2px -3px 0 #b8ccff40)}
+#stage[data-night=moon] #pArt,#stage[data-night=moon] #eArt{filter:brightness(.94) saturate(.86) drop-shadow(-2px -3px 0 #b8ccff40)}
 #stage[data-night=blood] #pArt,#stage[data-night=blood] #eArt{filter:brightness(.86) saturate(.9) sepia(.15) drop-shadow(-2px -3px 0 #ff6a5a44)}
 /* a shower of gold after an elite or boss */
 .result .coins{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
@@ -797,3 +801,5 @@ body[data-tod=dawn] #scene::after{background:linear-gradient(#ffb6a088,#fff0d044
 @keyframes fall{0%{transform:none}30%{transform:translateY(4px) rotate(-4deg)}100%{transform:translateY(18px) rotate(-14deg) scale(.96,.86);filter:grayscale(.8) brightness(.6)}}
 /* the fog canvas carries a wide band of the same ink around it, so zooming out or a fast pan never shows uncovered map at its edges */
 .fog-canvas{box-shadow:0 0 0 3000px rgba(46,33,20,.86)}
+/* the bare paper between drawn areas dims with the rest of the ground at night */
+body.night .leaflet-container{background:radial-gradient(120% 90% at 50% 45%,#a39a80 0,#958c72 60%,#7d755e 100%)!important}
